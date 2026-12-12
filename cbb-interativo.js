@@ -865,6 +865,9 @@
  document.addEventListener('change',onChange);
  document.addEventListener('input',onInput);
  global.addEventListener?.('arquivo-online-snapshot',()=>{
+  const active=sheet();
+  // A troca de fase compartilhada chega por sincronização mesmo se a ficha estiver no Resumo.
+  if(active&&api.canEditSheet(active.id))maybePromptContainment(active,{canEdit:true});
   const root=document.querySelector?.('.ae-cbb-mesa');
   if(root?.dataset?.cbbSheet===api.currentSheet){refreshPreview(root);refreshResistance(root)}
   refreshDamageSummaries();
