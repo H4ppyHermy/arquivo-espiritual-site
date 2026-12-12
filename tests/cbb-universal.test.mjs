@@ -13,7 +13,8 @@ function fixture(){
  const fields={},result={innerHTML:''};
  const document={
   addEventListener(name,fn){listeners[name]=fn},
-  querySelector(selector){if(selector.includes('ae-cbb-result'))return result;return null}
+  querySelector(selector){if(selector.includes('ae-cbb-result'))return result;return null},
+  getElementById(){return {querySelector(){return null}}}
  };
  const sync={state:{enabled:true,identity:{id:'my-account'}},
   async cbbRoll(payload){calls.roll.push(payload);return {id:101,rt:12,ra:8,rb:4,dice:[{sides:6,value:4},{sides:8,value:8}],special:'',attack_ra:0,colors:['#7c61ef','#5ad8da']}},
