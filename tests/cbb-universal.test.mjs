@@ -13,7 +13,8 @@ function fixture(){
  const fields={},result={innerHTML:''};
  const document={
   addEventListener(name,fn){listeners[name]=fn},
-  querySelector(selector){if(selector.includes('ae-cbb-result'))return result;return null}
+  querySelector(selector){if(selector.includes('ae-cbb-result'))return result;return null},
+  getElementById(){return {querySelector(){return null}}}
  };
  const sync={state:{enabled:true,identity:{id:'my-account'}},
   async cbbRoll(payload){calls.roll.push(payload);return {id:101,rt:12,ra:8,rb:4,dice:[{sides:6,value:4},{sides:8,value:8}],special:'',attack_ra:0,colors:['#7c61ef','#5ad8da']}},
@@ -25,7 +26,7 @@ function fixture(){
   esc:x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),
   render(){state.rendered++},toast(...args){state.errors.push(args)}};
  const window={ARQUIVO_INTERNAL:api,ARQUIVO_SYNC:sync};
- const ctx={window,document};
+ const ctx={window,document,setTimeout};
  vm.runInNewContext(read('cbb-engine.js'),ctx);
  vm.runInNewContext(read('cbb-interativo.js'),ctx);
  return {window,s,calls,state,listeners,result,fields};
@@ -101,7 +102,7 @@ test('teste de perícia envia um pedido ao servidor e mostra RT RA RB',async()=>
 
 test('scripts e duas RPCs universais estão ligados sem reativar código por personagem',()=>{
  const html=read('index.html'),online=read('online.js'),visual=read('ficha-visual.js');
- for(const file of ['cbb-engine.js?v=2','cbb-interativo.js?v=13','cbb-interativo.css?v=8'])
+ for(const file of ['cbb-engine.js?v=2','cbb-interativo.js?v=14','cbb-interativo.css?v=9'])
   assert.ok(html.includes(file),file);
  assert.ok(visual.includes("mesa:'Mesa'"));
  assert.match(visual,/ARQUIVO_CBB_UI\?\.render/);
@@ -454,4 +455,44 @@ test('corrigir ação principal exige confirmação e devolve disponibilidade se
  assert.equal(x.s.combat.mainUsed,false);
  assert.equal(x.s.resources.alma.current,16,'não se deve devolver ALMA');
  assert.equal(x.state.rendered,1);
+});
+
+test('Desfecho sugere Contenção uma vez e respeita comprometimento, exposição e pressão',async()=>{
+ const x=fixture(),ui=x.window.ARQUIVO_CBB_UI,dialogs=[];
+ x.window.ARQUIVO_INTERNAL.modal=(title,body)=>dialogs.push({title,body});
+ x.s.combat.phase='desfecho';x.s.exposures={ofensiva:2,defensiva:2,espiritual:1};
+ x.s.combat.cbb={pressured:true};
+ ui.render(x.s,{canEdit:true,master:false});
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(dialogs.length,1);
+ assert.match(dialogs[0].title,/CONTENÇÃO.*DESFECHO/);
+ assert.match(dialogs[0].body,/data-cbb-exposure="ofensiva"/);
+ assert.match(dialogs[0].body,/data-cbb-exposure="espiritual"/);
+ assert.doesNotMatch(dialogs[0].body,/data-cbb-exposure="defensiva"/);
+ ui.render(x.s,{canEdit:true,master:false});
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(dialogs.length,1,'não reabre na mesma rodada');
+ x.s.combat.round=2;x.s.combat.committedUsed=true;
+ ui.render(x.s,{canEdit:true,master:false});
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(dialogs.length,1,'não oferece Contenção após comprometimento');
+});
+
+test('botão de correção usa confirmação e chama RPC manual fora do Desfecho',async()=>{
+ const x=fixture(),ui=x.window.ARQUIVO_CBB_UI;
+ let confirmation;
+ x.window.ARQUIVO_INTERNAL.confirmSite=(title,message,callback)=>{confirmation={title,message,callback}};
+ const html=ui.render(x.s,{canEdit:true,master:false});
+ assert.match(html,/data-cbb-command="containCorrection"/);
+ const root={querySelector(selector){return selector.includes('data-cbb-field="exposure"')?{value:'ritmica'}:null}};
+ const b={dataset:{cbbCommand:'containCorrection'},disabled:false,closest(){return root},setAttribute(){}};
+ await x.listeners.click({target:{closest(){return b}},preventDefault(){},stopPropagation(){}});
+ assert.match(confirmation.title,/CORRIGIR EXPOSIÇÃO/);
+ assert.equal(x.calls.action.length,0,'corrigir não executa antes da confirmação');
+ confirmation.callback();
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(x.calls.action.length,1);
+ assert.equal(x.calls.action[0].p_action,'containCorrection');
+ assert.equal(x.calls.action[0].p_exposure,'ritmica');
+ assert.equal(x.s.combat.phase,'preparacao','corrigir não altera a fase');
 });

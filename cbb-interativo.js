@@ -8,6 +8,44 @@
  const phaseName={preparacao:'Preparação',distancia:'Distância',duelo:'Duelo',desfecho:'Desfecho'};
  let busy=false;
  const sheet=()=>api.db.sheets.find(s=>s.id===api.currentSheet)||null;
+ const containmentNames={defensiva:'Defensiva',ofensiva:'Ofensiva',ritmica:'Rítmica',espiritual:'Espiritual'};
+ const containmentPending=new Set(),containmentShown=new Set();
+ function containmentRound(s){
+  const live=sharedPhase()?liveCombat():null;
+  return {scene:Number(live?.scene||s.combat?.scene||1),round:Number(live?.round||s.combat?.round||1)};
+ }
+ function containmentOptions(s){
+  if(sessionPhase(s)!=='desfecho'||s.automationEnabled===false||s.combat?.committedUsed)return [];
+  const {scene,round}=containmentRound(s),cbb=s.combat?.cbb||{};
+  if(Number(cbb.containmentScene)===scene&&Number(cbb.containmentRound)===round)return [];
+  return Object.keys(containmentNames).filter(key=>
+   Number(s.exposures?.[key]||0)>0&&(key!=='defensiva'||
+   !(Number(s.combat?.pressureHits||0)>0||cbb.pressured===true)));
+ }
+ function maybePromptContainment(s,ctx){
+  if(!ctx.canEdit||!on()||!api.modal||!containmentOptions(s).length)return;
+  const {scene,round}=containmentRound(s);
+  const marker=[global.ARQUIVO_SYNC?.state?.identity?.id,s.id,scene,round].join(':');
+  if(containmentPending.has(marker)||containmentShown.has(marker))return;
+  try{if(global.sessionStorage?.getItem('ae_cbb_contencao_'+marker))return}catch(e){}
+  containmentPending.add(marker);
+  setTimeout(()=>{
+   containmentPending.delete(marker);
+   const current=sheet(),dialog=document.getElementById('dialogRoot');
+   if(!current||current.id!==s.id||dialog?.querySelector('[role="dialog"]')||!containmentOptions(current).length)return;
+   containmentShown.add(marker);
+   try{global.sessionStorage?.setItem('ae_cbb_contencao_'+marker,'1')}catch(e){}
+   const cards=containmentOptions(current).map(key=>
+    '<button type="button" class="ae-cbb-containment-choice" data-cbb-command="contain" data-cbb-exposure="'+key+'">'+
+    '<strong>'+containmentNames[key]+'</strong><span>Nível '+Number(current.exposures[key])+' → '+(Number(current.exposures[key])-1)+'</span></button>').join('');
+   api.modal('CONTENÇÃO · DESFECHO',
+    '<div class="ae-cbb-containment-intro"><p>Você passou a rodada sem Ação Comprometedora. Pode reduzir <strong>um nível de uma Exposição</strong> agora.</p>'+
+    '<p>Escolha uma categoria. A alteração será confirmada pelo servidor, ou descarte esta oportunidade.</p></div>'+
+    '<div class="ae-cbb-containment-options">'+cards+'</div>',
+    [['NÃO UTILIZAR NESTA RODADA','closeModal','small']]);
+   dialog?.querySelector('.dialog')?.classList.add('ae-cbb-containment-dialog');
+  },0);
+ }
  const enc=(s)=>E(String(s??''));
  const field=(root,name)=>root?.querySelector('[data-cbb-field="'+name+'"]');
  const read=(root,name,otherwise='')=>field(root,name)?.value??otherwise;
@@ -222,6 +260,7 @@
   const test=testMemory(s),conditions=engine.normalizedConditions(s);
   const stunned=conditions.has('atordoado');
   const lock=disabled?' disabled':'';
+  if(!disabled)maybePromptContainment(s,ctx);
   const choices=skillNames.map(n=>[n,n+' · '+engine.groupOf(n)+' d'+(s.groups?.[engine.groupOf(n)]||4)+' + d'+(s.skills?.[n]||4)]);
   const abilityRolls=(s.abilities||[]).map((a,i)=>({a,i,p:engine.abilityPool(a)})).filter(x=>x.p);
   const abilityChoices=[['','Dado manual'],...abilityRolls.map(({a,i,p})=>[String(i),a.name+' · '+p.count+'d'+p.faces])];
@@ -327,7 +366,7 @@
       '<label>Comprometer<select data-cbb-field="commitResource">'+opts([['main','Ação principal extra'],['reaction','Reação extra']],'main')+'</select></label></div>'+
      '<div class="ae-cbb-buttons"><button type="button" class="btn small" data-cbb-command="commit"'+lock+'>COMPROMETER</button>'+
       '<button type="button" class="btn small" data-cbb-command="expose" data-cbb-delta="1"'+lock+'>+ EXPOSIÇÃO</button>'+
-      '<button type="button" class="btn small" data-cbb-command="contain"'+lock+'>CONTENÇÃO</button></div>'+
+      '<button type="button" class="btn small" data-cbb-command="containCorrection"'+lock+' title="Correção de exposição em qualquer fase.">CONTENÇÃO · CORRIGIR</button></div>'+
       '<p class="ae-cbb-hint">Exposição Espiritual: ao comprometer, recupera até 2 ALMA; cada nível reduz um passo em todos os testes de Espírito. Ajustes manuais não recuperam ALMA.</p>'+
       '</div></details>'+
      ''+
@@ -530,8 +569,8 @@
    args.p_value=normalize(number(root,'adjustDelta'),-100000,100000,'ajuste');
    if(args.p_value===0)throw Error('Informe um valor diferente de zero.');
   }
-  if(['expose','contain','commit'].includes(cmd)){
-   args.p_exposure=read(root,'exposure','ofensiva');
+  if(['expose','contain','containCorrection','commit'].includes(cmd)){
+   args.p_exposure=button?.dataset?.cbbExposure||read(root,'exposure','ofensiva');
    if(cmd==='expose')args.p_value=Number(button.dataset.cbbDelta||1);
    if(cmd==='commit')args.p_resource=read(root,'commitResource','main');
   }
@@ -541,6 +580,7 @@
    'automationEnabled','conditions','restCount','desgaste']){
     if(Object.hasOwn(response,key))s[key]=response[key];
    }
+  if(cmd==='contain'&&button?.closest?.('#dialogRoot'))api.closeModal?.();
   if(['phase','round','scene'].includes(cmd))lastAttacks.delete(s.id);
   if(cmd==='reset'){
    lastResults.delete(s.id);lastAttacks.delete(s.id);modeBySheet.delete(s.id);
@@ -561,6 +601,8 @@
     response.info?.chargedCost!==undefined?'Custo: '+response.info.chargedCost+' ALMA':
    cmd==='party'?'Confronto ajustado para '+args.p_value+' jogadores.':
    cmd==='pin'?(response.info?.active?'Habilidade fixada no Resumo.':'Habilidade desafixada.'):
+   cmd==='contain'?'Contenção aplicada no Desfecho: exposição reduzida em 1 nível.':
+   cmd==='containCorrection'?'Correção manual confirmada: exposição reduzida em 1 nível.':
    'Ação registrada.');
   // Somente uma ação validada pelo servidor conclui automaticamente a etapa do combo.
   if(cmd==='ability'){
@@ -721,6 +763,17 @@
     correctTurn(sh,cmd,b).catch(error=>api.toast('Correção não realizada',String(error?.message||error),true))
      .finally(()=>{busy=false;lockResult(b,false)});
    });
+   return;
+  }
+  if(cmd==='containCorrection'){
+   api.confirmSite('CORRIGIR EXPOSIÇÃO?',
+    'Esta é uma correção manual: reduz 1 nível da Exposição selecionada, mesmo fora do Desfecho ou após Comprometimento. Não substitui a Contenção normal. Confirmar?',
+    ()=>{
+     if(busy)return;
+     busy=true;lockResult(b,true);
+     executeAction(root,b,cmd).catch(error=>api.toast('Correção não realizada',String(error?.message||error),true))
+      .finally(()=>{busy=false;lockResult(b,false)});
+    });
    return;
   }
   if(cmd==='reset'){
