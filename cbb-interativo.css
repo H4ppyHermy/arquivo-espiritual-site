@@ -465,3 +465,15 @@ html.reduce-motion #page .ae-cbb-result-shell{
  .ae-cbb-mesa .ae-cbb-modes,#page .ae-cbb-mesa .ae-cbb-modes,#aeQuickSheetRoot .ae-cbb-mesa .ae-cbb-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ae-cbb-mesa .ae-cbb-modes>button,#page .ae-cbb-mesa .ae-cbb-modes>button,#aeQuickSheetRoot .ae-cbb-mesa .ae-cbb-modes>button{min-height:54px}
 }
+
+/* Contenção: escolha no desfecho, distinta da correção manual. */
+.ae-cbb-containment-dialog{max-width:min(590px,calc(100vw - 24px));width:100%;box-sizing:border-box}
+.ae-cbb-containment-intro{color:var(--theme-text);font-size:14px;line-height:1.65;margin:10px 0 18px}
+.ae-cbb-containment-intro p{margin:0 0 9px}
+.ae-cbb-containment-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.ae-cbb-containment-choice{display:flex;flex-direction:column;text-align:left;gap:7px;cursor:pointer;border:1px solid var(--theme-cold);background:var(--theme-raised);color:var(--theme-text);padding:15px;min-height:76px;border-radius:10px;transition:border-color .14s,background .14s}
+.ae-cbb-containment-choice strong{font-size:14px;letter-spacing:.03em}
+.ae-cbb-containment-choice span{font-size:12px;color:var(--theme-cold)}
+.ae-cbb-containment-choice:hover,.ae-cbb-containment-choice:focus-visible{border-color:var(--theme-accent);outline:2px solid var(--theme-accent);outline-offset:2px}
+@media(max-width:500px){.ae-cbb-containment-options{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ae-cbb-containment-choice{transition:none}}
