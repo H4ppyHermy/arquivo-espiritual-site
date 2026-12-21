@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const selector='[data-larp-egg]';
-  const normal='SUA JORNADA COMEÇA AQUI';
-  const secret='SEU LARP COMEÇA AGORA';
+  const normal='LARP';
+  const secret='TOCAR LARP';
   const track='assets/larp-easter-egg.mp3';
   const player=new Audio();
   player.loop=true;
