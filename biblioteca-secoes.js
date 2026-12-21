@@ -123,11 +123,11 @@
   ];
   return '<aside class="ae-library-shelf panel" aria-labelledby="aeShelfTitle">'+
    '<div class="ae-shelf-heading"><span class="ae-library-kicker">ACERVO</span><h2 id="aeShelfTitle">ESCOLHA UMA SEÇÃO</h2>'+
-   '<p>Livros e registros da campanha.</p></div>'+
+   '</div>'+
    '<nav class="ae-shelf-options" aria-label="Livros e Armazém">'+volumes.map(([id,number,name,description,total])=>
    '<button type="button" data-library-section="'+id+'" class="ae-shelf-option'+(active===id?' is-active':'')+'"'+
    (active===id?' aria-current="page"':'')+' aria-label="'+name+' — '+description+'">'+
-   '<span class="ae-shelf-number">'+number+'</span><span class="ae-shelf-copy"><strong>'+name+'</strong><small>'+description+'</small>'+
+   '<span class="ae-shelf-number">'+number+'</span><span class="ae-shelf-copy"><strong>'+name+'</strong>'+
    '<em>'+total+'</em></span><span class="ae-shelf-arrow" aria-hidden="true">›</span></button>').join('')+
    '</nav></aside>';
  }
