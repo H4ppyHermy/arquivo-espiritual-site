@@ -17,7 +17,7 @@
  panel.setAttribute('role','group');
  panel.setAttribute('aria-label','Leitor de texto flutuante');
  panel.innerHTML=
-  '<button type="button" class="ae-speech-toggle" id="aeSpeechToggle" data-reader="toggle" aria-expanded="false" aria-controls="aeSpeechContent" aria-label="Abrir leitor de texto" title="Abrir leitor de texto">LER</button>'+
+  '<button type="button" class="ae-speech-toggle" id="aeSpeechToggle" data-reader="toggle" aria-expanded="false" aria-controls="aeSpeechContent" aria-label="Abrir leitor de texto" title="Abrir leitor de texto"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h9M4 10h9M4 14h6"/><path d="M16 8c2 1 3 2.5 3 4s-1 3-3 4M19 5c3 2 4.5 4 4.5 7s-1.5 5-4.5 7"/></svg><span class="sr-only">LER</span></button>'+
   '<div id="aeSpeechContent" class="ae-speech-content">'+
   '<div class="ae-speech-head">'+
    '<button type="button" class="ae-speech-drag" id="aeSpeechDrag" title="Arraste para mover; setas para mover pelo teclado" aria-label="Mover leitor: arraste, use as setas ou pressione Início para restaurar">⠿ <span>LEITOR DE TEXTO</span></button>'+
@@ -32,7 +32,7 @@
    '<button type="button" id="aeSpeechStop" data-reader="stop" disabled>PARAR</button>'+
   '</div>'+
   '<span class="ae-speech-status" role="status" aria-live="polite" id="aeSpeechStatus">Selecione um trecho para ouvir.</span></div>';
- document.body.appendChild(panel);
+ (document.getElementById('readerToolbarSlot')||document.body).appendChild(panel);
  const ui=(()=>{try{const v=JSON.parse(localStorage.getItem(STORE_KEY)||'null');return v&&typeof v==='object'?v:{}}catch(e){return {}}})();
  let size=clamp(Number(ui.size)||1,.8,1.5);
  let expanded=false;

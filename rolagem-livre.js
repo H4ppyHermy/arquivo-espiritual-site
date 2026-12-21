@@ -99,13 +99,13 @@
  function markup(options){
   const online=!!options.online;
   return '<div class="ae-free-layout"><section class="panel ae-free-panel">'+
-   '<div class="sectionhead"><h2>CALCULADORA DE DADOS</h2><span class="tag">LIVRE · INDEPENDENTE</span></div>'+
+   '<div class="sectionhead"><h2>Rolar dados</h2></div>'+
    '<label class="ae-free-expression-label" for="freeExpression">EXPRESSÃO DA ROLAGEM</label>'+
    '<input type="text" id="freeExpression" class="ae-free-expression" autocomplete="off" spellcheck="false" inputmode="text" maxlength="'+MAX_LENGTH+'" value="'+escape(draft)+'" placeholder="Ex.: 1d4 + 1d6*2" aria-describedby="freeExpressionHelp freeDicePreview">'+
    '<p id="freeExpressionHelp" class="ae-free-help">Use d4, 2d6, números, +, −, ×, ÷ e parênteses. A multiplicação precede a soma. Até 30 dados e 1.000 faces.</p>'+
-   '<div class="ae-free-calculator" role="group" aria-label="Teclado da calculadora">'+keypad()+'</div>'+
+   '<details class="ae-free-keypad"><summary>Teclado da calculadora</summary><div class="ae-free-calculator" role="group" aria-label="Teclado da calculadora">'+keypad()+'</div></details>'+
    '<div class="ae-free-preview" id="freeDicePreview" role="status" aria-live="polite"></div>'+
-   '<button type="button" class="btn main ae-free-submit" data-action="freeRoll">ROLAR EXPRESSÃO</button>'+
+   '<button type="button" class="btn main ae-free-submit" data-action="freeRoll">Rolar</button>'+
    '<div id="freeResult" aria-live="polite">'+(options.result||'')+'</div>'+
    '<div class="ae-free-quick"><div class="ae-free-shortcut-title"><span class="eyebrow">ATALHOS DESTE NAVEGADOR</span><span class="ae-free-shortcut-note">Clique para rolar · ✎ para editar</span></div><div id="freeShortcutChips" class="ae-free-chips">'+chips()+'</div></div>'+
    '<div id="freeShortcutEditor" class="ae-free-shortcut-editor" hidden><h3 id="freeShortcutHeading">EDITAR ATALHO</h3><div class="ae-free-shortcut-fields"><label>NOME<input type="text" id="freeShortcutName" maxlength="24" placeholder="Ex.: Ataque"></label><label>FÓRMULA<input type="text" id="freeShortcutFormula" maxlength="'+MAX_LENGTH+'" placeholder="2d8 + 4"></label></div><p id="freeShortcutError" role="alert"></p><div class="actions"><button type="button" class="btn main small" data-free-action="save">SALVAR</button><button type="button" class="btn danger small" data-free-action="delete" id="freeShortcutDelete">EXCLUIR</button><button type="button" class="btn small" data-free-action="cancel">CANCELAR</button></div></div>'+
