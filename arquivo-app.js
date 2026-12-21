@@ -213,7 +213,8 @@ function settings(){
  '<label class="ae-settings-check ae-access-option ae-access-wide"><input type="checkbox" data-setting="speechEnabled" '+(prefs.speechEnabled?'checked':'')+'><span><strong>Leitura em voz alta</strong><small>Selecione textos nas regras, fichas ou glossários para ouvir no painel móvel.</small></span></label>'+
  '<div class="ae-speech-controls"><div class="field"><label for="speechRateChoice">Velocidade da narração</label><select id="speechRateChoice" '+(!prefs.speechEnabled?'disabled':'')+'>'+[[0.5,'Muito lenta · 0,5×'],[0.75,'Lenta · 0,75×'],[1,'Normal · 1×'],[1.25,'Ágil · 1,25×'],[1.5,'Rápida · 1,5×'],[1.7,'Muito rápida · 1,7×'],[2,'Máxima · 2×']].map(([v,n])=>'<option value="'+v+'" '+(Number(prefs.speechRate)===v?'selected':'')+'>'+n+'</option>').join('')+'</select></div>'+
  '<div class="ae-speech-buttons"><button type="button" class="btn small" data-action="speechSample" '+(!prefs.speechEnabled?'disabled':'')+'>OUVIR EXEMPLO</button><button type="button" class="btn small" data-action="speechResetPanel" '+(!prefs.speechEnabled?'disabled':'')+'>RESTAURAR PAINEL</button></div></div>'+
- '<p class="ae-access-helper">Arraste o leitor pelo título; use + ou − para alterar o tamanho.</p></div>'+
+ '<p class="ae-access-helper">Arraste o leitor pelo título; use + ou − para alterar o tamanho.</p>'+ 
+ '<p class="ae-access-helper">ATALHOS · Na Biblioteca, / busca. No editor de capítulos, Ctrl ou ⌘ + S salva. Esc recolhe o leitor.</p></div>'+
  '<div class="ae-access-performance"><label class="ae-settings-check ae-access-option ae-access-wide"><input type="checkbox" data-setting="performanceMode" '+(prefs.performanceMode?'checked':'')+'><span><strong>Modo desempenho</strong><small>Desativa animações e efeitos visuais sem comprometer as funções do site.</small></span></label></div>'+
 
  '</section>'+
