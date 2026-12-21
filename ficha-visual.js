@@ -28,7 +28,6 @@
    '<div class="ae-ficha-hero-top"><span>ARQUIVO ESPIRITUAL</span></div>'+
    '<div class="ae-ficha-hero-copy">'+
     '<h1>'+name+'</h1>'+
-    (s.subtitle?'<p class="ae-ficha-subtitle">'+esc(s.subtitle)+'</p>':'')+
     '<div class="ae-ficha-hero-tags">'+(race?'<span class="ae-ficha-race">'+esc(race)+'</span>':'')+
     (kind?'<span class="ae-ficha-class">'+esc(kind)+'</span>':'')+
     '<span class="ae-ficha-level">NÍVEL '+level+'</span></div>'+
