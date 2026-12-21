@@ -105,7 +105,7 @@ function changeCustomGradient(key,value){
 
 function sheetMotionOff(){return motionOff()||(prefs.noSheetMotion&&page==='sheets')}
 function motionOff(){return !!prefs.performanceMode||prefs.reduceMotion===true||(prefs.reduceMotion===null&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
-function applyPrefs(){const root=document.documentElement,p=currentPalette();for(const [k,v] of Object.entries(p))root.style.setProperty('--theme-'+k,v);root.style.setProperty('--accent-ink',contrast('#000000',p.accent)>=contrast('#FFFFFF',p.accent)?'#000000':'#FFFFFF');root.style.setProperty('--optional-panel-gradient',prefs.globalGradient&&!prefs.performanceMode?`linear-gradient(135deg, ${p.panel}, ${prefs.globalGradientEnd||p.raised})`:'none');root.classList.toggle('global-gradient',!!prefs.globalGradient&&!prefs.performanceMode);root.classList.toggle('performance-mode',!!prefs.performanceMode);root.style.setProperty('--ae-reading-scale',String(Math.max(.5,Math.min(2,Number(prefs.fontSize||100)/100))));root.style.setProperty('--ae-interface-scale',String((ACCESS_UI_SCALES.includes(Number(prefs.interfaceScale))?Number(prefs.interfaceScale):100)/100));document.body.dataset.palette=prefs.preset;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.bg);document.body.classList.toggle('theme-ichigo',prefs.preset==='padrao');document.body.classList.toggle('theme-zangetsu',prefs.preset==='zangetsu');root.style.fontSize=prefs.fontSize+'%';root.classList.toggle('reduce-motion',motionOff());root.classList.toggle('no-sheet-motion',!!prefs.noSheetMotion&&page==='sheets');root.classList.toggle('no-grain',!prefs.grain||!!prefs.performanceMode);root.classList.toggle('no-energy',!prefs.energy||motionOff());root.classList.toggle('custom-font',!!prefs.customFont);root.classList.toggle('wide-spacing',!!prefs.spacing);window.ARQUIVO_SPEECH?.refresh();if(el('musicVolume'))el('musicVolume').value=prefs.musicVolume;try{el('audio').volume=effectiveMusicVolume()/100}catch(e){}musicMuted=!!(prefs.musicMuted||prefs.masterMuted);soundOn=effectiveEffectsVolume()>0;applyExternalMusicVolume();updateMusicUi();document.querySelectorAll('input[type=range]').forEach(updateRangeTrack);updateSettingsVolumeSliders();window.__refreshBackground?.()}
+function applyPrefs(){const root=document.documentElement,p=currentPalette();for(const [k,v] of Object.entries(p))root.style.setProperty('--theme-'+k,v);root.style.setProperty('--accent-ink',contrast('#000000',p.accent)>=contrast('#FFFFFF',p.accent)?'#000000':'#FFFFFF');root.style.setProperty('--optional-panel-gradient',prefs.globalGradient&&!prefs.performanceMode?`linear-gradient(135deg, ${p.panel}, ${prefs.globalGradientEnd||p.raised})`:'none');root.classList.toggle('global-gradient',!!prefs.globalGradient&&!prefs.performanceMode);root.classList.toggle('performance-mode',!!prefs.performanceMode);root.style.setProperty('--ae-reading-scale',String(Math.max(.5,Math.min(2,Number(prefs.fontSize||100)/100))));root.style.setProperty('--ae-interface-scale',String((ACCESS_UI_SCALES.includes(Number(prefs.interfaceScale))?Number(prefs.interfaceScale):100)/100));document.body.dataset.palette=prefs.preset;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.bg);document.body.classList.toggle('theme-ichigo',prefs.preset==='padrao');document.body.classList.toggle('theme-zangetsu',prefs.preset==='zangetsu');root.style.fontSize=prefs.fontSize+'%';root.classList.toggle('reduce-motion',motionOff());root.classList.toggle('no-sheet-motion',!!prefs.noSheetMotion&&page==='sheets');root.classList.toggle('no-grain',!prefs.grain||!!prefs.performanceMode);root.classList.toggle('no-energy',!prefs.energy||motionOff());root.classList.remove('custom-font');root.classList.toggle('wide-spacing',!!prefs.spacing);window.ARQUIVO_SPEECH?.refresh();if(el('musicVolume'))el('musicVolume').value=prefs.musicVolume;try{el('audio').volume=effectiveMusicVolume()/100}catch(e){}musicMuted=!!(prefs.musicMuted||prefs.masterMuted);soundOn=effectiveEffectsVolume()>0;applyExternalMusicVolume();updateMusicUi();document.querySelectorAll('input[type=range]').forEach(updateRangeTrack);updateSettingsVolumeSliders();window.__refreshBackground?.()}
 function contrast(hex1,hex2){function lum(h){const a=h.replace('#','').match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]}const a=lum(hex1),b=lum(hex2);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}
 
 function paletteEditor(){
@@ -206,8 +206,7 @@ function settings(){
  '<div class="field ae-access-size-field"><label for="sizeChoice">Tamanho do texto</label><select id="sizeChoice">'+[50,75,100,125,150,175,200].map(v=>'<option value="'+v+'" '+(prefs.fontSize===v?'selected':'')+'>'+v+'%</option>').join('')+'</select></div>'+
  '<div class="field ae-access-size-field"><label for="interfaceScaleChoice">Escala da interface</label><select id="interfaceScaleChoice" aria-label="Escala da interface">'+ACCESS_UI_SCALES.map(v=>'<option value="'+v+'" '+(Number(prefs.interfaceScale)===v?'selected':'')+'>'+v+'%</option>').join('')+'</select></div></div>'+
  '<div class="ae-settings-muted-grid ae-access-reading-options">'+
- '<label class="ae-settings-check ae-access-option"><input type="checkbox" data-setting="customFont" '+(prefs.customFont?'checked':'')+'><span><strong>Usar fonte personalizada</strong><small>Aplica a fonte CBB aos textos do site.</small></span></label>'+
- '<label class="ae-settings-check ae-access-option"><input type="checkbox" data-setting="spacing" '+(prefs.spacing?'checked':'')+'><span><strong>Espaçamento ampliado</strong><small>Mais espaço entre textos e elementos da interface.</small></span></label></div>'+
+  '<label class="ae-settings-check ae-access-option"><input type="checkbox" data-setting="spacing" '+(prefs.spacing?'checked':'')+'><span><strong>Espaçamento ampliado</strong><small>Mais espaço entre textos e elementos da interface.</small></span></label></div>'+
 
  '<div class="ae-speech-settings">'+
  '<label class="ae-settings-check ae-access-option ae-access-wide"><input type="checkbox" data-setting="speechEnabled" '+(prefs.speechEnabled?'checked':'')+'><span><strong>Leitura em voz alta</strong><small>Selecione textos nas regras, fichas ou glossários para ouvir no painel móvel.</small></span></label>'+
@@ -357,12 +356,12 @@ function navRender(){
  const links=el('mobileMoreLinks');if(links)links.innerHTML=entries.filter(([id])=>secondary.includes(id)).map(([id,name,ic])=>
   `<button type="button" data-page="${id}" class="${page===id?'active':''}" aria-current="${page===id?'page':'false'}">${icon(ic)}<span>${name}</span></button>`
  ).join('');
-const name=db.site.title||'Bleach CBB';el('brandTitle').textContent=name;el('mobileTitle').textContent=name;const tag=isPlayerPreview()?'JOGADOR · TESTE':master()?'MESTRE':role==='player'?'JOGADOR':'VISITANTE';el('rolePill').textContent=bearer()||'VISITANTE';el('roleText').textContent='ACESSO // '+tag;document.body.classList.toggle('ae-master-preview',isPlayerPreview());const mark=el('masterPreviewMark');if(mark){mark.disabled=!ownerIsMaster();mark.setAttribute('aria-pressed',String(isPlayerPreview()));}const out=el('logoutTop');if(out)out.classList.toggle('hidden',!window.ARQUIVO_SYNC?.state.identity);el('storageText').textContent=DATASTORE.blocked?'Sem armazenamento: memória temporária':'Dados locais deste dispositivo';el('headerStatus').textContent=PAGES.find(x=>x[0]===page)?.[1]||'Visão geral'}
+const name='Arquivo Espiritual';el('brandTitle').textContent=name;el('mobileTitle').textContent=name;const tag=isPlayerPreview()?'JOGADOR · TESTE':master()?'MESTRE':role==='player'?'JOGADOR':'VISITANTE';el('rolePill').textContent=bearer()||'VISITANTE';el('roleText').textContent='ACESSO // '+tag;document.body.classList.toggle('ae-master-preview',isPlayerPreview());const mark=el('masterPreviewMark');if(mark){mark.disabled=!ownerIsMaster();mark.setAttribute('aria-pressed',String(isPlayerPreview()));}const out=el('logoutTop');if(out)out.classList.toggle('hidden',!window.ARQUIVO_SYNC?.state.identity);el('storageText').textContent=DATASTORE.blocked?'Sem armazenamento: memória temporária':'Dados locais deste dispositivo';el('headerStatus').textContent=PAGES.find(x=>x[0]===page)?.[1]||'Visão geral'}
 let lastRenderedThemeState='';
 function applyTheme(){
  const key=JSON.stringify([page,prefs]);
  if(lastRenderedThemeState!==key){lastRenderedThemeState=key;applyPrefs()}
- document.title=(db.site.title||'Bleach CBB')+' · Bleach CBB';
+ document.title='Arquivo Espiritual';
  const title=el('musicName'),musicName=db.site.musicName||'AMBIENTE';
  if(title&&title.textContent!==musicName)title.textContent=musicName;
 }
@@ -598,8 +597,7 @@ function home(){
  const cover=imgStyle(db.site.cover);
  const visible=db.sheets.filter(s=>master()||(!s.masterOnly&&!s.redacted&&(!s.locked||canEditSheet(s.id))));
  const recent=visible.find(s=>isLinked(s))||visible[0]||null;
- const count=n=>String(n).padStart(2,'0');
- const chapters=db.rules.length;
+  const chapters=db.rules.length;
  const primary=recent
   ?'<button type="button" class="ae-home-primary" data-sheet="'+esc(recent.id)+'">Abrir ficha '+icon('arrow')+'</button>'
   :'<button type="button" class="ae-home-primary" data-page="sheets">Ver fichas '+icon('arrow')+'</button>';
@@ -607,8 +605,8 @@ function home(){
   :'<span class="ae-home-state-label">Nenhuma ficha disponível</span><strong>Acessar personagem</strong><span>Entre com uma chave para consultar ou criar sua ficha.</span>';
  return `<section class="ae-home" aria-label="Início">
   <section class="ae-home-hero" aria-labelledby="ae-home-headline">
-   <div class="ae-home-hero-copy"><span class="ae-home-chapter">ARQUIVO ESPIRITUAL <span>— 001</span></span>
-    <h1 id="ae-home-headline">BLEACH <em>CBB</em></h1>
+   <div class="ae-home-hero-copy"><span class="ae-home-chapter">RPG DE MESA</span>
+    <h1 id="ae-home-headline">Arquivo <em>Espiritual</em></h1>
     <div class="ae-home-chapter-rule" aria-hidden="true"></div>
     <span class="ae-home-edition">RPG de mesa · Versão 4.0</span>
    </div>
@@ -618,15 +616,14 @@ function home(){
    </div>
   </section>
   <section class="ae-home-resume" aria-label="Continuar">
-   <div class="ae-home-resume-index" aria-hidden="true">01</div>
    <div class="ae-home-resume-copy">${label}</div>
    <div class="ae-home-resume-actions">${primary}${recent?'':'<button type="button" class="ae-home-key" data-action="access">Entrar com chave</button>'}</div>
   </section>
   <nav class="ae-home-links" aria-label="Acessos principais">
-   <button type="button" data-page="library" class="ae-home-link ae-home-link-library"><span class="ae-home-link-index">02</span><strong>Biblioteca</strong><small>${chapters} ${chapters===1?'capítulo disponível':'capítulos disponíveis'}</small>${icon('arrow')}</button>
-   <button type="button" data-page="sheets" class="ae-home-link ae-home-link-sheets"><span class="ae-home-link-index">03</span><strong>Fichas</strong><small>${visible.length} ${visible.length===1?'ficha disponível':'fichas disponíveis'}</small>${icon('arrow')}</button>
-   <button type="button" data-page="rolls" class="ae-home-link ae-home-link-rolls"><span class="ae-home-link-index">04</span><strong>Rolagens</strong><small>${rollHistory.length} ${rollHistory.length===1?'resultado nesta sessão':'resultados nesta sessão'}</small>${icon('arrow')}</button>
-   <button type="button" data-page="live" class="ae-home-link ae-home-link-live"><span class="ae-home-link-index">05</span><strong>Sessão ao vivo</strong><small>Abrir controles da mesa</small>${icon('arrow')}</button>
+   <button type="button" data-page="library" class="ae-home-link ae-home-link-library"><strong>Biblioteca</strong><small>${chapters} ${chapters===1?'capítulo disponível':'capítulos disponíveis'}</small>${icon('arrow')}</button>
+   <button type="button" data-page="sheets" class="ae-home-link ae-home-link-sheets"><strong>Fichas</strong><small>${visible.length} ${visible.length===1?'ficha disponível':'fichas disponíveis'}</small>${icon('arrow')}</button>
+   <button type="button" data-page="rolls" class="ae-home-link ae-home-link-rolls"><strong>Rolagens</strong><small>${rollHistory.length} ${rollHistory.length===1?'resultado nesta sessão':'resultados nesta sessão'}</small>${icon('arrow')}</button>
+   <button type="button" data-page="live" class="ae-home-link ae-home-link-live"><strong>Sessão ao vivo</strong><small>Abrir controles da mesa</small>${icon('arrow')}</button>
   </nav>
  </section>`;
 }
@@ -657,8 +654,7 @@ function libraryIndexMarkup(visible){
   const index=libraryRules().indexOf(r)+1,active=libraryActiveChapterId===r.id;
   return '<button type="button" class="ae-lib-index-link'+(active?' is-active':'')+'" '+
    'data-action="openChapter:'+esc(r.id)+'"'+(active?' aria-current="location"':'')+
-   ' aria-label="Abrir capítulo '+index+': '+esc(r.title)+'">'+
-   '<span class="ae-lib-index-num">'+String(index).padStart(2,'0')+'</span>'+
+   ' aria-label="Abrir capítulo: '+esc(r.title)+'">'+
    '<span class="ae-lib-index-title">'+esc(r.title)+'</span>'+
    '<span class="ae-lib-index-indicator" aria-hidden="true"></span></button>';
  }).join('')||'<p class="ae-library-index-empty">'+(query.trim()?'Nenhum capítulo encontrado.':'Nenhum capítulo cadastrado.')+'</p>';
@@ -693,7 +689,7 @@ function library(){
  '<aside class="chapter-index panel ae-library-index" aria-labelledby="libraryIndexTitle">'+
  '<div class="ae-library-index-heading"><div><span class="ae-library-kicker">NAVEGAÇÃO</span>'+
  '<h2 id="libraryIndexTitle">ÍNDICE DE CAPÍTULOS</h2></div>'+
- '<span class="ae-library-index-count" aria-label="'+number+' capítulos">'+String(number).padStart(2,'0')+'</span></div>'+
+ '<span class="ae-library-index-count" aria-label="'+number+' capítulos">'+number+' capítulos</span></div>'+
  '<p class="ae-lib-aside-help">Escolha um capítulo para começar a leitura.</p>'+
  '<nav id="libraryChapterIndex" aria-label="Índice de capítulos">'+libraryIndexMarkup(visible)+'</nav></aside>'+
  '<section class="library-body" aria-label="Conteúdo da biblioteca">'+
@@ -1112,14 +1108,13 @@ function ruleItems(rules){
   '<div class="ae-library-empty" role="status"><strong>Nenhum capítulo disponível</strong><p>A biblioteca ainda não possui capítulos cadastrados.</p></div>';
  return rules.map(r=>{
   const opened=libraryExpandedChapters.has(r.id);
-  const chapterNumber=String(libraryRules().indexOf(r)+1).padStart(2,'0');
   const bodyId='chapterBody-'+r.id,headingId='chapterHeading-'+r.id;
   return '<article class="rule chapter ae-library-chapter'+(opened?' is-open':'')+'" id="'+esc(r.id)+'">'+
    '<div class="sectionhead"><h3 id="'+esc(headingId)+'">'+
    '<button class="chapter-toggle" type="button" data-action="toggleChapter:'+esc(r.id)+'"'+
    ' aria-controls="'+esc(bodyId)+'" aria-expanded="'+opened+'"'+
-   ' aria-label="'+(opened?'Recolher':'Expandir')+' capítulo '+chapterNumber+': '+esc(r.title)+'">'+
-   '<span class="ae-chapter-heading"><span class="ae-chapter-num">'+chapterNumber+'</span>'+
+   ' aria-label="'+(opened?'Recolher':'Expandir')+' capítulo: '+esc(r.title)+'">'+
+   '<span class="ae-chapter-heading">'+
    '<span class="ae-chapter-title">'+esc(r.title)+'</span></span>'+
    '<span class="ae-chapter-toggle-icon" aria-hidden="true">'+(opened?'−':'+')+'</span></button></h3>'+
    (master()?btn('EDITAR','editRule:'+r.id,'small'):'')+'</div>'+
@@ -1290,7 +1285,6 @@ function sheets(onlyMaster=false){
  if(window.ARQUIVO_SYNC?.state.connecting)return headline('FICHAS','CONECTANDO','Carregando permissões do servidor.');
  const actions=onlyMaster?btn('Criar ficha do mestre','newMasterSheet','main'):(player()?btn('Escolher minha ficha','selfLinkPicker','main')+btn('Criar ficha','newSheet','main')+btn('Importar ficha','import'):'');
  const list=items.map((s,i)=>'<button type="button" class="sheet-entry ae-sheet-register" data-sheet="'+esc(s.id)+'" aria-label="Abrir ficha '+esc(s.name)+'">'+
-  '<span class="ae-sheet-register-num">'+String(i+1).padStart(2,'0')+'</span>'+
   '<span class="ae-sheet-register-person"><strong>'+esc(s.name)+'</strong><span>Nível '+esc(s.level||1)+(s.className?' · '+esc(s.className):'')+'</span></span>'+
   '<span class="ae-sheet-register-resources">'+sheetSummaryResource(s,'vida','Vida')+sheetSummaryResource(s,'estabilidade','Mental')+sheetSummaryResource(s,'alma','Alma')+'</span>'+
   '<span class="ae-sheet-register-open">Abrir '+icon('arrow')+'</span></button>').join('');
@@ -1842,7 +1836,7 @@ function clearRollHistory(){
  });
 }
 function adminRollsSection(){return `${!window.ARQUIVO_SYNC?.state.enabled?'<p class="tag warn">SEM CONEXÃO: ROLAGENS NÃO VERIFICADAS</p>':''}<div class="grid2"><section class="panel"><div class="sectionhead"><h2>HISTÓRICO</h2>${btn('APAGAR HISTÓRICO','clearRolls','danger')}</div>${onlineHistoryHtml()}</section><section class="panel"><h2>ESCUDO DE MESTRE</h2><p>Resultado oculto para jogadores.</p><label>Quantidade<input type="number" id="shieldCount" value="1" min="1" max="12"></label><label>Faces<select id="shieldFaces">${VALID_DICE.map(v=>`<option value="${v}" ${v===20?'selected':''}>d${v}</option>`).join('')}</select></label>${btn('ROLAR EM SEGREDO','shieldRoll','main')}<div id="shieldResult"></div></section></div>`}
-function admin(){return headline('CONTROLE','PAINEL DO MESTRE','Gerencie todo o conteúdo publicado.',btn(editMode?'DESATIVAR EDIÇÃO DE TEXTOS':'ATIVAR EDIÇÃO DE TEXTOS','toggleEditText',editMode?'alert':'main'))+`<div class="panel edit-line"><span class="tag">${window.ARQUIVO_SYNC?.state.enabled?'SINCRONIZAÇÃO ONLINE ATIVA':'DADOS LOCAIS · SEM SINCRONIZAÇÃO'}</span><span class="tag">${window.ARQUIVO_SYNC?.state.documentRealtime==='connected'?'AVISOS EM TEMPO REAL · ATIVOS':window.ARQUIVO_SYNC?.state.enabled?'AVISOS EM TEMPO REAL · RECONEXÃO / CONSULTA':'AVISOS EM TEMPO REAL · INDISPONÍVEIS'}</span>${btn('SINCRONIZAR AGORA','forceSync','small')}<p>Ao ativar, clique no texto que deseja modificar. O botão Restaurar devolve o original. Para voltar à navegação normal, desative o modo.</p></div><div class="tabs">${[['content','CONTEÚDO'],['keys','CHAVES'],['rolls','ROLAGENS'],['music','MÚSICA'],['publish','PUBLICAÇÃO']].map(([k,n])=>`<button data-action="adminTab:${k}" class="${adminSection===k?'active':''}">${n}</button>`).join('')}</div>`+(adminSection==='rolls'?adminRollsSection():adminSection==='music'?adminMusicSection():adminSection==='keys'?`<section class="panel"><h2>CHAVES</h2><p>${window.ARQUIVO_SYNC?.state.enabled?'As chaves são armazenadas no servidor e funcionam entre dispositivos.':'As chaves criadas só existem neste dispositivo até você gerar o pacote de publicação.'}</p><div class="actions">${btn('+ MESTRE','newKey:master','main')}${btn('+ JOGADOR','newKey:player')}</div>${db.keys.map(k=>`<div class="key-row"><div><b>${esc(k.name)}</b><p>${k.kind==='master'?'MESTRE':'JOGADOR'} · ${k.active?'ATIVA':'INATIVA'} ${k.sheetId?'· '+esc(db.sheets.find(s=>s.id===k.sheetId)?.name||'Sem ficha'):''}</p>${(k.accounts||[]).map(a=>`<p>${esc(a.name)} · ${new Date(a.lastSeen).toLocaleString('pt-BR')} ${btn('REMOVER CONTA','removeAccount:'+a.id,'small')}</p>`).join('')}</div><div class="actions">${k.protected?'<span class="tag">PERMANENTE</span>':btn('GERENCIAR','manageKey:'+k.id,'small')+btn(k.active?'DESATIVAR':'ATIVAR','toggleKey:'+k.id,'small')+btn('APAGAR','removeKey:'+k.id,'danger')}</div></div>`).join('')}<p class="subtitle">As chaves locais não oferecem segurança real sem um servidor.</p></section>`:adminSection==='publish'?`<section class="panel"><h2>PUBLICAR</h2><p>Baixe dados.js e publique com index.html na mesma pasta.</p>${btn('GERAR DADOS.JS','publishData','main')} ${btn('BACKUP','backup')}<p>${window.ARQUIVO_SYNC?.state.enabled?'As alterações são sincronizadas automaticamente.':'Alterações feitas em dispositivos diferentes não são sincronizadas.'}</p></section>`:`<div class="grid2"><section class="panel ae-master-clean"><h2>GERENCIAMENTO DO CONTEÚDO</h2><p>Fichas, regras e rolagens possuem áreas próprias. Utilize os atalhos abaixo, sem controles duplicados.</p><div class="actions">${btn('ABRIR FICHAS','navSheets','main')}${btn('ABRIR BIBLIOTECA','navLibrary')}${btn('VER ROLAGENS','navRolls')}</div></section><section class="panel ae-master-clean"><h2>CAPA DA CAMPANHA</h2><p>Altere a imagem ilustrativa da página inicial. O nome da campanha é Bleach CBB.</p><div class="field"><label for="coverFile">IMAGEM DE CAPA</label><input type="file" id="coverFile" accept="image/png,image/jpeg,image/webp,image/gif"></div><p class="subtitle">Para editar textos visíveis, use o botão Edição de textos acima.</p></section></div>`)}
+function admin(){return headline('CONTROLE','PAINEL DO MESTRE','Gerencie todo o conteúdo publicado.',btn(editMode?'DESATIVAR EDIÇÃO DE TEXTOS':'ATIVAR EDIÇÃO DE TEXTOS','toggleEditText',editMode?'alert':'main'))+`<div class="panel edit-line"><span class="tag">${window.ARQUIVO_SYNC?.state.enabled?'SINCRONIZAÇÃO ONLINE ATIVA':'DADOS LOCAIS · SEM SINCRONIZAÇÃO'}</span><span class="tag">${window.ARQUIVO_SYNC?.state.documentRealtime==='connected'?'AVISOS EM TEMPO REAL · ATIVOS':window.ARQUIVO_SYNC?.state.enabled?'AVISOS EM TEMPO REAL · RECONEXÃO / CONSULTA':'AVISOS EM TEMPO REAL · INDISPONÍVEIS'}</span>${btn('SINCRONIZAR AGORA','forceSync','small')}<p>Ao ativar, clique no texto que deseja modificar. O botão Restaurar devolve o original. Para voltar à navegação normal, desative o modo.</p></div><div class="tabs">${[['content','CONTEÚDO'],['keys','CHAVES'],['rolls','ROLAGENS'],['music','MÚSICA'],['publish','PUBLICAÇÃO']].map(([k,n])=>`<button data-action="adminTab:${k}" class="${adminSection===k?'active':''}">${n}</button>`).join('')}</div>`+(adminSection==='rolls'?adminRollsSection():adminSection==='music'?adminMusicSection():adminSection==='keys'?`<section class="panel"><h2>CHAVES</h2><p>${window.ARQUIVO_SYNC?.state.enabled?'As chaves são armazenadas no servidor e funcionam entre dispositivos.':'As chaves criadas só existem neste dispositivo até você gerar o pacote de publicação.'}</p><div class="actions">${btn('+ MESTRE','newKey:master','main')}${btn('+ JOGADOR','newKey:player')}</div>${db.keys.map(k=>`<div class="key-row"><div><b>${esc(k.name)}</b><p>${k.kind==='master'?'MESTRE':'JOGADOR'} · ${k.active?'ATIVA':'INATIVA'} ${k.sheetId?'· '+esc(db.sheets.find(s=>s.id===k.sheetId)?.name||'Sem ficha'):''}</p>${(k.accounts||[]).map(a=>`<p>${esc(a.name)} · ${new Date(a.lastSeen).toLocaleString('pt-BR')} ${btn('REMOVER CONTA','removeAccount:'+a.id,'small')}</p>`).join('')}</div><div class="actions">${k.protected?'<span class="tag">PERMANENTE</span>':btn('GERENCIAR','manageKey:'+k.id,'small')+btn(k.active?'DESATIVAR':'ATIVAR','toggleKey:'+k.id,'small')+btn('APAGAR','removeKey:'+k.id,'danger')}</div></div>`).join('')}<p class="subtitle">As chaves locais não oferecem segurança real sem um servidor.</p></section>`:adminSection==='publish'?`<section class="panel"><h2>PUBLICAR</h2><p>Baixe dados.js e publique com index.html na mesma pasta.</p>${btn('GERAR DADOS.JS','publishData','main')} ${btn('BACKUP','backup')}<p>${window.ARQUIVO_SYNC?.state.enabled?'As alterações são sincronizadas automaticamente.':'Alterações feitas em dispositivos diferentes não são sincronizadas.'}</p></section>`:`<div class="grid2"><section class="panel ae-master-clean"><h2>GERENCIAMENTO DO CONTEÚDO</h2><p>Fichas, regras e rolagens possuem áreas próprias. Utilize os atalhos abaixo, sem controles duplicados.</p><div class="actions">${btn('ABRIR FICHAS','navSheets','main')}${btn('ABRIR BIBLIOTECA','navLibrary')}${btn('VER ROLAGENS','navRolls')}</div></section><section class="panel ae-master-clean"><h2>CAPA DA CAMPANHA</h2><p>Altere a imagem ilustrativa da página inicial. O nome da campanha é Arquivo Espiritual.</p><div class="field"><label for="coverFile">IMAGEM DE CAPA</label><input type="file" id="coverFile" accept="image/png,image/jpeg,image/webp,image/gif"></div><p class="subtitle">Para editar textos visíveis, use o botão Edição de textos acima.</p></section></div>`)}
 function requireMaster(){if(!master()){toast('Acesso restrito','Esta ação exige a chave do mestre.',true);return false}return true}
 function requirePlayer(){if(isPlayerPreview()){toast('Modo de teste','Esta visualização é somente leitura para proteger seus dados.',true);return false}if(!player()){toast('Chave necessária','Entre com a chave de jogador ou mestre.',true);return false}return true}
 async function logoutSite(){try{if(window.ARQUIVO_SYNC?.state.enabled){await window.ARQUIVO_SYNC.logout();onlineApplyIdentity(null)}else{playerPreviewActive=false;brandPressCount=0;role='guest';keyOwnerId='';DATASTORE.clearRole()}closeModal();render();toast('Você saiu da conta')}catch(e){toast('Não foi possível sair',e.message,true)}}

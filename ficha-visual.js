@@ -313,7 +313,7 @@
    '<div class="ae-ficha-guide-grid">'+chapters.map((chapter,i)=>{
     const body=text(chapter.text||''),preview=body.split('\n').map(x=>x.trim()).filter(Boolean).slice(1,3).join(' ').slice(0,155);
     return '<button type="button" data-ficha-guide="'+esc(chapter.id)+'" class="ae-ficha-guide-item">'+
-     '<span>'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(chapter.title||'Capítulo')+'</strong>'+
+     '<strong>'+esc(chapter.title||'Capítulo')+'</strong>'+
      '<small>'+esc(preview)+(preview.length>=155?'…':'')+'</small><i aria-hidden="true">↗</i></button>';
    }).join('')+'</div>'+
    '<button type="button" class="ae-ficha-guide-library" data-ficha-library>ABRIR BIBLIOTECA COMPLETA</button></section>';
