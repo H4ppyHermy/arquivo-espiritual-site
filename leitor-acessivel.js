@@ -66,7 +66,7 @@
   const height=Math.max(230,window.visualViewport?.height||window.innerHeight);
   const box=panel.getBoundingClientRect();
   const x=clamp(position?.x??Math.max(8,width-box.width-12),8,Math.max(8,width-box.width-8));
-  const y=clamp(position?.y??height-box.height-(width<=680?112:95),8,Math.max(8,height-box.height-8));
+  const y=clamp(position?.y??height-box.height-(width<=680?112:95),8,Math.max(8,height-box.height-(width<=680?98:18)));
   panel.style.left=Math.round(x)+'px';panel.style.top=Math.round(y)+'px';
   if(save){position={x:Math.round(x),y:Math.round(y)};saveUI()}
  }
@@ -216,6 +216,7 @@
  const handle=node('aeSpeechDrag');
  handle.addEventListener('pointerdown',dragStart);
  handle.addEventListener('keydown',dragKey);
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded){expanded=false;refresh();node('aeSpeechToggle').focus();e.preventDefault()}});
  window.addEventListener('pointermove',dragMove,{passive:false});
  window.addEventListener('pointerup',dragEnd);
  window.addEventListener('pointercancel',dragEnd);
