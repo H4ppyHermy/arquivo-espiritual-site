@@ -1,5 +1,4 @@
 /* Cores por função, compatíveis com as paletas selecionadas pelo jogador. */
-@font-face{font-family:CBB;src:url('assets/CBBfont.ttf') format('truetype');font-display:swap}
 :root{
  --tinta:var(--theme-bg,#07090b);--tinta-2:var(--theme-panel,#0f1317);
  --osso:#ede8db;--osso-2:#f6f2e7;--reiatsu:var(--theme-accent,#39d6f4);
@@ -10,6 +9,7 @@
  --espaco-6:24px;--espaco-8:32px;--espaco-12:48px;--espaco-18:72px;--espaco-28:112px;
  --titulo-1:28px;--titulo-2:40px;--titulo-3:64px;--titulo-4:104px;--titulo-5:160px;
  --rapido:120ms ease-out;--normal:200ms ease-out;--lento:400ms ease-out;
- --fonte-interface:system-ui,-apple-system,'Segoe UI',sans-serif;
+ --fonte-interface:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+ --fonte-titulo:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
  --fonte-leitura:Georgia,'Times New Roman',serif;
 }

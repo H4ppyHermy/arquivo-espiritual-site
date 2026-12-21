@@ -117,17 +117,17 @@
  }
  function shelf(){
   const volumes=[
-   ['book1','01','LIVRO 1','Fundamentos do sistema',api.db.rules.filter(r=>r.book!=='book2').length+' capítulos'],
-   ['book2','02','LIVRO 2','Criação de personagem',api.db.rules.filter(r=>r.book==='book2').length+' capítulos'],
-   ['warehouse','03','ARMAZÉM','Classes, habilidades e arquivos',posts().filter(isPublished).length+' publicações']
+   ['book1','LIVRO 1','Fundamentos do sistema',api.db.rules.filter(r=>r.book!=='book2').length+' capítulos'],
+   ['book2','LIVRO 2','Criação de personagem',api.db.rules.filter(r=>r.book==='book2').length+' capítulos'],
+   ['warehouse','ARMAZÉM','Classes, habilidades e arquivos',posts().filter(isPublished).length+' publicações']
   ];
   return '<aside class="ae-library-shelf panel" aria-labelledby="aeShelfTitle">'+
    '<div class="ae-shelf-heading"><span class="ae-library-kicker">ACERVO</span><h2 id="aeShelfTitle">ESCOLHA UMA SEÇÃO</h2>'+
    '</div>'+
-   '<nav class="ae-shelf-options" aria-label="Livros e Armazém">'+volumes.map(([id,number,name,description,total])=>
+   '<nav class="ae-shelf-options" aria-label="Livros e Armazém">'+volumes.map(([id,name,description,total])=>
    '<button type="button" data-library-section="'+id+'" class="ae-shelf-option'+(active===id?' is-active':'')+'"'+
    (active===id?' aria-current="page"':'')+' aria-label="'+name+' — '+description+'">'+
-   '<span class="ae-shelf-number">'+number+'</span><span class="ae-shelf-copy"><strong>'+name+'</strong>'+
+   '<span class="ae-shelf-copy"><strong>'+name+'</strong>'+
    '<em>'+total+'</em></span><span class="ae-shelf-arrow" aria-hidden="true">›</span></button>').join('')+
    '</nav></aside>';
  }
@@ -274,7 +274,7 @@
    const abbr=({Classes:'CL',Itens:'IT'})[category]||'AR';
    return '<article class="ae-warehouse-post'+(opened?' is-open':'')+'" id="warehousePost-'+esc(id)+'"'+dragPostAttrs(p)+'>'+
     selectionButton(p)+'<div class="ae-wh-post-accent" aria-hidden="true"></div>'+
-    '<div class="ae-wh-post-heading"><div class="ae-wh-post-id"><span class="ae-wh-number">'+String(index+1).padStart(2,'0')+'</span>'+
+    '<div class="ae-wh-post-heading"><div class="ae-wh-post-id">'+
     '<span class="ae-wh-kind">'+esc(category)+'</span></div>'+
     (cost?'<span class="ae-warehouse-cost">'+esc(cost)+'</span>':'')+'</div>'+
     '<div class="ae-wh-post-showcase">'+

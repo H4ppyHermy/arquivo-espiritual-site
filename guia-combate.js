@@ -122,7 +122,6 @@
   if(!items.length)return '<div class="ae-field-no-results" role="status"><strong>Nada com esse nome.</strong><span>Tente “reação”, “dano”, “exposição” ou limpe os filtros.</span><button type="button" data-guide-action="clear">LIMPAR BUSCA</button></div>';
   return items.map((item,i)=>
    '<button type="button" class="ae-field-card'+(item.id===selected?' is-active':'')+'" data-guide-action="step:'+safe(item.id)+'" aria-pressed="'+(item.id===selected)+'">'+
-    '<span class="ae-field-card-index">'+String(entries.indexOf(entries.find(e=>e.id===item.id))+1).padStart(2,'0')+'</span>'+
     '<span class="ae-field-card-copy"><strong>'+safe(item.title)+'</strong></span>'+
     '<span class="ae-field-card-mark" aria-hidden="true">↗</span></button>').join('');
  }
