@@ -123,7 +123,7 @@
   return items.map((item,i)=>
    '<button type="button" class="ae-field-card'+(item.id===selected?' is-active':'')+'" data-guide-action="step:'+safe(item.id)+'" aria-pressed="'+(item.id===selected)+'">'+
     '<span class="ae-field-card-index">'+String(entries.indexOf(entries.find(e=>e.id===item.id))+1).padStart(2,'0')+'</span>'+
-    '<span class="ae-field-card-copy"><strong>'+safe(item.title)+'</strong><small>'+safe(item.lead)+'</small></span>'+
+    '<span class="ae-field-card-copy"><strong>'+safe(item.title)+'</strong></span>'+
     '<span class="ae-field-card-mark" aria-hidden="true">↗</span></button>').join('');
  }
  function answer(item){
@@ -132,7 +132,7 @@
   return '<article class="ae-guide-lesson ae-field-answer" id="aeGuideLesson" tabindex="-1" aria-live="polite">'+
    '<div class="ae-field-answer-top"><span>'+safe(item.tag)+'</span><span>RESPOSTA RÁPIDA</span></div>'+
    '<h3>'+safe(item.title)+'</h3>'+
-   '<p class="ae-field-answer-lead">'+safe(item.lead)+'</p>'+
+   
    '<div class="ae-field-answer-instructions book-text ae-library-reading">'+api.formatBook(item.text,'',{highlight:false})+'</div>'+
    '<div class="ae-field-example"><span>EXEMPLO / QUANDO USAR</span><p>'+safe(item.tip)+'</p></div>'+
    '<div class="ae-field-warning"><span>ATENÇÃO</span><p>'+safe(item.risk)+'</p></div>'+
@@ -147,7 +147,7 @@
   return '<section class="ae-guide-root ae-field-guide" aria-label="Guia de Combate — referência rápida">'+
    '<div class="ae-field-banner"><div class="ae-field-banner-copy"><span class="ae-field-stamp">CBB <b>/</b> CONSULTA DE MESA</span>'+
     '<h2>COLA DE<br>COMBATE<span class="ae-field-period">.</span></h2>'+
-    '<p>Travou numa regra? Ache a resposta e volte pra luta.</p></div>'+
+    '</div>'+
     '<div class="ae-field-badge" aria-hidden="true"><span>16</span><small>RESPOSTAS<br>DE BOLSO</small></div></div>'+
    '<div class="ae-field-toolbar"><div class="ae-field-search"><label for="aeGuideSearch">QUAL É A DÚVIDA?</label>'+
     '<input id="aeGuideSearch" type="search" autocomplete="off" spellcheck="false" value="'+safe(term)+'" placeholder="Reação, dano, Ação Completa, Pressionado…" aria-controls="aeGuideResults">'+
