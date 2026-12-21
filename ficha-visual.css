@@ -889,3 +889,27 @@ html.performance-mode #page .ae-ficha-session-buttons button{transition:none!imp
  #page .ae-ficha-ability-remember,
  #page .ae-ficha-ability-group-head{transition:none!important}
 }
+
+
+@media print{
+ @page{margin:14mm}
+ html,body{margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;color:#111!important}
+ body .app,body .shell,body #page{display:block!important;position:static!important;float:none!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+ #energy,.grain,.side,.toolbar,.music,#connectionBanner,#toastRoot,#dialogRoot,.ae-mobile-more-backdrop,.ae-mobile-more-menu,
+ #page .ae-ficha-v2 .ae-ficha-actions,#page .ae-ficha-v2 .ae-ficha-navigation,#page .ae-ficha-v2 .ae-ficha-links,
+ #page .ae-ficha-v2 .ae-ficha-palette,#page .ae-ficha-v2 button{display:none!important}
+ #page .ae-ficha-v2{
+  --theme-text:#111;--theme-bg:#fff;--theme-panel:#fff;--theme-raised:#f3f3f3;
+  --theme-cold:#303030;--theme-accent:#202020;--theme-structure:#777;
+  --ae-ficha-muted:#333;--ae-ficha-line:#999;
+  background:#fff!important;color:#111!important;border:0!important;box-shadow:none!important;
+  clip-path:none!important;transform:none!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;
+ }
+ #page .ae-ficha-v2 :is(.ae-ficha-hero,.ae-ficha-workspace,.ae-ficha-body,.ae-ficha-section-content){
+  display:block!important;position:static!important;overflow:visible!important;min-height:0!important;max-height:none!important;
+  max-width:none!important;width:100%!important;transform:none!important;box-shadow:none!important;clip-path:none!important;
+ }
+ #page .ae-ficha-v2 :is(h1,h2,h3,h4,p,span,strong,small,label,li,dt,dd){color:#111!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+ #page .ae-ficha-v2 :is(section,article,.ae-ficha-skill-row){break-inside:avoid-page}
+ #page .ae-ficha-v2 img{max-width:100%!important;print-color-adjust:exact}
+}
