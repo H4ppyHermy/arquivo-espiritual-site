@@ -133,7 +133,7 @@ test('o app utiliza nova ficha após controles de acesso e o editor preserva sal
  assert.match(app,/function saveSheetForm\(/);
  assert.match(app,/function updateDraft\(target\)/);
  assert.match(html,/ficha-visual\.js\?v=\d+/);
- assert.match(html,/ficha-visual\.css\?v=15/);
+ assert.match(html,/ficha-visual\.css\?v=16/);
  assert.ok(html.indexOf('arquivo-app.js?')<html.indexOf('ficha-visual.js?'));
 });
 
