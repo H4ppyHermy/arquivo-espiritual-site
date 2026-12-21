@@ -8,6 +8,7 @@ test('o rótulo visível da aplicação corresponde à versão 4.0',()=>{
  const tag=html.match(/<span class="version-tag version-top">([^<]+)<\/span>/);
  assert.ok(tag);
  assert.equal(tag[1],'VERSÃO 4.0');
+ assert.match(html,/<meta name="robots" content="noindex,nofollow">/);
  assert.doesNotMatch(html,/version-tag[^>]*>VERSÃO 3\.6/);
 });
 
