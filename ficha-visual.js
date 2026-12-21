@@ -36,6 +36,18 @@
     '</div>'+
    '<div class="ae-ficha-hero-rule" aria-hidden="true"></div></header>';
  }
+ function pressureRibbon(s,ctx){
+  const meters=resourceDefs.map(([key,label])=>{
+   const resource=s.resources?.[key]||{},max=Math.max(0,Number(resource.max)||0);
+   const current=Math.max(0,Number(resource.current)||0),pct=max>0?Math.min(100,100*current/max):0;
+   return '<div class="ae-ficha-pressure-meter ae-ficha-pressure-'+key+'">'+
+    '<span>'+label+'</span><strong>'+esc(current)+'<small>/ '+esc(max)+'</small></strong>'+
+    '<div role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="'+Math.max(max,current)+'" aria-valuenow="'+current+'" class="ae-ficha-pressure-track"><i style="width:'+pct.toFixed(2)+'%"></i></div></div>';
+  }).join('');
+  return '<section class="ae-ficha-pressure-ribbon" aria-label="Recursos disponíveis">'+
+   '<div class="ae-ficha-pressure-metres">'+meters+'</div>'+
+   '<button type="button" data-tab="skills" class="ae-ficha-pressure-roll" aria-label="Abrir perícias e rolar um teste">Rolar perícia <span aria-hidden="true">↗</span></button></section>';
+ }
  const dieMarkupCache=new Map();
  function numberDie(value,type='skill'){
   const n=Number(value)||4;
@@ -348,7 +360,7 @@
     '<div class="ae-ficha-actions">'+actions+'</div>'+
     ((ctx.links||ctx.canEdit)?'<div class="ae-ficha-links">'+api.btn('JOGADORES VINCULADOS · '+(ctx.links||0),'sheetLinks','small quiet')+'</div>':'')+
     (ctx.paletteControls?'<div class="sheet-toolbar ae-ficha-palette">'+ctx.paletteControls+'</div>':'')+
-    header(s)+
+    header(s)+pressureRibbon(s,ctx)+
     '<div class="ae-ficha-workspace"><div class="ae-ficha-body" id="sheetBody" aria-label="'+labels[selected]+'">'+
      '<div class="ae-ficha-section-content">'+body+'</div></div>'+tabs(selected)+'</div>'+
    '</div>';
