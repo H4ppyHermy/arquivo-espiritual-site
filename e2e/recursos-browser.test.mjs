@@ -10,7 +10,7 @@ const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
  .replace(/<script\b[^>]*supabase-js[^>]*><\/script>/,'');
 
-test('recursos locais e leitor de texto nos tamanhos de tela',{timeout:60000},async t=>{
+test('recursos locais e leitor de texto nos tamanhos de tela',{timeout:90000},async t=>{
  const missing=[];
  const server=http.createServer((req,res)=>{
   const route=decodeURIComponent((req.url||'/').split('?')[0]);
@@ -35,7 +35,7 @@ test('recursos locais e leitor de texto nos tamanhos de tela',{timeout:60000},as
  await page.setRequestInterception(true);
  page.on('request',r=>r.url().startsWith('http://127.0.0.1:')?r.continue():r.abort());
  const base='http://127.0.0.1:'+server.address().port+'/';
- for(const [width,height] of [[1366,850],[390,844]]){
+ for(const [width,height] of [[360,780],[390,844],[768,1024],[1024,768],[1366,850],[1920,1080]]){
   await page.setViewport({width,height});
   await page.goto(base,{waitUntil:'load',timeout:15000});
   await page.waitForSelector('#aeSpeechToggle',{visible:true});
@@ -54,7 +54,7 @@ test('recursos locais e leitor de texto nos tamanhos de tela',{timeout:60000},as
   await page.click('#aeSpeechToggle');
   assert.equal(await page.$eval('#aeSpeechToggle',node=>node.getAttribute('aria-expanded')),'true');
   assert.equal(await page.$eval('#aeSpeechContent',node=>node.hidden),false);
-  await page.click('#aeSpeechToggle');
+  await page.keyboard.press('Escape');
   assert.equal(await page.$eval('#aeSpeechContent',node=>node.hidden),true);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
  }
