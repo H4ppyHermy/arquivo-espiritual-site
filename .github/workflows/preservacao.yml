@@ -1,0 +1,35 @@
+name: Preservação do repositório
+on:
+  push:
+    branches:
+      - revisao/preservacao-20261221
+jobs:
+  salvar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preparar e verificar cópia completa
+        shell: bash
+        run: |
+          set -euo pipefail
+          git bundle create arquivo-espiritual.bundle --all
+          git bundle verify arquivo-espiritual.bundle
+          git ls-files > arquivos-rastreados.txt
+          git log --all --format='%H' > commits.txt
+          sha256sum arquivo-espiritual.bundle arquivos-rastreados.txt commits.txt > SHA256SUMS.txt
+          test -s arquivo-espiritual.bundle
+          test -s arquivos-rastreados.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arquivo-espiritual-preservacao
+          path: |
+            arquivo-espiritual.bundle
+            arquivos-rastreados.txt
+            commits.txt
+            SHA256SUMS.txt
+          retention-days: 90
