@@ -130,7 +130,7 @@
   if(!item)return '<div class="ae-field-no-answer" role="status">Escolha uma pergunta para ver a resposta.</div>';
   const source=sourceFor(item);
   return '<article class="ae-guide-lesson ae-field-answer" id="aeGuideLesson" tabindex="-1" aria-live="polite">'+
-   '<div class="ae-field-answer-top"><span>'+safe(item.tag)+'</span><span>RESPOSTA RÁPIDA</span></div>'+
+   '<div class="ae-field-answer-top"><span>'+safe(item.tag)+'</span></div>'+
    '<h3>'+safe(item.title)+'</h3>'+
    
    '<div class="ae-field-answer-instructions book-text ae-library-reading">'+api.formatBook(item.text,'',{highlight:false})+'</div>'+
@@ -145,10 +145,9 @@
   const items=current(),matches=filtered(items),choice=matches.find(item=>item.id===selected)||matches[0]||null;
   if(choice)selected=choice.id;
   return '<section class="ae-guide-root ae-field-guide" aria-label="Guia de Combate — referência rápida">'+
-   '<div class="ae-field-banner"><div class="ae-field-banner-copy"><span class="ae-field-stamp">CBB <b>/</b> CONSULTA DE MESA</span>'+
-    '<h2>COLA DE<br>COMBATE<span class="ae-field-period">.</span></h2>'+
-    '</div>'+
-    '<div class="ae-field-badge" aria-hidden="true"><span>16</span><small>RESPOSTAS<br>DE BOLSO</small></div></div>'+
+   '<div class="ae-field-banner"><div class="ae-field-banner-copy">'+
+    '<h2>Guia de Combate</h2>'+
+    '</div></div>'+
    '<div class="ae-field-toolbar"><div class="ae-field-search"><label for="aeGuideSearch">QUAL É A DÚVIDA?</label>'+
     '<input id="aeGuideSearch" type="search" autocomplete="off" spellcheck="false" value="'+safe(term)+'" placeholder="Reação, dano, Ação Completa, Pressionado…" aria-controls="aeGuideResults">'+
     '<span class="ae-field-search-symbol" aria-hidden="true">/</span></div>'+

@@ -1,6 +1,6 @@
 
 'use strict';
-const DEFAULT={site:{title:'Arquivo Espiritual',subtitle:'O seu universo. As suas regras.',accent:'#4CC9F0',cover:''},keys:[],rules:[],sheets:[{id:'demo-ichigo',name:'Ichigo Kurosaki',subtitle:'Shinigami Substituto · Ficha ilustrativa',level:3,image:'',resources:{vida:{current:65,max:65},estabilidade:{current:60,max:60},alma:{current:15,max:15}},groups:{Corpo:10,Mente:8,'Espírito':10},skills:{Vigor:8,Fortitude:8,Destreza:10,Atenção:8,Sigilo:4,Precisão:8,Cultura:4,Determinação:8,Raciocínio:6,Tática:6,Instinto:8,'Lábia':4,Presença:8,Sensibilidade:8,Integridade:6,Disciplina:8,Manipulação:6,'Liberação':10},abilities:[{name:'Getsuga Tenshō',cost:4,description:'Exemplo ilustrativo de habilidade. Defina efeitos e dano conforme a ficha oficial.'}],notes:'Ficha de exemplo — valores ilustrativos, não oficiais.'}]};
+const DEFAULT={site:{title:'Arquivo Espiritual',subtitle:'',accent:'#4CC9F0',cover:''},keys:[],rules:[],sheets:[{id:'demo-ichigo',name:'Ichigo Kurosaki',subtitle:'Shinigami Substituto · Ficha ilustrativa',level:3,image:'',resources:{vida:{current:65,max:65},estabilidade:{current:60,max:60},alma:{current:15,max:15}},groups:{Corpo:10,Mente:8,'Espírito':10},skills:{Vigor:8,Fortitude:8,Destreza:10,Atenção:8,Sigilo:4,Precisão:8,Cultura:4,Determinação:8,Raciocínio:6,Tática:6,Instinto:8,'Lábia':4,Presença:8,Sensibilidade:8,Integridade:6,Disciplina:8,Manipulação:6,'Liberação':10},abilities:[{name:'Getsuga Tenshō',cost:4,description:'Exemplo ilustrativo de habilidade. Defina efeitos e dano conforme a ficha oficial.'}],notes:'Ficha de exemplo — valores ilustrativos, não oficiais.'}]};
 const GROUPS={Corpo:['Vigor','Fortitude','Destreza','Atenção','Sigilo','Precisão'],Mente:['Cultura','Determinação','Raciocínio','Tática','Instinto','Lábia'],Espírito:['Presença','Sensibilidade','Integridade','Disciplina','Manipulação','Liberação']};
 const VALID_DICE=[4,6,8,10,12,20],PAGES=[['home','Visão geral','home'],['library','Biblioteca','book'],['sheets','Fichas','user'],['rolls','Rolagens','dice'],['live','Sessão ao vivo','video'],['settings','Configurações','settings'],['admin','Painel do mestre','shield']];
 const ICONS={video:'<rect x="2.5" y="5" width="14" height="14" rx="2"/><path d="m16.5 10 5-3v10l-5-3"/>',home:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',book:'<path d="M4 4h15v16H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M4 16h15M7 8h8M7 11h7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="16" r="1"/><circle cx="12" cy="12" r="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',shield:'<path d="m12 2 9 4v6c0 6-4 9-9 10-5-1-9-4-9-10V6z"/><path d="m9 12 2 2 4-4"/>',play:'<path d="m8 5 12 7-12 7z"/>',pause:'<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>',speaker:'<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9a4 4 0 0 1 0 6"/>',mute:'<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="m16 9 5 6m0-6-5 6"/>',spark:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',heart:'<path d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z"/>',brain:'<path d="M12 5a4 4 0 0 0-7.5 2 4 4 0 0 0-1 7A4 4 0 0 0 9 20h3zM12 5a4 4 0 0 1 7.5 2 4 4 0 0 1 1 7A4 4 0 0 1 15 20h-3z"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>',arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',back:'<path d="M20 12H4m7 7-7-7 7-7"/>',upload:'<path d="M12 17V3m-5 5 5-5 5 5M4 16v5h16v-5"/>',edit:'<path d="m4 20 4-.8L20 7l-3-3L5 16z"/>',download:'<path d="M12 3v14m-5-5 5 5 5-5M4 20h16"/>',close:'<path d="M5 5l14 14M19 5 5 19"/>',check:'<path d="m4 12 6 6 10-12"/>',trash:'<path d="M4 7h16m-13 0 1 14h8l1-14M9 7V4h6v3"/>'};
@@ -14,7 +14,7 @@ let db=DATASTORE.load(),role=DATASTORE.getRole(),page='home',currentSheet=null,t
 /* Catálogo central das cores. O seletor e o editor usam os mesmos identificadores. */
 const PALETTES={
  padrao:{bg:'#090708',panel:'#17100F',raised:'#291A15',structure:'#99522F',cold:'#F1E2D2',text:'#FFF8F1',accent:'#FF791B',pressed:'#C6510D',outline:'#030202'},
- zangetsu:{bg:'#061219',panel:'#0B2630',raised:'#123A48',structure:'#22788D',cold:'#FF942E',text:'#F1FBFF',accent:'#39D6F4',pressed:'#119CBE',outline:'#02090D'},
+ zangetsu:{bg:'#080B0E',panel:'#13191D',raised:'#20282D',structure:'#52616A',cold:'#FF942E',text:'#F5F1E7',accent:'#39D6F4',pressed:'#119CBE',outline:'#030608'},
  ulquiorra:{bg:'#07100C',panel:'#112219',raised:'#1B3326',structure:'#477A5C',cold:'#B4DBC3',text:'#EEFDF2',accent:'#6EE5A6',pressed:'#2FA56D',outline:'#040806'},
  renji:{bg:'#10080B',panel:'#251018',raised:'#341922',structure:'#935168',cold:'#F6AEC7',text:'#FFF0F5',accent:'#F45469',pressed:'#B93350',outline:'#070307'},
  yoruichi:{bg:'#100B1D',panel:'#211631',raised:'#342447',structure:'#85669C',cold:'#E9B95E',text:'#F9F1FF',accent:'#F5C96F',pressed:'#BA903A',outline:'#09050F'},
@@ -31,7 +31,7 @@ const PALETTES={
 // Ordem exibida em Configurações. Rukia vem após Uryu, já que não
 // foi indicada na sequência enviada.
 const PALETTE_CHOICES=[
- ['zangetsu','Velho Zangetsu','Ciano e laranja sobre azul profundo.'],
+ ['zangetsu','Velho Zangetsu','Tinta escura, Reiatsu ciano e detalhes em laranja.'],
  ['padrao','Ichigo','Laranja intenso e tons escuros.'],
  ['chad','Chad','Camel, marrom, vinho escuro, dourado envelhecido e verde-sálvia.'],
  ['uryu','Uryu','Prata, azul, marinho e verde-água.'],
@@ -48,7 +48,7 @@ const validPaletteColor=value=>typeof value==='string'&&/^#[0-9A-Fa-f]{6}$/.test
 function paletteName(id){return id==='personalizado'?'Personalizada':PALETTE_CHOICES.find(([key])=>key===id)?.[1]||'Velho Zangetsu'}
 function paletteDescription(id){return PALETTE_CHOICES.find(([key])=>key===id)?.[2]||'Cores escolhidas por você.'}
 
-const DEVICE_DEFAULT={preset:'zangetsu',custom:null,fontSize:100,interfaceScale:100,customFont:false,spacing:false,speechEnabled:true,speechRate:1,performanceMode:false,reduceMotion:null,grain:true,energy:true,masterVolume:100,masterMuted:false,musicVolume:20,effectsVolume:35,musicMuted:false,effectsMuted:false,noSheetMotion:false,rollImpacts:true,sheetColors:{},hudMinimized:true};
+const DEVICE_DEFAULT={preset:'zangetsu',custom:null,fontSize:100,interfaceScale:100,customFont:false,spacing:false,speechEnabled:true,speechRate:1,performanceMode:false,reduceMotion:null,grain:false,energy:false,masterVolume:100,masterMuted:false,musicVolume:20,effectsVolume:35,musicMuted:false,effectsMuted:false,noSheetMotion:false,rollImpacts:true,sheetColors:{},hudMinimized:true};
 const PREFSSTORE={load(){try{const v=DATASTORE.local?.getItem('arquivo_preferencias');if(!v)return {...DEVICE_DEFAULT};const saved=JSON.parse(v);delete saved.dyslexiaMode;delete saved.easyFont;return {...DEVICE_DEFAULT,...saved}}catch(e){return {...DEVICE_DEFAULT}}},save(){try{DATASTORE.local?.setItem('arquivo_preferencias',JSON.stringify(prefs))}catch(e){DATASTORE.blocked=true;storageWarning()}}};
 let prefs=PREFSSTORE.load();if(!PALETTE_IDS.includes(prefs.preset)&&prefs.preset!=='personalizado'){
  prefs.preset='zangetsu';PREFSSTORE.save();
@@ -178,10 +178,10 @@ function settings(){
  };
  const swatches=(paletteSwatches[prefs.preset]||['bg','panel','structure','cold','accent','text']).map(k=>
   '<span aria-hidden="true" style="background:'+p[k]+'"></span>').join('');
- return headline('PREFERÊNCIAS DO DISPOSITIVO','CONFIGURAÇÕES','Personalize sua experiência. As preferências são salvas neste dispositivo.')+
+ return headline('PREFERÊNCIAS DO DISPOSITIVO','Configurações','')+
  '<div class="ae-settings-stack">'+
  '<section class="panel ae-settings-panel" aria-labelledby="settingsSoundTitle">'+
- '<div class="ae-settings-heading"><div><span class="ae-settings-index">ÁUDIO</span><h2 id="settingsSoundTitle">SOM</h2><p>Ajuste o volume da experiência sem alterar os demais jogadores.</p></div>'+btn('RESTAURAR','resetSettings:som','small')+'</div>'+
+ '<div class="ae-settings-heading"><div><span class="ae-settings-index">ÁUDIO</span><h2 id="settingsSoundTitle">SOM</h2></div>'+btn('RESTAURAR','resetSettings:som','small')+'</div>'+
  '<div class="ae-settings-volume-list">'+
  settingsVolumeRow('Volume geral','settingsMaster',clampAudio(prefs.masterVolume),'Controla a intensidade total da música e dos efeitos.',!!prefs.masterMuted)+
  settingsVolumeRow('Música','settingsMusic',clampAudio(prefs.musicVolume),'Volume do player local e do YouTube integrado.',!!(prefs.masterMuted||prefs.musicMuted))+
@@ -482,7 +482,7 @@ function onlineStatus(){
  const banner=el('connectionBanner');
  if(banner){
   const reason=offline?'Dispositivo sem internet':st?.error||'Sem conexão com o servidor';
-  banner.textContent=connected||connecting?'':('SEM SINCRONIZAÇÃO · '+reason+(master()?' As alterações não chegam aos outros jogadores.':''));
+  banner.textContent=connected||connecting?'':('Sem conexão. '+reason+(master()?' As alterações não chegam aos outros jogadores.':''));
   banner.classList.toggle('hidden',connected||connecting);
  }
 }
@@ -592,33 +592,35 @@ window.addEventListener('offline',onlineStatus);
 function render(){if(page==='masterSheets')page='sheets';document.body.classList.toggle('home-view',page==='home');document.body.classList.toggle('library-view',page==='library');navRender();applyTheme();if(page==='home')el('page').innerHTML=home();else if(page==='library')el('page').innerHTML=library();else if(page==='sheets')el('page').innerHTML=currentSheet?sheetPage():sheets();else if(page==='rolls')el('page').innerHTML=rolls();else if(page==='live'){
  if(!el('page').querySelector('.ae-live-root'))el('page').innerHTML='<section class="ae-live-root" aria-label="Sessão ao vivo"></section>';
 }else if(page==='settings')el('page').innerHTML=settings();else if(page==='admin')el('page').innerHTML=master()?admin():home();document.documentElement.classList.toggle('no-sheet-motion',!!prefs.noSheetMotion&&page==='sheets');const entries=el('page').children;for(let i=0;i<entries.length;i++){if(page!=='sheets'&&!motionOff()){entries[i].classList.add('fade-in');entries[i].style.animationDelay=(i*40)+'ms'}} applyTextOverrides();if(page==='rolls')window.ARQUIVO_FREE_ROLL?.preview();window.ARQUIVO_LIVE?.pageChanged(page);window.ARQUIVO_QUICK_SHEET?.refresh?.();document.querySelectorAll('input[type=range]').forEach(updateRangeTrack);updateSettingsVolumeSliders();onlineStatus();if(window.ARQUIVO_SYNC?.state.enabled&&document.querySelector('[data-history-scope]'))Promise.resolve().then(()=>loadVerifiedHistory());}
-function headline(k,t,s,buttons=''){return `<div class="hrow"><div><div class="eyebrow">${esc(k)}</div><h1>${esc(t)}</h1></div><div class="actions">${buttons}</div></div>`}
+function headline(k,t,s,buttons=''){return `<div class="hrow"><div><h1>${esc(t)}</h1></div><div class="actions">${buttons}</div></div>`}
 function btn(text,act,cls=''){return `<button type="button" class="btn ${cls}" data-action="${act}">${text}</button>`}
 function home(){
  const cover=imgStyle(db.site.cover);
  return `<section class="ae-home" aria-label="Página inicial">
-  <div class="ae-home-path"><span class="ae-home-path-stripe" aria-hidden="true"></span>ARQUIVO ESPIRITUAL <i>/</i> VISÃO GERAL</div>
   <section class="ae-home-hero" aria-labelledby="ae-home-headline">
    <div class="ae-home-hero-copy">
-    <button type="button" class="ae-home-overline ae-larp-trigger" data-larp-egg aria-pressed="false"><span class="ae-home-diamond" aria-hidden="true">✦</span><span class="ae-larp-caption">SUA JORNADA COMEÇA AQUI</span></button>
-    <h1 id="ae-home-headline">UM NOVO<br><em>CAPÍTULO</em><br>TE AGUARDA.</h1>
+    <button type="button" class="ae-home-overline ae-larp-trigger" data-larp-egg aria-pressed="false"><span class="ae-larp-caption">LARP</span></button>
+    <h1 id="ae-home-headline">BLEACH<br><em>CBB</em></h1>
     <button type="button" class="ae-home-play" data-page="sheets"><span>▶</span> ABRIR FICHAS ${icon('arrow')}</button>
    </div>
    <div class="ae-home-art ${cover?'has-image':''}" style="${cover}" aria-hidden="true"><span class="ae-home-glyph"><img src="assets/bleach-flame.svg" alt="" width="500" height="500" decoding="async"></span></div>
   </section>
-  <div class="ae-home-sectionhead"><div><span>ACESSO RÁPIDO</span><h2>SEU CENTRO DE OPERAÇÕES</h2></div></div>
-  <div class="ae-home-tiles" role="group" aria-label="Acessos rápidos">
+    <div class="ae-home-tiles" role="group" aria-label="Acessos rápidos">
    <button type="button" class="ae-home-tile ae-home-tile-library" data-page="library" aria-label="Abrir biblioteca">
     <span class="ae-home-tile-title"><span class="ae-home-icon">${icon('book')}</span><strong>BIBLIOTECA</strong></span>
-    <span class="ae-home-tile-bottom"><span>${db.rules.length} documentos</span><b>CONSULTAR</b></span>
+    <span class="ae-home-tile-bottom" aria-hidden="true">${icon('arrow')}</span>
    </button>
    <button type="button" class="ae-home-tile ae-home-tile-characters" data-page="sheets" aria-label="Abrir fichas">
     <span class="ae-home-tile-title"><span class="ae-home-icon">${icon('user')}</span><strong>FICHAS</strong></span>
-    <span class="ae-home-tile-bottom"><span>${db.sheets.length} fichas disponíveis</span><b>ACESSAR</b></span>
+    <span class="ae-home-tile-bottom" aria-hidden="true">${icon('arrow')}</span>
    </button>
    <button type="button" class="ae-home-tile ae-home-tile-rolls" data-page="rolls" aria-label="Abrir mesa de dados">
     <span class="ae-home-tile-title"><span class="ae-home-icon">${icon('dice')}</span><strong>ROLAGENS</strong></span>
-    <span class="ae-home-tile-bottom"><span>Mesa de dados</span><b>ROLAR</b></span>
+    <span class="ae-home-tile-bottom" aria-hidden="true">${icon('arrow')}</span>
+   </button>
+   <button type="button" class="ae-home-tile ae-home-tile-live" data-page="live" aria-label="Entrar na sessão ao vivo">
+    <span class="ae-home-tile-title"><span class="ae-home-icon">${icon('video')}</span><strong>SESSÃO AO VIVO</strong></span>
+    <span class="ae-home-tile-bottom" aria-hidden="true">${icon('arrow')}</span>
    </button>
   </div>
  </section>`;
@@ -680,12 +682,12 @@ function library(){
  const second=libraryVolume()==='book2';
  if(libraryMode==='glossary'&&grimorioSettings().visible===false&&!master())libraryMode='chapters';
  const modeToolbar=libraryModeSwitcher();
- if(libraryMode==='guide')return headline('CONSULTA DE MESA','GUIA DE COMBATE', 'Procure uma dúvida e resolva a regra sem interromper a luta.')+
+ if(libraryMode==='guide')return headline('CONSULTA DE MESA','GUIA DE COMBATE', '')+
   modeToolbar+'<div class="ae-library-guide-layout"><div class="ae-library-guide-content">'+(window.ARQUIVO_GUIA_COMBATE?.render?.()||'<p>Guia indisponível.</p>')+'</div>'+(window.ARQUIVO_SECOES?.shelf()||'')+'</div>';
- if(libraryMode==='glossary')return headline('CONHECIMENTO','CONSULTA RÁPIDA', 'Somente verbetes cadastrados pelo mestre; sem catalogação automática.',master()?btn('GERENCIAR CONSULTA','manageGrimorio','small'):'')+
+ if(libraryMode==='glossary')return headline('CONHECIMENTO','CONSULTA RÁPIDA', '',master()?btn('GERENCIAR CONSULTA','manageGrimorio','small'):'')+
   modeToolbar+'<div class="ae-library-reference-layout"><div class="ae-library-reference-main" id="libraryGrimorioMount">'+grimorioPanel()+'</div>'+
   (window.ARQUIVO_SECOES?.shelf()||'')+'</div>';
- return headline('CONHECIMENTO',second?'LIVRO 2':'BIBLIOTECA',second?'Criação de personagem · novos capítulos do CBB.':'Livro 1 · fundamentos e regras do sistema.',master()?btn('+ NOVO CAPÍTULO','newRule','main'):'')+modeToolbar+
+ return headline('CONHECIMENTO',second?'LIVRO 2':'BIBLIOTECA',second?'':'',master()?btn('+ NOVO CAPÍTULO','newRule','main'):'')+modeToolbar+
  '<div class="library-layout ae-library-layout">'+
  '<aside class="chapter-index panel ae-library-index" aria-labelledby="libraryIndexTitle">'+
  '<div class="ae-library-index-heading"><div><span class="ae-library-kicker">NAVEGAÇÃO</span>'+
@@ -956,7 +958,7 @@ function manageGrimorio(){
   '<div class="ae-grimorio-manager-head"><h3>VERBETES PERSONALIZADOS · '+entries.length+'</h3>'+
    '<button type="button" data-action="editGlossary:new">+ NOVO VERBETE</button></div>'+
   '<div class="ae-grimorio-manage-list">'+(entries.map(row).join('')||
-   '<p class="subtitle">Consulta vazia. Use + Novo verbete para começar do zero.</p>')+'</div>'+
+   '<p class="subtitle">Nenhum verbete. Crie um novo verbete.</p>')+'</div>'+
   (entries.length?'<div class="ae-consulta-danger-zone"><button type="button" class="btn danger" data-action="clearGlossaryEntries">APAGAR TODOS OS VERBETES</button></div>':'')+
   '</div>',
   [['SALVAR CONFIGURAÇÕES','saveGrimorioOptions','main'],['FECHAR','closeModal','small']]);
@@ -1276,7 +1278,7 @@ function formatBook(source,chapterTitle='',options={}){
  closeBlocks();flushCode();
  return html||'<p class="book-paragraph">Sem conteúdo neste capítulo.</p>';
 }
-function sheets(onlyMaster=false){if(onlyMaster&&!master())return headline('ACESSO RESTRITO','SOMENTE MESTRES','');const items=db.sheets.filter(s=>!!s.masterOnly===onlyMaster&&(master()||(!s.redacted&&(!s.locked||canEditSheet(s.id)))));if(window.ARQUIVO_SYNC?.state.connecting)return headline('FICHAS','CONECTANDO','Carregando permissões do servidor.');return headline(onlyMaster?'ARQUIVO RESTRITO':'ARQUIVO DE PERSONAGENS',onlyMaster?'FICHAS DO MESTRE':'FICHAS',onlyMaster?'Personagens e inimigos visíveis exclusivamente para mestres.':'Escolha um personagem para visualizar ou jogar.',onlyMaster?btn('+ NOVA FICHA DO MESTRE','newMasterSheet','main'):(player()?btn('ESCOLHER MINHA FICHA','selfLinkPicker','main')+btn('+ NOVA FICHA','newSheet','main')+btn('IMPORTAR JSON','import'):''))+`<div class="panel"><div class="sectionhead"><h2>${onlyMaster?'FICHAS EXCLUSIVAS':'PERSONAGENS CADASTRADOS'}</h2><span class="tag">${items.length} ${items.length===1?'REGISTRO':'REGISTROS'}</span></div><div class="grid2">${items.map(s=>`<article class="sheet-entry" data-sheet="${esc(s.id)}"><div class="thumb ${s.image?'hasimage':''}" style="${imgStyle(s.image)}"></div><div><div class="eyebrow">NÍVEL ${esc(s.level)}</div><h3>${esc(s.name)}</h3><span class="tag">${isLinked(s)?'VINCULADA · ':''}ABRIR FICHA ${icon('arrow','pill-icon')}</span></div></article>`).join('')}</div>${!items.length?`<p class="empty">${onlyMaster?'Nenhuma ficha exclusiva cadastrada.':'Nenhuma ficha cadastrada.'}</p>`:''}</div>`+(master()&&!onlyMaster?`<div class="master-below">${sheets(true)}</div>`:'')}
+function sheets(onlyMaster=false){if(onlyMaster&&!master())return headline('ACESSO RESTRITO','SOMENTE MESTRES','');const items=db.sheets.filter(s=>!!s.masterOnly===onlyMaster&&(master()||(!s.redacted&&(!s.locked||canEditSheet(s.id)))));if(window.ARQUIVO_SYNC?.state.connecting)return headline('FICHAS','CONECTANDO','Carregando permissões do servidor.');return headline(onlyMaster?'ARQUIVO RESTRITO':'ARQUIVO DE PERSONAGENS',onlyMaster?'FICHAS DO MESTRE':'FICHAS',onlyMaster?'Personagens e inimigos visíveis exclusivamente para mestres.':'Escolha uma ficha.',onlyMaster?btn('+ NOVA FICHA DO MESTRE','newMasterSheet','main'):(player()?btn('ESCOLHER MINHA FICHA','selfLinkPicker','main')+btn('+ NOVA FICHA','newSheet','main')+btn('IMPORTAR JSON','import'):''))+`<div class="panel"><div class="sectionhead"><h2>${onlyMaster?'FICHAS EXCLUSIVAS':'PERSONAGENS CADASTRADOS'}</h2><span class="tag">${items.length} ${items.length===1?'REGISTRO':'REGISTROS'}</span></div><div class="grid2">${items.map(s=>`<article class="sheet-entry" data-sheet="${esc(s.id)}"><div class="thumb ${s.image?'hasimage':''}" style="${imgStyle(s.image)}"></div><div><div class="eyebrow">NÍVEL ${esc(s.level)}</div><h3>${esc(s.name)}</h3><span class="tag">${isLinked(s)?'VINCULADA · ':''}ABRIR FICHA ${icon('arrow','pill-icon')}</span></div></article>`).join('')}</div>${!items.length?`<p class="empty">${onlyMaster?'Nenhuma ficha exclusiva cadastrada.':'Nenhuma ficha. Crie uma ou importe por código.'}</p>`:''}</div>`+(master()&&!onlyMaster?`<div class="master-below">${sheets(true)}</div>`:'')}
 function viewSheet(id){const target=db.sheets.find(s=>s.id===id);if(target?.masterOnly&&!master()){toast('Acesso restrito','Esta ficha é exclusiva do mestre.',true);return;}if(target?.locked&&(!canEditSheet(id)||target.redacted)){toast('Acesso restrito','Esta ficha não está disponível para sua chave.',true);return;}currentSheet=id;tab='summary';page='sheets';render();window.scrollTo({top:0,behavior:'instant'})}
 let rollingBusy=false;
 let rollingFeedbackButton=null;
@@ -1712,7 +1714,7 @@ function rolls(){
  const online=!!window.ARQUIVO_SYNC?.state.enabled;
  const composites=online?'<div class="ae-free-composites"><span class="eyebrow">FÓRMULAS DA SESSÃO · TOTAL CALCULADO LOCALMENTE</span><div id="freeCompositeList">'+rollHistory.slice(0,6).map(x=>historyRollCard(x,true)).join('')+'</div></div>':'';
  const layout=window.ARQUIVO_FREE_ROLL?.markup({online,history:historyHtml(),composites,result:lastRoll?rollStage(lastRoll):''});
- return headline('MESA DE DADOS','ROLAGEM LIVRE','Escreva expressões como 1d4 + 1d6*2, use a calculadora ou crie atalhos para este navegador.')+(layout||'<p class="panel">A calculadora não foi carregada. Atualize a página.</p>');
+ return headline('MESA DE DADOS','Rolagens','')+(layout||'<p class="panel">A calculadora não foi carregada. Atualize a página.</p>');
 }
 
 let activeRollImpact=null,rollImpactTimeout=null;
