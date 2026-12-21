@@ -1398,3 +1398,31 @@ body[data-page="settings"] .hrow::before{display:none}
 body[data-page="settings"] .hrow h1{color:var(--osso);font-size:clamp(44px,5.4vw,75px);margin-left:23px}
 body[data-page="settings"] .hrow .btn{background:var(--osso);border-color:var(--osso);color:#101316}
 @media(max-width:680px){body[data-page="rolls"] .hrow h1{font-size:clamp(48px,14vw,68px)}body[data-page="settings"] .hrow{padding:12px 0 16px;border-left-width:6px}body[data-page="settings"] .hrow h1{font-size:clamp(38px,11vw,55px);margin-left:13px}}
+/* Configurações deixam de repetir painéis de dashboard. */
+body[data-page="settings"] #page .ae-settings-stack{display:grid;gap:26px}
+body[data-page="settings"] #page .ae-settings-panel{display:grid;grid-template-columns:minmax(180px,27%) minmax(0,1fr);align-items:start;gap:18px 27px;background:transparent;border:0;border-top:6px solid var(--osso);padding:0 0 22px;box-shadow:none;clip-path:none}
+body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading{grid-column:1;grid-row:1/span 6;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:start;gap:24px;min-height:280px;padding:clamp(18px,2vw,31px);background:var(--osso);color:#101316;position:relative;overflow:hidden}
+body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading::after{content:"";position:absolute;inset:auto -10px 0 38%;height:40%;background:radial-gradient(circle,#15191b 1.3px,transparent 1.9px) 0 0/11px 11px;opacity:.15;mask-image:linear-gradient(180deg,transparent,black);pointer-events:none}
+body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading h2{font:400 clamp(43px,4.4vw,68px)/.99 CBB,Impact,sans-serif;color:#101316;letter-spacing:-.015em;overflow-wrap:anywhere;margin:11px 0}
+body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading p{color:#373a39;font:400 14px/1.55 var(--fonte-interface);margin:10px 0}
+body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading .ae-settings-index{color:#764b16;font:700 12px var(--fonte-interface)}
+body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading .btn{color:var(--osso);background:#101316;border-color:#101316;min-height:44px}
+body[data-page="settings"] #page .ae-settings-panel>*:not(.ae-settings-heading){grid-column:2;min-width:0}
+body[data-page="settings"] #page .ae-settings-panel>.ae-settings-volume-list,body[data-page="settings"] #page .ae-settings-panel>.ae-palette-chooser,body[data-page="settings"] #page .ae-settings-panel>.ae-settings-access-grid{margin-top:20px}
+body[data-page="settings"] #page .ae-settings-panel.ae-settings-palette>.ae-settings-heading{background:#171d21;border-left:6px solid var(--indice);color:var(--osso)}
+body[data-page="settings"] #page .ae-settings-panel.ae-settings-palette>.ae-settings-heading h2{color:var(--osso)}
+body[data-page="settings"] #page .ae-settings-panel.ae-settings-palette>.ae-settings-heading p{color:#c1c3c1}
+body[data-page="settings"] #page .ae-settings-panel.ae-settings-palette>.ae-settings-heading .btn{background:var(--osso);border-color:var(--osso);color:#101316}
+body[data-page="settings"] #page .ae-settings-panel.ae-settings-palette>.ae-settings-heading .ae-settings-index{color:var(--indice)}
+body[data-page="settings"] #page .ae-settings-volume-list .ae-volume-row{border-bottom:1px solid var(--linha);padding:18px 0}
+body[data-page="settings"] #page .ae-settings-muted-grid{background:#13191c;padding:15px;gap:11px}
+body[data-page="settings"] #page .ae-settings-check{min-height:44px}
+@media(max-width:930px){body[data-page="settings"] #page .ae-settings-panel{grid-template-columns:1fr;gap:14px}body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading{grid-column:1;grid-row:auto;min-height:0;display:flex;flex-direction:row;align-items:center;gap:15px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),0 100%);padding:18px 18px 30px}body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading h2{font-size:clamp(38px,5vw,58px)}body[data-page="settings"] #page .ae-settings-panel>*:not(.ae-settings-heading){grid-column:1}body[data-page="settings"] #page .ae-settings-panel>.ae-settings-volume-list,body[data-page="settings"] #page .ae-settings-panel>.ae-palette-chooser,body[data-page="settings"] #page .ae-settings-panel>.ae-settings-access-grid{margin-top:0}}
+@media(max-width:500px){body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading{flex-wrap:wrap}body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading h2{font-size:clamp(34px,9vw,43px)}body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading .btn{width:auto}}
+/* Títulos longos permanecem inteiros; não quebrar nomes de seções. */
+@media(min-width:931px){body[data-page="settings"] #page .ae-settings-panel{grid-template-columns:minmax(250px,36%) minmax(0,1fr)}}
+body[data-page="settings"] #page .ae-settings-panel>.ae-settings-heading h2{overflow-wrap:normal;word-break:normal}
+body[data-page="settings"] #page .ae-settings-panel.ae-settings-palette>.ae-settings-heading h2{font-size:clamp(34px,3.5vw,55px);white-space:nowrap}
+body[data-page="settings"] #page .ae-settings-panel[aria-labelledby="settingsAccessTitle"]>.ae-settings-heading h2{font-size:clamp(23px,2.05vw,32px);white-space:nowrap;letter-spacing:-.06em}
+@media(max-width:930px){body[data-page="settings"] #page .ae-settings-panel[aria-labelledby="settingsAccessTitle"]>.ae-settings-heading h2{font-size:clamp(22px,5vw,33px)}}
+@media(max-width:680px){body[data-page="settings"] .hrow h1{font-size:clamp(27px,7.8vw,39px);white-space:nowrap;letter-spacing:-.035em}}
