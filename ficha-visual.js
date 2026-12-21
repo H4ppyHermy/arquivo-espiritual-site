@@ -23,8 +23,9 @@
    '</nav>';
  }
  function header(s){
+  const art=portrait(s.image||s.portrait||s.avatar||'');
   const name=esc(s.name||'Personagem'),race=String(s.race||'').trim(),kind=String(s.className||'').trim(),level=esc(s.level||1);
-  return '<header class="ae-ficha-hero">'+
+  return '<header class="ae-ficha-hero'+(art?' has-portrait':'')+'">'+
    '<div class="ae-ficha-hero-top"><span>ARQUIVO ESPIRITUAL</span></div>'+
    '<div class="ae-ficha-hero-copy">'+
     '<h1>'+name+'</h1>'+
@@ -32,7 +33,7 @@
     (kind?'<span class="ae-ficha-class">'+esc(kind)+'</span>':'')+
     '<span class="ae-ficha-level">NÍVEL '+level+'</span></div>'+
    '</div><div class="ae-ficha-hero-art" aria-label="Retrato">'+
-    (portrait(s.image)||'<span class="ae-ficha-art-glyph" aria-hidden="true">魂</span>')+
+    (art||'<span class="ae-ficha-art-glyph" aria-hidden="true">魂</span>')+
     '</div>'+
    '<div class="ae-ficha-hero-rule" aria-hidden="true"></div></header>';
  }

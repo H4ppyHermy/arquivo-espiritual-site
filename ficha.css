@@ -74,9 +74,9 @@ html.performance-mode body.ae-master-preview .side .ae-master-preview-mark img{
 #page .ae-ficha-links{margin:0 0 9px}
 #page .ae-ficha-palette{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 13px;position:relative;z-index:2}
 #page .ae-ficha-hero{
- display:grid;grid-template-columns:minmax(0,1fr) clamp(185px,25%,330px);
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(175px,34%,370px);
  grid-template-rows:auto minmax(0,1fr);
- min-width:0;min-height:clamp(280px,24vw,320px);position:relative;overflow:hidden;
+ min-width:0;min-height:clamp(242px,21vw,310px);position:relative;overflow:hidden;
  background:
  linear-gradient(90deg,var(--ae-ficha-ink) 0%,color-mix(in srgb,var(--theme-panel) 78%,#000) 48%,transparent 100%),
  repeating-linear-gradient(0deg,transparent 0,transparent 49px,color-mix(in srgb,var(--theme-cold) 8%,transparent) 50px,transparent 52px),
@@ -148,7 +148,7 @@ html.performance-mode body.ae-master-preview .side .ae-master-preview-mark img{
  display:block;position:absolute;inset:8px;
  width:calc(100% - 16px);height:calc(100% - 16px);
  max-width:none;max-height:none;
- object-fit:cover;object-position:50% 50%
+ object-fit:contain;object-position:50% 50%;background:var(--theme-raised)
 }
 #page .ae-ficha-art-glyph{
  margin:auto;opacity:.12;font:900 clamp(90px,15vw,250px)/1 serif;
@@ -478,7 +478,7 @@ html.performance-mode body.ae-master-preview .side .ae-master-preview-mark img{
  #page .ae-ficha-hero-top{padding:16px 13px 0;font-size:8px}
  #page .ae-ficha-hero-copy{max-width:none;padding:24px 8px 20px 14px}
  #page .ae-ficha-hero h1{font-size:clamp(29px,7.5vw,56px)}
- #page .ae-ficha-hero-art{width:calc(100% - 11px);margin-left:-8px;min-height:145px;max-height:245px;opacity:.9}
+ #page .ae-ficha-hero-art{width:calc(100% - 11px);margin-left:-8px;min-height:145px;max-height:245px;opacity:1}
  #page .ae-ficha-hero-tags{gap:5px;margin-top:14px}
  #page .ae-ficha-hero-tags span{padding:6px 8px;font-size:9px}
  #page .ae-ficha-subtitle{font-size:11px}
@@ -501,7 +501,7 @@ html.performance-mode body.ae-master-preview .side .ae-master-preview-mark img{
  #page .ae-ficha-skills-grid{grid-template-columns:minmax(0,1fr)}
  #page .ae-ficha-skills-col+.ae-ficha-skills-col{margin-top:4px}
  #page .ae-ficha-hero h1{font-size:39px}
- #page .ae-ficha-hero-art{width:calc(100% - 6px);margin-left:-5px;min-height:120px;opacity:.8}
+ #page .ae-ficha-hero-art{width:calc(100% - 6px);margin-left:-5px;min-height:120px;opacity:1}
  #page .ae-ficha-skill-name{flex:1 1 auto}
  #page .ae-ficha-skill-row{flex-wrap:nowrap}
 }
@@ -1043,32 +1043,32 @@ html.performance-mode #page .ae-ficha-session-buttons button{transition:none!imp
  .ae-drag-ghost,.ae-drag-target{transition:none!important}
 }
 /* Registros horizontais: identidade e barras visíveis antes da ficha aberta. */
-.ae-sheets-list{background:#101519;border-top:6px solid var(--osso);padding:0;margin-top:0}
-.ae-sheets-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;color:var(--osso);font:600 13px/1.4 var(--fonte-interface);letter-spacing:.05em}
+.ae-sheets-list{background:var(--theme-panel);border-top:6px solid var(--theme-accent);padding:0;margin-top:0}
+.ae-sheets-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;color:var(--theme-text);font:600 13px/1.4 var(--fonte-interface);letter-spacing:.05em}
 .ae-sheets-list-heading span:last-child{font:500 12px/1.4 var(--fonte-interface);opacity:.75}
-#page .ae-sheet-register{width:100%;display:grid;grid-template-columns:minmax(130px,1fr) minmax(230px,1.25fr) max-content;gap:12px;align-items:center;text-align:left;min-height:82px;padding:14px 20px;color:#101316;background:var(--osso);border:0;border-bottom:2px solid #171b1d;cursor:pointer;clip-path:none;transition:background var(--rapido),transform var(--rapido)}
-#page .ae-sheet-register:nth-of-type(even){background:var(--osso-2)}
-#page .ae-sheet-register:hover{background:#d8e0da;transform:none}
+#page .ae-sheet-register{width:100%;display:grid;grid-template-columns:76px minmax(130px,1fr) minmax(230px,1.25fr) max-content;gap:12px;align-items:center;text-align:left;min-height:94px;padding:12px 20px;color:var(--theme-text);background:var(--theme-raised);border:0;border-bottom:2px solid #171b1d;cursor:pointer;clip-path:none;transition:background var(--rapido),transform var(--rapido)}
+#page .ae-sheet-record:nth-of-type(even) .ae-sheet-register{background:color-mix(in srgb,var(--theme-raised) 78%,var(--theme-panel))}
+#page .ae-sheet-register:hover{background:color-mix(in srgb,var(--theme-raised) 82%,var(--theme-accent));transform:none}
 #page .ae-sheet-register:focus-visible{outline:3px solid var(--reiatsu);outline-offset:-5px}
 .ae-sheet-register-person{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ae-sheet-register-person strong{font:750 clamp(21px,2.2vw,30px)/1.15 var(--fonte-titulo);overflow-wrap:anywhere}
-.ae-sheet-register-person>span{font:500 14px/1.4 var(--fonte-interface);color:#46494a}
+.ae-sheet-register-person>span{font:500 14px/1.4 var(--fonte-interface);color:var(--theme-text);opacity:.8}
 .ae-sheet-register-resources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.ae-sheet-mini-resource{display:grid;gap:4px;color:#101316}
+.ae-sheet-mini-resource{display:grid;gap:4px;color:var(--theme-text)}
 .ae-sheet-mini-label{font:700 10px var(--fonte-interface);text-transform:uppercase;letter-spacing:.08em}
 .ae-sheet-mini-resource strong{font:700 12px var(--fonte-interface)}
-.ae-sheet-mini-track{height:9px;background:#949793;display:block;overflow:hidden;position:relative}
-.ae-sheet-mini-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,#ede8db 9px 10px)}
-.ae-sheet-mini-track>i{display:block;width:var(--pct);height:100%;background:#101316}
-.ae-sheet-mini-alma .ae-sheet-mini-track>i{background:#156a85}
-.ae-sheet-mini-estabilidade .ae-sheet-mini-track>i{background:#87702e}
+.ae-sheet-mini-track{height:9px;background:var(--theme-structure);display:block;overflow:hidden;position:relative}
+.ae-sheet-mini-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,var(--theme-raised) 9px 10px)}
+.ae-sheet-mini-track>i{display:block;width:var(--pct);height:100%;background:var(--theme-text)}
+.ae-sheet-mini-alma .ae-sheet-mini-track>i{background:var(--theme-accent)}
+.ae-sheet-mini-estabilidade .ae-sheet-mini-track>i{background:var(--theme-cold)}
 .ae-sheet-register-open{display:flex;gap:6px;align-items:center;font:700 13px var(--fonte-interface);justify-self:end;white-space:nowrap}
 .ae-sheet-register-open svg{width:18px;height:18px}
-.ae-sheet-empty{display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:34px 36px;color:#101316;background:var(--osso);min-height:168px}
+.ae-sheet-empty{display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:34px 36px;color:var(--theme-text);background:var(--theme-raised);min-height:168px}
 .ae-sheet-empty>div{flex:1 1 220px}
 .ae-sheet-empty strong{text-transform:uppercase;font:750 clamp(23px,2.6vw,34px)/1.15 var(--fonte-titulo)}
-.ae-sheet-empty p{font:500 14px/1.5 var(--fonte-interface);margin:9px 0;color:#343637}
-.ae-sheet-empty .btn{background:#101316;color:var(--osso);border:0}
+.ae-sheet-empty p{font:500 14px/1.5 var(--fonte-interface);margin:9px 0;color:var(--theme-text);opacity:.8}
+.ae-sheet-empty .btn{background:var(--theme-accent);color:var(--accent-ink);border:0}
 .ae-sheet-empty-icon{width:67px;height:94px;display:block;background:var(--osso) url('assets/pincel-2.svg') center/contain no-repeat;border-left:6px solid #101316;transform:skew(-6deg)}
 /* Ficha aberta: prioridade à ação e ao valor dos recursos. */
 #page .resource{background:var(--tinta-2);border-left-width:6px}
@@ -1079,20 +1079,35 @@ html.performance-mode #page .ae-ficha-session-buttons button{transition:none!imp
 @media(max-width:1050px){#page .ae-sheet-register{grid-template-columns:minmax(150px,1fr) minmax(220px,1.25fr);gap:10px}.ae-sheet-register-open{grid-column:2/-1;justify-self:start}}
 @media(max-width:680px){#page .ae-sheet-register{grid-template-columns:minmax(0,1fr);gap:10px;padding:15px 14px;min-height:0}.ae-sheet-register-person strong{font-size:29px}.ae-sheet-register-resources{grid-column:1;gap:7px;padding-top:5px}.ae-sheet-register-open{grid-column:1;justify-self:end}.ae-sheet-empty{padding:27px 20px;gap:14px}.ae-sheets-list-heading{padding:12px 16px}}
 /* A pressão espiritual acompanha a ficha durante a navegação entre abas. */
-.ae-ficha-pressure-ribbon{position:sticky;top:0;z-index:25;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:0;background:#0e1417;color:#ede8db;border-top:5px solid var(--osso);border-bottom:4px solid var(--indice);box-shadow:0 9px 20px #0006}
+.ae-ficha-pressure-ribbon{position:sticky;top:0;z-index:25;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:0;background:var(--theme-panel);color:var(--theme-text);border-top:5px solid var(--theme-accent);border-bottom:4px solid var(--theme-cold);box-shadow:0 9px 20px #0006}
 .ae-ficha-pressure-metres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0}
-.ae-ficha-pressure-meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-content:center;padding:14px clamp(10px,2vw,23px);min-width:0;border-right:1px solid #3a4141}
+.ae-ficha-pressure-meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-content:center;padding:14px clamp(10px,2vw,23px);min-width:0;border-right:1px solid var(--theme-structure)}
 .ae-ficha-pressure-meter>span{font:700 12px/1.1 var(--fonte-interface);letter-spacing:.07em}
 .ae-ficha-pressure-meter>strong{font:740 24px/1.1 var(--fonte-titulo);white-space:nowrap}
-.ae-ficha-pressure-meter>strong small{font:500 12px var(--fonte-interface);color:#c9c5b9}
-.ae-ficha-pressure-track{grid-column:1/-1;height:7px;background:#394248;overflow:hidden}
+.ae-ficha-pressure-meter>strong small{font:500 12px var(--fonte-interface);color:var(--theme-text);opacity:.8}
+.ae-ficha-pressure-track{grid-column:1/-1;height:7px;background:var(--theme-raised);overflow:hidden}
 .ae-ficha-pressure-track i{display:block;height:100%;background:var(--indice)}
-.ae-ficha-pressure-vida .ae-ficha-pressure-track i{background:#f0e5d4}
-.ae-ficha-pressure-estabilidade .ae-ficha-pressure-track i{background:#bfa164}
-.ae-ficha-pressure-alma .ae-ficha-pressure-track i{background:#36aebf}
-.ae-ficha-pressure-roll{padding:10px 24px;border:0;min-width:144px;background:var(--osso);color:#101316;font:700 15px var(--fonte-interface);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transition:background var(--rapido)}
-.ae-ficha-pressure-roll:hover{background:var(--reiatsu)}
+.ae-ficha-pressure-vida .ae-ficha-pressure-track i{background:var(--theme-text)}
+.ae-ficha-pressure-estabilidade .ae-ficha-pressure-track i{background:var(--theme-cold)}
+.ae-ficha-pressure-alma .ae-ficha-pressure-track i{background:var(--theme-accent)}
+.ae-ficha-pressure-roll{padding:10px 24px;border:0;min-width:144px;background:var(--theme-accent);color:var(--accent-ink);font:700 15px var(--fonte-interface);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transition:background var(--rapido)}
+.ae-ficha-pressure-roll:hover{background:var(--theme-cold);color:var(--theme-outline)}
 .ae-ficha-pressure-roll:focus-visible{outline:3px solid var(--reiatsu);outline-offset:-4px}
 @media(max-width:700px){.ae-ficha-pressure-ribbon{grid-template-columns:1fr;top:0}.ae-ficha-pressure-meter{padding:11px 7px;gap:4px}.ae-ficha-pressure-meter>span{font-size:10px;letter-spacing:0}.ae-ficha-pressure-meter>strong{font-size:20px}.ae-ficha-pressure-meter>strong small{font-size:10px}.ae-ficha-pressure-roll{min-height:44px;padding:7px 14px;clip-path:none}}
 @media(prefers-reduced-motion:reduce){.ae-ficha-pressure-roll{transition:none}}
 @media(max-width:700px){.ae-ficha-pressure-meter{grid-template-columns:minmax(0,1fr)}.ae-ficha-pressure-meter>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ae-ficha-pressure-meter>strong{justify-self:start}.ae-ficha-pressure-track{grid-column:1}}
+
+/* Retratos e organização pessoal dos registros. */
+#page .ae-sheet-register-portrait{display:grid;place-items:center;align-self:stretch;width:72px;min-height:70px;background:var(--theme-panel);border-left:3px solid var(--theme-accent);overflow:hidden;color:var(--theme-cold)}
+#page .ae-sheet-register-portrait img{display:block;width:100%;height:100%;min-height:70px;max-height:108px;object-fit:contain;object-position:center}
+#page .ae-sheet-register-portrait>span{font-size:26px}
+#page .ae-sheet-record{min-width:0}
+#page .ae-sheet-order-controls{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding:7px 12px;background:var(--theme-panel);border-bottom:1px solid var(--theme-structure)}
+#page .ae-sheet-order-controls button,#page .ae-sheet-hidden-item button{min-height:38px;min-width:40px;padding:6px 12px;background:var(--theme-raised);color:var(--theme-text);border:1px solid var(--theme-structure);font-weight:650}
+#page .ae-sheet-order-controls button:hover,#page .ae-sheet-hidden-item button:hover{border-color:var(--theme-accent)}
+#page .ae-sheet-hidden-list{padding:12px 18px;background:var(--theme-panel);color:var(--theme-text)}
+#page .ae-sheet-hidden-list summary{cursor:pointer;min-height:40px;padding:7px 0;font-weight:700}
+#page .ae-sheet-hidden-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--theme-structure)}
+#page .ae-sheet-hidden-message{padding:16px;color:var(--theme-text)}
+@media(max-width:1050px){#page .ae-sheet-register{grid-template-columns:70px minmax(0,1fr) minmax(220px,1.25fr)}#page .ae-sheet-register-open{grid-column:3}}
+@media(max-width:680px){#page .ae-sheet-register{grid-template-columns:64px minmax(0,1fr);gap:9px}#page .ae-sheet-register-portrait{width:64px;grid-row:1/3}#page .ae-sheet-register-person{grid-column:2}#page .ae-sheet-register-resources{grid-column:1/-1}#page .ae-sheet-register-open{grid-column:2}#page .ae-sheet-order-controls button{min-height:44px}#page .ae-sheet-hidden-list{padding:10px 13px}}
