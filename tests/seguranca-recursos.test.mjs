@@ -43,9 +43,9 @@ test('leitor flutuante inicia recolhido e mantem controle por teclado',()=>{
 
 test('texto de jogador nao produz marcacao executavel pelo escape principal',()=>{
  const app=read('arquivo-app.js');
- const source=app.match(/const esc=s=>[\s\S]*?;const clone=/)?.[0];
+ const source=app.match(/const esc=s=>[\s\S]*?;\s*const clone=/)?.[0];
  assert.ok(source);
- const expression=source.replace(/;const clone=$/,'');
+ const expression=source.replace(/;\s*const clone=$/,'');
  const escaped=vm.runInNewContext(expression+';esc(\'\"<img src=x onerror=alert(1)>\')');
  assert.equal(escaped,'&quot;&lt;img src=x onerror=alert(1)&gt;');
 });
