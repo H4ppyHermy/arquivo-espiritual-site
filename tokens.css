@@ -1,7 +1,7 @@
 /* Cores por função, compatíveis com as paletas selecionadas pelo jogador. */
 :root{
  --tinta:var(--theme-bg,#07090b);--tinta-2:var(--theme-panel,#0f1317);
- --osso:#ede8db;--osso-2:#f6f2e7;--reiatsu:var(--theme-accent,#39d6f4);
+ --osso:color-mix(in srgb,var(--theme-text,#f6f2e7) 69%,var(--theme-accent,#39d6f4));--osso-2:color-mix(in srgb,var(--theme-text,#f6f2e7) 78%,var(--theme-cold,#ff942e));--reiatsu:var(--theme-accent,#39d6f4);
  --indice:var(--theme-cold,#ff942e);--perigo:#c62828;
  --texto:var(--theme-text,#f6f2e7);--texto-suave:color-mix(in srgb,var(--texto) 68%,var(--tinta));
  --linha:color-mix(in srgb,var(--texto) 26%,transparent);--foco:var(--reiatsu);
