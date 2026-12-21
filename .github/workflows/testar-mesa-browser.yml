@@ -9,6 +9,11 @@ on:
       - 'online.js'
       - 'index.html'
       - 'e2e/performance-browser.test.mjs'
+      - 'e2e/recursos-browser.test.mjs'
+      - 'leitor-acessivel.js'
+      - 'leitor-acessivel.css'
+      - 'habilidades-efeitos.css'
+      - 'dados-inline.css'
       - 'ficha-visual.js'
       - 'biblioteca-secoes.js'
       - 'biblioteca-secoes.css'
@@ -54,4 +59,4 @@ jobs:
       - name: Testar interface com Chrome
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: node --test --test-concurrency=1 e2e/mesa-browser.test.mjs e2e/performance-browser.test.mjs e2e/abilities-browser.test.mjs e2e/biblioteca-browser.test.mjs e2e/rolagens-browser.test.mjs e2e/ficha-flutuante-browser.test.mjs
+        run: node --test --test-concurrency=1 e2e/mesa-browser.test.mjs e2e/performance-browser.test.mjs e2e/abilities-browser.test.mjs e2e/biblioteca-browser.test.mjs e2e/rolagens-browser.test.mjs e2e/ficha-flutuante-browser.test.mjs e2e/recursos-browser.test.mjs
