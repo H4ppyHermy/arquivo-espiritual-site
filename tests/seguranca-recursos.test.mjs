@@ -9,7 +9,7 @@ const html=read('index.html');
 
 test('scripts classicos carregam em ordem sem bloquear a analise do HTML',()=>{
  const scripts=[...html.matchAll(/<script\b[^>]*src="[^"]+"[^>]*><\/script>/g)].map(m=>m[0]);
- assert.equal(scripts.length,28);
+ assert.equal(scripts.length,29);
  assert.ok(scripts.every(tag=>/\bdefer\b/.test(tag)));
  assert.ok(scripts.findIndex(tag=>tag.includes('dados.js'))<scripts.findIndex(tag=>tag.includes('arquivo-app.js')));
  assert.ok(scripts.findIndex(tag=>tag.includes('online.js'))<scripts.findIndex(tag=>tag.includes('arquivo-app.js')));
