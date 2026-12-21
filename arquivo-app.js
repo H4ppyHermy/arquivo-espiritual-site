@@ -21,7 +21,7 @@ const PALETTES={
  'zangetsu-prata':{bg:'#0A0C0F',panel:'#191D22',raised:'#292E34',structure:'#59646D',cold:'#ABB4BD',text:'#F6F8FA',accent:'#D0D5DB',pressed:'#89949F',outline:'#050506'},
  // Chad: Camel, Attractive Brown, Native Wine, Husk, Dark Sage e Cod Gray.
  // Texto marfim derivado da família Camel para garantir contraste sobre o marrom.
- chad:{bg:'#0B0A0A',panel:'#483139',raised:'#77483A',structure:'#758159',cold:'#B8A35A',text:'#F7E9D7',accent:'#C3966D',pressed:'#77483A',outline:'#0B0A0A'},
+ chad:{bg:'#0B0A0A',panel:'#483139',raised:'#77483A',structure:'#758159',cold:'#E0C882',text:'#F7E9D7',accent:'#E2C49D',pressed:'#77483A',outline:'#0B0A0A'},
  // Rukia: Stygian, Country White, Taylor e Anna.
  rukia:{bg:'#1E1F25',panel:'#292932',raised:'#595080',structure:'#595080',cold:'#EBEBE8',text:'#EBEBE8',accent:'#F0CBBB',pressed:'#595080',outline:'#121217'},
  // Uryu: Cute Silver, Cool Blue, Sporty Navy, Comet e Bianchi Green.
