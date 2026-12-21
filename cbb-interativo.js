@@ -22,7 +22,7 @@
    Number(s.exposures?.[key]||0)>0&&(key!=='defensiva'||
    !(Number(s.combat?.pressureHits||0)>0||cbb.pressured===true)));
  }
- function maybePromptContainment(s,ctx){
+ function maybeShowContainment(s,ctx){
   if(!ctx.canEdit||!on()||!api.modal||!containmentOptions(s).length)return;
   const {scene,round}=containmentRound(s);
   const marker=[global.ARQUIVO_SYNC?.state?.identity?.id,s.id,scene,round].join(':');
@@ -260,7 +260,7 @@
   const test=testMemory(s),conditions=engine.normalizedConditions(s);
   const stunned=conditions.has('atordoado');
   const lock=disabled?' disabled':'';
-  if(!disabled)maybePromptContainment(s,ctx);
+  if(!disabled)maybeShowContainment(s,ctx);
   const choices=skillNames.map(n=>[n,n+' · '+engine.groupOf(n)+' d'+(s.groups?.[engine.groupOf(n)]||4)+' + d'+(s.skills?.[n]||4)]);
   const abilityRolls=(s.abilities||[]).map((a,i)=>({a,i,p:engine.abilityPool(a)})).filter(x=>x.p);
   const abilityChoices=[['','Dado manual'],...abilityRolls.map(({a,i,p})=>[String(i),a.name+' · '+p.count+'d'+p.faces])];
@@ -867,7 +867,7 @@
  global.addEventListener?.('arquivo-online-snapshot',()=>{
   const active=sheet();
   // A troca de fase compartilhada chega por sincronização mesmo se a ficha estiver no Resumo.
-  if(active&&api.canEditSheet(active.id))maybePromptContainment(active,{canEdit:true});
+  if(active&&api.canEditSheet(active.id))maybeShowContainment(active,{canEdit:true});
   const root=document.querySelector?.('.ae-cbb-mesa');
   if(root?.dataset?.cbbSheet===api.currentSheet){refreshPreview(root);refreshResistance(root)}
   refreshDamageSummaries();
