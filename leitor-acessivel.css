@@ -66,3 +66,10 @@ html.performance-mode .ae-speech-tools{box-shadow:none!important}
  .ae-speech-tools{width:calc(265px * var(--ae-reader-scale));max-width:calc(100vw - 16px)}
  .ae-speech-tools .ae-speech-actions button{flex:1 1 45%}
 }
+
+.ae-speech-content{display:grid;gap:calc(8px * var(--ae-reader-scale))}
+.ae-speech-tools .ae-speech-toggle{min-width:44px;min-height:44px;padding:4px 7px;align-self:start;justify-self:end;background:var(--theme-accent);color:var(--accent-ink,var(--theme-outline));border-color:var(--theme-accent);font-size:11px;letter-spacing:.06em}
+.ae-speech-tools:not(.ae-speech-expanded){left:auto!important;top:auto!important;right:calc(12px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));width:auto;max-width:60px;max-height:60px;padding:2px;overflow:visible}
+.ae-speech-tools:not(.ae-speech-expanded) .ae-speech-content{display:none}
+.ae-speech-tools.ae-speech-expanded{max-height:calc(100dvh - 118px - env(safe-area-inset-bottom))}
+@media(min-width:681px){.ae-speech-tools:not(.ae-speech-expanded){bottom:24px}}

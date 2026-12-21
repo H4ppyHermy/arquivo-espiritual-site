@@ -17,6 +17,8 @@
  panel.setAttribute('role','group');
  panel.setAttribute('aria-label','Leitor de texto flutuante');
  panel.innerHTML=
+  '<button type="button" class="ae-speech-toggle" id="aeSpeechToggle" data-reader="toggle" aria-expanded="false" aria-controls="aeSpeechContent" aria-label="Abrir leitor de texto" title="Abrir leitor de texto">LER</button>'+
+  '<div id="aeSpeechContent" class="ae-speech-content">'+
   '<div class="ae-speech-head">'+
    '<button type="button" class="ae-speech-drag" id="aeSpeechDrag" title="Arraste para mover; setas para mover pelo teclado" aria-label="Mover leitor: arraste, use as setas ou pressione Início para restaurar">⠿ <span>LEITOR DE TEXTO</span></button>'+
    '<div class="ae-speech-sizes" role="group" aria-label="Tamanho do painel">'+
@@ -29,10 +31,11 @@
    '<button type="button" id="aeSpeechReadDialog" data-reader="dialog" hidden>LER JANELA</button>'+
    '<button type="button" id="aeSpeechStop" data-reader="stop" disabled>PARAR</button>'+
   '</div>'+
-  '<span class="ae-speech-status" role="status" aria-live="polite" id="aeSpeechStatus">Selecione um trecho para ouvir.</span>';
+  '<span class="ae-speech-status" role="status" aria-live="polite" id="aeSpeechStatus">Selecione um trecho para ouvir.</span></div>';
  document.body.appendChild(panel);
  const ui=(()=>{try{const v=JSON.parse(localStorage.getItem(STORE_KEY)||'null');return v&&typeof v==='object'?v:{}}catch(e){return {}}})();
  let size=clamp(Number(ui.size)||1,.8,1.5);
+ let expanded=false;
  let position=ui.position&&Number.isFinite(Number(ui.position.x))&&Number.isFinite(Number(ui.position.y))
   ?{x:Number(ui.position.x),y:Number(ui.position.y)}:null;
  const saveUI=()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify({size,position}))}catch(e){}};
@@ -57,17 +60,24 @@
  }
  function layout(save=false){
   if(panel.hidden)return;
+  if(!expanded){panel.style.removeProperty('left');panel.style.removeProperty('top');return}
   panel.style.setProperty('--ae-reader-scale',String(size));
   const width=Math.max(160,window.visualViewport?.width||window.innerWidth);
   const height=Math.max(230,window.visualViewport?.height||window.innerHeight);
   const box=panel.getBoundingClientRect();
-  const x=clamp(position?.x??12,8,Math.max(8,width-box.width-8));
-  const y=clamp(position?.y??height-box.height-(width<=680?87:94),8,Math.max(8,height-box.height-8));
+  const x=clamp(position?.x??Math.max(8,width-box.width-12),8,Math.max(8,width-box.width-8));
+  const y=clamp(position?.y??height-box.height-(width<=680?112:95),8,Math.max(8,height-box.height-8));
   panel.style.left=Math.round(x)+'px';panel.style.top=Math.round(y)+'px';
   if(save){position={x:Math.round(x),y:Math.round(y)};saveUI()}
  }
  function refresh(){
   panel.hidden=!preferences().speechEnabled;
+  panel.classList.toggle('ae-speech-expanded',expanded);
+  const toggle=node('aeSpeechToggle');
+  toggle.setAttribute('aria-expanded',String(expanded));
+  toggle.setAttribute('aria-label',expanded?'Recolher leitor de texto':'Abrir leitor de texto');
+  toggle.title=expanded?'Recolher leitor de texto':'Abrir leitor de texto';
+  node('aeSpeechContent').hidden=!expanded;
   if(panel.hidden){if(state.active)stop();return}
   const available=supported();
   node('aeSpeechRead').disabled=!available||!state.selection;
@@ -195,6 +205,7 @@
   if(!button)return;
   e.stopPropagation();
   switch(button.dataset.reader){
+   case'toggle':expanded=!expanded;refresh();break;
    case'read':speak(state.selection);break;
    case'dialog':speak(dialogText());break;
    case'stop':stop();break;

@@ -1794,7 +1794,7 @@ function musicExpectedPosition(m){return Math.max(0,Number(m.position_seconds||0
 function applyMusicState(m,force=false){const a=el('audio'),kind=m.kind||'direct',source=m.source||'';
  const changing=!sharedMusic||sharedMusic.kind!==kind||sharedMusic.source!==source;
  sharedMusic=m;el('musicName').textContent=m.title||'MÚSICA DA MESA';
- if(changing){musicEmbed(kind,source);if(['file','direct'].includes(kind)){try{a.pause();a.src=source||'musica.mp3';a.load()}catch(e){}}}
+ if(changing){musicEmbed(kind,source);if(['file','direct'].includes(kind)){try{a.pause();if(source)a.src=source;else a.removeAttribute('src');a.load()}catch(e){}}}
  let pos=musicExpectedPosition(m);if((kind==='file'||kind==='direct')&&m.loop_enabled&&Number.isFinite(a.duration)&&a.duration>0){pos%=a.duration}a.loop=!!m.loop_enabled;
  if(['file','direct'].includes(kind)){
   if((force||Math.abs((a.currentTime||0)-pos)>2)&&Number.isFinite(pos)){try{a.currentTime=pos}catch(e){}}
@@ -2528,7 +2528,7 @@ async function imageForForm(input){const file=input.files?.[0];if(!file)return;t
 
 function editSheet(){if(!requireMaster())return;const s=db.sheets.find(x=>x.id===currentSheet);if(s)importDialog(JSON.stringify(s,null,2))}
 function saveMusic(){if(!requireMaster())return;const url=el('musicUrl')?.value.trim()||'';if(url&&!/^https?:\/\//i.test(url)){toast('URL inválida','Utilize um endereço http ou https direto de arquivo de áudio.',true);return}db.site.musicUrl=url;db.site.musicName=url?'Faixa do mestre':'AMBIENTE';save();setMusicSource();toast('Música atualizada')}
-function setMusicSource(){const a=el('audio');try{a.pause();a.src=db.site.musicUrl||'musica.mp3';a.volume=effectiveMusicVolume()/100;a.load();el('musicName').textContent=db.site.musicName||'musica.mp3';musicOn=false;updateMusicUi()}catch(e){toast('Áudio indisponível','O navegador pode ter bloqueado áudio neste ambiente.',true)}}
+function setMusicSource(){const a=el('audio');try{a.pause();if(db.site.musicUrl)a.src=db.site.musicUrl;else a.removeAttribute('src');a.volume=effectiveMusicVolume()/100;a.load();el('musicName').textContent=db.site.musicName||'AMBIENTE';musicOn=false;updateMusicUi()}catch(e){toast('Áudio indisponível','O navegador pode ter bloqueado áudio neste ambiente.',true)}}
 function updateMusicUi(){if(!el('musicPlay'))return;
  const external=sharedMusic?.kind==='spotify';const hint=el('spotifyMusicHint');if(hint)hint.hidden=!external;
  for(const id of ['musicVolume','musicMute']){
@@ -2538,7 +2538,7 @@ function updateMusicUi(){if(!el('musicPlay'))return;
  }
  const p=el('musicPlay');if(p&&external)p.title='Abra o player Spotify e clique no botão próprio de reprodução';
 el('musicPlay').innerHTML=icon(musicOn?'pause':'play');el('musicMute').innerHTML=icon(musicMuted?'mute':'speaker');el('soundButton').style.opacity=soundOn?'1':'.35';el('soundButton').innerHTML=icon('speaker')+'<span class="sound-caption">FX</span>'}
-async function musicToggle(){if(window.ARQUIVO_SYNC?.state.enabled&&sharedMusic?.kind==='spotify'){const wrap=el('music');wrap.classList.add('expanded');const t=el('musicExpand');if(t){t.textContent='FECHAR SPOTIFY';t.setAttribute('aria-expanded','true')}toast('Spotify','Clique em reproduzir no player do Spotify.');return}if(window.ARQUIVO_SYNC?.state.enabled){if(!musicSoundUnlocked){musicSoundUnlocked=true;await syncSharedMusic(true);el('music').classList.remove('requires-gesture');return}if(master())musicMasterCommand(sharedMusic?.playing?'pause':'play');else toast('Música compartilhada','Somente o mestre controla a reprodução da mesa.');return}const a=el('audio');try{if(musicOn){a.pause();musicOn=false}else{await a.play();musicOn=true}updateMusicUi()}catch(e){musicOn=false;updateMusicUi();toast('Música não encontrada','Coloque musica.mp3 ao lado do index.html ou informe uma URL direta no painel do mestre.',true)}}
+async function musicToggle(){if(window.ARQUIVO_SYNC?.state.enabled&&sharedMusic?.kind==='spotify'){const wrap=el('music');wrap.classList.add('expanded');const t=el('musicExpand');if(t){t.textContent='FECHAR SPOTIFY';t.setAttribute('aria-expanded','true')}toast('Spotify','Clique em reproduzir no player do Spotify.');return}if(window.ARQUIVO_SYNC?.state.enabled){if(!musicSoundUnlocked){musicSoundUnlocked=true;await syncSharedMusic(true);el('music').classList.remove('requires-gesture');return}if(master())musicMasterCommand(sharedMusic?.playing?'pause':'play');else toast('Música compartilhada','Somente o mestre controla a reprodução da mesa.');return}const a=el('audio');if(!musicOn&&!a.getAttribute('src')){toast('Música não configurada','Defina uma faixa no painel do mestre.',true);return}try{if(musicOn){a.pause();musicOn=false}else{await a.play();musicOn=true}updateMusicUi()}catch(e){musicOn=false;updateMusicUi();toast('Música indisponível','Verifique a URL da faixa configurada no painel do mestre.',true)}}
 function criticalImpactSound(ctx){
  const t=ctx.currentTime,v=effectiveEffectsVolume()/100;
  const bus=ctx.createDynamicsCompressor();bus.threshold.value=-18;bus.ratio.value=6;bus.attack.value=.005;bus.release.value=.24;bus.connect(ctx.destination);

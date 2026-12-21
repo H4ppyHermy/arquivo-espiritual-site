@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer-core';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
- .replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>','');
+ .replace(/<script\b[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^\"]+"[^>]*><\/script>/,'');
 
 test('uma alteração de outra ficha não reconstrói a ficha aberta e agrupa gravações offline',
  {timeout:60000},async t=>{

@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer-core';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
- .replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>','');
+ .replace(/<script\b[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^\"]+"[^>]*><\/script>/,'');
 
 test('Biblioteca para jogador: consulta manual vazia, guia de combate, livros e celular',
  {timeout:65000},async t=>{
