@@ -678,6 +678,7 @@ function library(){
  const second=libraryVolume()==='book2';
  if(libraryMode==='glossary'&&grimorioSettings().visible===false&&!master())libraryMode='chapters';
  const modeToolbar=libraryModeSwitcher();
+ if(libraryMode==='chapters'&&window.ARQUIVO_FOLIO)return window.ARQUIVO_FOLIO.render({volume:libraryVolume(),custom:db.rules,modeToolbar,master:master(),onNavigate:render});
  if(libraryMode==='guide')return headline('BIBLIOTECA','BIBLIOTECA', '')+
   modeToolbar+'<div class="ae-library-guide-layout"><div class="ae-library-guide-content">'+(window.ARQUIVO_GUIA_COMBATE?.render?.()||'<p>Guia indisponível.</p>')+'</div>'+(window.ARQUIVO_SECOES?.shelf()||'')+'</div>';
  if(libraryMode==='glossary')return headline('CONHECIMENTO','CONSULTA RÁPIDA', '',master()?btn('GERENCIAR CONSULTA','manageGrimorio','small'):'')+
@@ -714,6 +715,7 @@ function library(){
  '</section>'+(window.ARQUIVO_SECOES?.shelf()||'')+'</div>';
 }
 function libraryRefreshResults(){
+ if(el('aed-folio')){window.ARQUIVO_FOLIO?.search(query);return}
  const root=el('ruleResults');if(!root)return;
  const visible=libraryVisibleRules();
  root.innerHTML=ruleItems(visible);
@@ -1144,6 +1146,11 @@ function toggleLibraryChapter(id){
  librarySyncActiveIndex();
 }
 function openLibraryChapter(id){
+ if(window.ARQUIVO_FOLIO){
+  const target=/^cap([1-8])$/.test(id)?'aed-book1-'+id.slice(3):id;
+  const official=window.ARQUIVO_FOLIO.get(target);
+  if(official){if(window.ARQUIVO_SECOES)window.ARQUIVO_SECOES.active=official.book;page='library';libraryMode='chapters';query='';window.ARQUIVO_FOLIO.navigate(target);render();return}
+ }
  libraryMode='chapters';
  const rule=db.rules.find(r=>r.id===id);
  if(!rule)return;
@@ -2136,7 +2143,9 @@ function editNotes(){if(!sheetPermission())return;const s=db.sheets.find(x=>x.id
 function saveNotes(){if(!sheetPermission())return;const s=db.sheets.find(x=>x.id===currentSheet);s.notes=el('notesField').value;save();closeModal();render()}
 function ruleEditor(id){
  if(!requireMaster())return;
- const rule=db.rules.find(r=>r.id===id)||{title:'',text:''};
+ const storedRule=db.rules.find(r=>r.id===id);
+ const officialRule=window.ARQUIVO_FOLIO?.get(id);
+ const rule=officialRule&&!storedRule?.folioEdited?officialRule:storedRule||{title:'',text:''};
  const button=(action,label,title)=>'<button type="button" data-action="libraryFormat:'+action+'" title="'+title+'">'+label+'</button>';
  const toolbar=
   '<div class="ae-library-editor-toolbar" role="toolbar" aria-label="Formatação do texto">'+
@@ -2303,7 +2312,7 @@ function moveRule(d){
   libraryEditorRefresh();modalDirty=true;
  }
 }
-function saveRule(){if(!requireMaster())return;const id=el('dialogRoot').dataset.ruleId,title=el('ruleTitle').value.trim(),text=el('ruleText').value;if(!title){toast('Título obrigatório','Informe um nome para esta regra.',true);return}const rule=db.rules.find(r=>r.id===id);if(rule){rule.title=title;rule.text=text}else db.rules.push({id:uid(),title,text,book:libraryVolume()==='book2'?'book2':'book1'});save();closeModal();render();toast('Regra salva')}
+function saveRule(){if(!requireMaster())return;const id=el('dialogRoot').dataset.ruleId,title=el('ruleTitle').value.trim(),text=el('ruleText').value;if(!title){toast('Título obrigatório','Informe um nome para esta regra.',true);return}const official=window.ARQUIVO_FOLIO?.get(id);const rule=db.rules.find(r=>r.id===id);if(rule){rule.title=title;rule.text=text;if(official)rule.folioEdited=true}else db.rules.push({id:official?.id||uid(),title,text,book:official?.book||(libraryVolume()==='book2'?'book2':'book1'),...(official?{folioEdited:true}:{})});save();closeModal();render();toast('Regra salva')}
 function deleteRule(){if(!requireMaster())return;const id=el('dialogRoot').dataset.ruleId;confirmSite('EXCLUIR REGRA','Esta regra será removida da biblioteca.',()=>{db.rules=db.rules.filter(r=>r.id!==id);save();render()})}
 const SHEET_SAMPLE=clone(DEFAULT.sheets[0]);
 function cleanJsonInput(input){return input.trim().replace(/^```(?:json|JSON)?\s*\n?/,'').replace(/\n?```\s*$/,'').trim()}

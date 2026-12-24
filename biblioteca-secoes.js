@@ -117,8 +117,8 @@
  }
  function shelf(){
   const volumes=[
-   ['book1','LIVRO 1','Fundamentos do sistema',api.db.rules.filter(r=>r.book!=='book2').length+' capítulos'],
-   ['book2','LIVRO 2','Criação de personagem',api.db.rules.filter(r=>r.book==='book2').length+' capítulos'],
+   ['book1','LIVRO 1','Fundamentos do sistema',(window.ARQUIVO_FOLIO?.count('book1')??api.db.rules.filter(r=>r.book!=='book2').length)+' capítulos'],
+   ['book2','LIVRO 2','Criação de personagem',(window.ARQUIVO_FOLIO?.count('book2')??api.db.rules.filter(r=>r.book==='book2').length)+' capítulos'],
    ['warehouse','ARMAZÉM','Classes, habilidades e arquivos',posts().filter(isPublished).length+' publicações']
   ];
   return '<aside class="ae-library-shelf panel" aria-labelledby="aeShelfTitle">'+
