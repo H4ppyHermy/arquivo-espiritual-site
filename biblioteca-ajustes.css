@@ -446,3 +446,9 @@
   font-size:clamp(1.15rem,5vw,1.5rem)!important;
  }
 }
+
+/* Última verificação: palavra isolada PERSISTÊNCIA não invade a coluna no Livro I. */
+#page .ae-lib-reader.ae-lib-first .sec.ae-lib-structured>header h2:not(.preso):not(.corte){
+  font-size:clamp(2rem,3.5vw,4.2rem)!important;
+  max-width:100%!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+}
