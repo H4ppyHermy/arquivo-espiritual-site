@@ -74,8 +74,8 @@
    '<p class="ae-quick-note">Clique em ROLAR para executar o teste imediatamente. Ajustes de passos e contexto ficam abaixo.</p>'+
    '<div class="ae-quick-skill-grid">'+values.map(([name,value])=>{
     const group=engine?.groupOf?.(name)||'Corpo',g=sheet.groups?.[group]||4;
-    return '<div class="ae-quick-skill"><span>'+safe(name)+'</span><small>d'+safe(g)+' + d'+safe(value)+'</small>'+
-     '<button type="button" data-cbb-pick-skill="'+safe(name)+'" aria-label="Rolar '+safe(name)+'">ROLAR</button></div>';
+    return '<div class="ae-quick-skill"><span>'+safe(name)+'</span><small>d'+safe(g)+' + '+(Number(value)===0?'Ineficiência':'d'+safe(value))+'</small>'+
+     (Number(value)===0?'<span>Falha automática</span>':'<button type="button" data-cbb-pick-skill="'+safe(name)+'" aria-label="Rolar '+safe(name)+'">ROLAR</button>')+'</div>';
    }).join('')+'</div>'+
    (global.ARQUIVO_CBB_UI?.renderSkillQuick?.(sheet,{canEdit:true})||'')+'</div>';
  }

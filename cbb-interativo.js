@@ -8,7 +8,7 @@
  const phaseName={preparacao:'Preparação',distancia:'Distância',duelo:'Duelo',desfecho:'Desfecho'};
  let busy=false;
  const sheet=()=>api.db.sheets.find(s=>s.id===api.currentSheet)||null;
- const containmentNames={defensiva:'Defensiva',ofensiva:'Ofensiva',ritmica:'Rítmica',espiritual:'Espiritual'};
+ const containmentNames={defensiva:'Defensiva',ofensiva:'Ofensiva',espiritual:'Espiritual'};
  const containmentPending=new Set(),containmentShown=new Set();
  function containmentRound(s){
   const live=sharedPhase()?liveCombat():null;
@@ -87,7 +87,8 @@
   const p=engine.previewSkill(s,m.skill,m.context,m.groupSteps,m.skillSteps,m);
   const totalG=p.automaticGroup+p.manualGroup,totalS=p.automaticSkill+p.submittedSkill;
   const die=(title,faces,base,steps)=>'<div class="ae-cbb-preview-die"><span>'+title+'</span>'+
-   '<strong>d'+faces+'</strong><small>d'+base+(steps?(' · '+(steps>0?'+':'')+steps+' passo'+(Math.abs(steps)===1?'':'s')):'')+'</small></div>';
+   '<strong>'+(faces===0?'INEFICIÊNCIA':'d'+faces)+'</strong><small>'+(base===0?'grau 0':'d'+base)+(steps?(' · '+(steps>0?'+':'')+steps+' passo'+(Math.abs(steps)===1?'':'s')):'')+'</small></div>';
+  if(p.autoFail)return '<div class="ae-cbb-preview-alert" role="status">Ineficiência · falha automática neste teste. Sem rolagem, mesmo com bônus temporários.</div>';
   const applied=p.reasons.map(r=>'<span class="ae-cbb-auto-effect">'+enc(r.name)+' <b>'+
    (r.steps>0?'+':'')+r.steps+' '+enc(r.target)+'</b></span>').join('');
   const fear=p.hasFear?'<span class="ae-cbb-auto-effect">Amedrontado <b>Dado de Pavor</b></span>':'';
@@ -140,8 +141,8 @@
   const bonus=p.kind==='dano'?engine.activeDamageBonus(s):0;
   const prior=lastAttacks.get(s.id),basis=prior?.complete?'RT':'RA';
   const attackValue=prior?(prior.complete?prior.rt:prior.ra):null;
-  const dice=(p.count>1?p.count:'')+'d'+p.faces;
-  const label=p.kind==='dano'?(attackValue==null?basis:String(attackValue))+' + '+dice+
+  const dice=p.count>0?(p.count>1?p.count:'')+'d'+p.faces:'+'+Number(p.flat||0);
+  const label=p.kind==='dano'?(attackValue==null?basis:String(attackValue))+(p.count>0?' + '+dice:(Number(p.flat)>=0?' + '+Number(p.flat):' − '+Math.abs(Number(p.flat))))+
    (bonus?(bonus>0?' + ':' − ')+Math.abs(bonus):''):(p.count>1?p.count:'')+'d'+p.faces;
   return '<div class="ae-ability-roll-note" data-cbb-ability-summary="'+index+
    '" aria-label="'+enc(p.kind==='dano'?'Dano base':'Recuperação')+'"><span aria-hidden="true">⚄</span><strong>'+
@@ -160,11 +161,11 @@
    '<div class="ae-cbb-live-preview" data-cbb-preview aria-live="polite">'+previewMarkup(s,stored)+'</div>'+
    '<div data-cbb-conditional-host>'+contextualFlags(s,{disabled})+'</div>'+
    '<details class="ae-cbb-advanced"><summary>Dados bônus, DT e reação</summary><div class="ae-cbb-advanced-content">'+
-   '<div class="ae-cbb-pair"><label>Dado bônus<select data-cbb-field="bonusFaces">'+opts([['0','Nenhum'],...engine.DIE_FACES.map(n=>[n,'d'+n])],0)+'</select></label>'+
+   '<div class="ae-cbb-pair"><label>Dado bônus<select data-cbb-field="bonusFaces">'+opts([['0','Nenhum'],...engine.DIE_FACES.filter(n=>n>=4).map(n=>[n,'d'+n])],0)+'</select></label>'+
     '<label>Quantidade<input data-cbb-field="bonusCount" type="number" min="0" max="4" value="0"></label></div>'+
    '<label>DT (opcional)<input data-cbb-field="dt" type="number" min="1" max="200" placeholder="Sem DT"></label>'+
    '<label class="ae-cbb-inline"><input data-cbb-field="reaction" type="checkbox"'+(stored.reaction?' checked':'')+
-   (stored.context!=='defesa'||engine.normalizedConditions(s).has('atordoado')||disabled?' disabled':'')+'> Usar reação na defesa (RT em vez de RA)</label>'+
+   (stored.context!=='defesa'||engine.normalizedConditions(s).has('atordoado')||disabled?' disabled':'')+'> Usar reação na defesa (+1 passo na perícia)</label>'+
    '</div></details>'+
    '<button type="button" class="btn main ae-cbb-action" data-cbb-command="skill"'+disable+'>ROLAR PERÍCIA</button>'+
    '<div class="ae-cbb-result" aria-live="polite"></div><p class="ae-cbb-status" role="status">'+enc(stateText(s))+'</p>'+
@@ -197,7 +198,7 @@
    const label=active?'ENCERRAR LIBERAÇÃO':mode==='activation'?'ATIVAR · '+(Number(ab.cost)||0)+' ALMA':'UTILIZAR · '+Number(ab.cost)+' ALMA';
    out.push('<button type="button" class="ae-cbb-card-btn" data-cbb-command="'+cmd+'" data-cbb-index="'+index+'"'+(locked||prerequisite||automationOff?' disabled':'')+'>'+enc(locked?'BLOQUEADA':prerequisite?'REQUER LIBERAÇÃO':label)+'</button>');
   }
-  if(p)out.push('<button type="button" class="ae-cbb-card-btn ae-cbb-card-btn--secondary" data-cbb-command="abilityPool" data-cbb-index="'+index+'"'+(automationOff?' disabled':'')+'>ROLAR '+(p.kind==='dano'?'DANO':'CURA')+'</button>');
+  if(p)out.push('<button type="button" class="ae-cbb-card-btn ae-cbb-card-btn--secondary" data-cbb-command="abilityPool" data-cbb-index="'+index+'"'+(automationOff?' disabled':'')+'>'+ (p.kind==='dano'?'DANO':p.kind==='resistencia'?'PROTEÇÃO':'CURA')+'</button>');
   return out.length?'<div class="ae-cbb-card-actions">'+out.join('')+'</div>':'';
  }
  function bossPanel(s,ctx){
@@ -263,7 +264,7 @@
   if(!disabled)maybeShowContainment(s,ctx);
   const choices=skillNames.map(n=>[n,n+' · '+engine.groupOf(n)+' d'+(s.groups?.[engine.groupOf(n)]||4)+' + d'+(s.skills?.[n]||4)]);
   const abilityRolls=(s.abilities||[]).map((a,i)=>({a,i,p:engine.abilityPool(a)})).filter(x=>x.p);
-  const abilityChoices=[['','Dado manual'],...abilityRolls.map(({a,i,p})=>[String(i),a.name+' · '+p.count+'d'+p.faces])];
+  const abilityChoices=[['','Dado manual'],...abilityRolls.map(({a,i,p})=>[String(i),a.name+' · '+(p.count>0?p.count+'d'+p.faces:'+'+(p.flat||0))])];
   const result=lastResults.get(s.id);
   const last=lastAttacks.get(s.id);
   const resourceChoices=[['vida','Vida'],['estabilidade','Estabilidade'],['alma','Alma']];
@@ -308,15 +309,15 @@
       stepper('skillSteps','PASSOS DA PERÍCIA',test.skillSteps,disabled)+'</div></div></details>'+
      '<div data-cbb-conditional-host>'+contextualFlags(s,{disabled})+'</div>'+
      '<details class="ae-cbb-advanced"><summary>DADOS EXTRAS E EFEITOS</summary><div class="ae-cbb-advanced-content">'+
-     '<div class="ae-cbb-pair"><label>Dado extra<select data-cbb-field="bonusFaces">'+opts([['0','Nenhum'],...engine.DIE_FACES.map(n=>[n,'d'+n])],0)+'</select></label>'+
+     '<div class="ae-cbb-pair"><label>Dado extra<select data-cbb-field="bonusFaces">'+opts([['0','Nenhum'],...engine.DIE_FACES.filter(n=>n>=4).map(n=>[n,'d'+n])],0)+'</select></label>'+
       '<label>Quantidade extra<input type="number" data-cbb-field="bonusCount" min="0" max="4" value="0"></label></div>'+
-     '<div class="ae-cbb-pair"><label>Pavor<select data-cbb-field="fear">'+opts([['','Automático'],['0','Nenhum'],...engine.DIE_FACES.map(n=>[n,'d'+n])],'')+'</select></label>'+
+     '<div class="ae-cbb-pair"><label>Pavor<select data-cbb-field="fear">'+opts([['','Automático'],['0','Nenhum'],...engine.DIE_FACES.filter(n=>n>=4).map(n=>[n,'d'+n])],'')+'</select></label>'+
       '<label>Hollowficação<select data-cbb-field="hollow">'+opts([['','Automática'],['true','Ativa'],['false','Inativa']],'')+'</select></label></div>'+
      '</div></details>'+
      '<label class="ae-cbb-inline"><input type="checkbox" data-cbb-field="reaction"'+(test.reaction?' checked':'')+
        (test.context!=='defesa'||engine.normalizedConditions(s).has('atordoado')||
         (c.reactionUsed&&Number(c.cbb?.extraReaction||0)<1)||disabled?' disabled':'')+
-       '> Usar reação na defesa (RT em vez de RA)</label>'+
+       '> Usar reação na defesa (+1 passo na perícia)</label>'+
      '<details class="ae-cbb-advanced"><summary>CONFRONTO DIRETO</summary><div class="ae-cbb-advanced-content">'+
      '<div class="ae-cbb-pair"><label>RA do oponente<input type="number" data-cbb-field="opponentRa" min="0" max="200" placeholder="Confronto"></label>'+
       '<label>Iniciativa<select data-cbb-field="initiator">'+opts([['oponente','Oponente iniciou'],['voce','Você iniciou']],'oponente')+'</select></label></div>'+
@@ -361,8 +362,8 @@
       pill('PRESSIONADO',c.cbb?.pressured?'sim':'não')+pill('ACERTOS',c.pressureHits||0)+'</div>'+
      '<div class="ae-cbb-buttons"><button class="btn small" data-cbb-command="hit" type="button"'+lock+'>REGISTRAR ACERTO SOFRIDO</button></div>'+
      '<div class="ae-cbb-pills">'+
-      ['defensiva','ofensiva','ritmica','espiritual'].map(n=>pill(n.toUpperCase(),String(ex[n]||0)+'/3')).join('')+'</div>'+
-     '<div class="ae-cbb-pair"><label>Tipo<select data-cbb-field="exposure">'+opts([['defensiva','Defensiva'],['ofensiva','Ofensiva'],['ritmica','Rítmica'],['espiritual','Espiritual · até 2 ALMA']],'ofensiva')+'</select></label>'+
+      ['defensiva','ofensiva','espiritual'].map(n=>pill(n.toUpperCase(),String(ex[n]||0)+'/3')).join('')+'</div>'+
+     '<div class="ae-cbb-pair"><label>Tipo<select data-cbb-field="exposure">'+opts([['defensiva','Defensiva'],['ofensiva','Ofensiva'],['espiritual','Espiritual · até 2 ALMA']],'ofensiva')+'</select></label>'+
       '<label>Comprometer<select data-cbb-field="commitResource">'+opts([['main','Ação principal extra'],['reaction','Reação extra']],'main')+'</select></label></div>'+
      '<div class="ae-cbb-buttons"><button type="button" class="btn small" data-cbb-command="commit"'+lock+'>COMPROMETER</button>'+
       '<button type="button" class="btn small" data-cbb-command="expose" data-cbb-delta="1"'+lock+'>+ EXPOSIÇÃO</button>'+
@@ -455,6 +456,7 @@
    args.p_group_steps=normalize(number(root,'groupSteps'),-5,5,'passos de grupo');
    normalize(number(root,'skillSteps'),-5,5,'passos de perícia');
    const preview=refreshPreview(root,s)||engine.previewSkill(s,args.p_skill,args.p_context,args.p_group_steps,number(root,'skillSteps'));
+   if(preview.autoFail)throw Error('Ineficiência nesta perícia: falha automática, sem rolagem de dados.');
    args.p_skill_steps=preview.submittedSkill;
    const bonus=number(root,'bonusCount'),bonusFace=number(root,'bonusFaces');
    normalize(bonus,0,4,'dados extras');
@@ -604,12 +606,6 @@
    cmd==='contain'?'Contenção aplicada no Desfecho: exposição reduzida em 1 nível.':
    cmd==='containCorrection'?'Correção manual confirmada: exposição reduzida em 1 nível.':
    'Ação registrada.');
-  // Somente uma ação validada pelo servidor conclui automaticamente a etapa do combo.
-  if(cmd==='ability'){
-   const comboStep=button.closest?.('[data-combo-card-step]');
-   if(comboStep&&Number(comboStep.dataset.comboStep)>=0)
-    global.ARQUIVO_COMBOS?.completeStep?.(s.id,comboStep.dataset.comboId,Number(comboStep.dataset.comboStep));
-  }
   refreshAfterAction(button||root);
   refreshDamageSummaries(s);
  }
@@ -740,7 +736,8 @@
    if(root){
     field(root,'poolMode').value=pool.kind;
     field(root,'poolCount').value=String(pool.count);
-    field(root,'poolFaces').value=String(pool.faces);
+    if(pool.faces)field(root,'poolFaces').value=String(pool.faces);
+    const flat=field(root,'flat');if(flat)flat.value=String(pool.flat||0);
     field(root,'source').value=String(index);
    }
    statusBySheet.set(sh.id,'Dados carregados de '+ab.name+'. Confirme modificadores antes de rolar.');
@@ -848,7 +845,8 @@
     const pool=engine.abilityPool(s.abilities[index]);
     if(pool){
      const qty=field(root,'poolCount');if(qty)qty.value=String(pool.count);
-     const faces=field(root,'poolFaces');if(faces)faces.value=String(pool.faces);
+     const faces=field(root,'poolFaces');if(faces&&pool.faces)faces.value=String(pool.faces);
+     const flat=field(root,'flat');if(flat)flat.value=String(pool.flat||0);
      const mode=field(root,'poolMode');if(mode)mode.value=pool.kind;
     }
    }
