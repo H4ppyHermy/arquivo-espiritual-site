@@ -1,0 +1,131 @@
+--- /mnt/data/aed_build/biblioteca-folio.css	2026-12-24 12:56:01.025337331 +0000
++++ /mnt/data/work_site/biblioteca-folio.css	2026-12-24 13:13:31.965861591 +0000
+@@ -111,3 +111,128 @@
+ body.library-view #page .ae-warehouse-layout .ae-warehouse-post{border-radius:0}
+ #page .aed-instability-detail{max-width:72ch;margin:1rem auto;padding:0 1.25rem}
+ #page .aed-instability-detail .aed-definitions{margin:0}
++
++/* Refinamento editorial: leitura imersiva, responsividade forte e ornamentos do protótipo. */
++body.library-view #page:has(#aed-folio){width:100%;min-width:0}
++body.library-view .shell:has(#aed-folio){max-width:none;padding-inline:clamp(10px,1.8vw,26px)}
++#page .aed-folio{
++ --aed-deep:#09090d;
++ --aed-panel:#111116;
++ --aed-panel-soft:#17171d;
++ --aed-line:color-mix(in srgb,var(--aed-paper) 18%,transparent);
++ --aed-shadow:0 22px 44px #0008;
++ border:1px solid var(--aed-line);
++ background:linear-gradient(180deg,#0a0a0d,#101015 26%,#0c0c10 100%);
++ box-shadow:var(--aed-shadow);
++ overflow:hidden;
++}
++#page .aed-folio.is-focused{box-shadow:0 28px 60px #000a}
++#page .aed-folio.is-focused .aed-folio-bar,
++#page .aed-folio.is-focused .aed-chapters,
++#page .aed-folio.is-focused .aed-reading-tools,
++#page .aed-folio.is-focused .aed-toc{padding-inline:clamp(.85rem,3vw,2rem)}
++#page .aed-folio-bar{position:sticky;top:0;z-index:8;background:linear-gradient(180deg,#15151b,#0f1015);backdrop-filter:blur(16px);border-bottom:1px solid #ffffff18;box-shadow:0 10px 25px #0005}
++#page .aed-books button,#page .aed-commands button,#page .aed-reading-tools button{min-height:42px}
++#page .aed-commands{gap:.55rem}
++#page .aed-commands input{background:#0d0d12;border:1px solid #ffffff18;color:var(--aed-paper);box-shadow:inset 0 0 0 1px #ffffff08}
++#page .aed-commands input::placeholder{color:#d8d2cc88}
++#page .aed-search-results{border-bottom:1px solid #ffffff14;background:linear-gradient(180deg,#121218,#171720)}
++#page .aed-chapters{position:sticky;top:72px;z-index:7;background:linear-gradient(180deg,#14141a,#101015);padding-block:.8rem;box-shadow:inset 0 -1px 0 #ffffff14}
++#page .aed-chapters::after{content:"";position:absolute;left:clamp(1rem,4vw,3rem);right:clamp(1rem,4vw,3rem);bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--aed-accent),transparent);opacity:.7}
++#page .aed-chapters button{position:relative;padding:.4rem .8rem .7rem;font-size:.77em;letter-spacing:.02em}
++#page .aed-chapters button::after{content:"";position:absolute;left:.7rem;right:.7rem;bottom:.1rem;height:2px;background:var(--aed-accent);transform:scaleX(0);transform-origin:center;transition:transform .22s ease}
++#page .aed-chapters button.is-active::after{transform:scaleX(1)}
++#page .aed-cover{isolation:isolate;min-height:min(88svh,820px);padding:clamp(4.6rem,7vh,6rem) clamp(1.2rem,6vw,8rem) clamp(3.5rem,7vh,6rem);background:
++ radial-gradient(circle at right center,color-mix(in srgb,var(--aed-accent) 22%,transparent),transparent 35%),
++ linear-gradient(135deg,#05060a 0%,#07080c 42%,#13131a 100%)}
++#page .aed-cover::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(180deg,transparent,#0009)}
++#page .aed-cover-main{max-width:min(100%,96rem)}
++#page .aed-cover h1{max-width:18ch;text-wrap:balance;overflow-wrap:normal;word-break:normal;hyphens:auto;font-size:clamp(3.5rem,8.5vw,10rem)}
++#page .aed-cover h1.is-single-word{max-width:none;font-size:clamp(3.15rem,7.2vw,8.8rem);letter-spacing:-.05em}
++#page .aed-cover h1.is-long-title{font-size:clamp(2.9rem,6.9vw,8rem)}
++#page .aed-cover h1.is-stacked-title{max-width:10ch}
++#page .aed-cover p{max-width:66ch;font-size:clamp(1.02rem,1.45vw,1.35rem)}
++#page .aed-cover-meta{position:relative;z-index:1}
++#page .aed-cover-meta span:last-child{opacity:.8}
++#page .aed-cover-ornaments{position:absolute;inset:0;pointer-events:none;z-index:0}
++#page .aed-cover-slash{position:absolute;left:clamp(1.1rem,3vw,2.7rem);top:clamp(1rem,4vh,2.4rem);width:clamp(10px,1vw,14px);height:clamp(48px,8vw,88px);background:var(--aed-accent);transform:skew(-22deg);box-shadow:0 0 24px color-mix(in srgb,var(--aed-accent) 35%,transparent)}
++#page .aed-cover-grid{position:absolute;right:clamp(1.2rem,5vw,6rem);top:10%;width:min(44vw,32rem);height:min(56vh,36rem);background:radial-gradient(circle,color-mix(in srgb,var(--aed-paper) 60%,transparent) 1.5px,transparent 1.7px) 0 0/13px 13px;mask-image:linear-gradient(90deg,transparent 0%,#000 20%,#000 100%);opacity:.35}
++#page .aed-cover-ring{position:absolute;right:10%;top:14%;width:min(38vw,32rem);height:1px;border-top:1px solid #ffffff32;transform:rotate(-19deg);transform-origin:center;box-shadow:0 0 0 1px transparent}
++#page .aed-cover-ring::before,#page .aed-cover-ring::after{content:"";position:absolute;top:-22vh;height:80vh;width:4px;background:#ffffff26;transform:skew(-10deg)}
++#page .aed-cover-ring::before{left:4.5rem}
++#page .aed-cover-ring::after{left:7.6rem}
++#page .aed-cover-lines{position:absolute;inset:auto -10% 18% 38%;height:18px;background:linear-gradient(90deg,transparent 0%,var(--aed-accent) 12%,var(--aed-accent) 88%,transparent 100%);transform:rotate(-20deg);opacity:.92;box-shadow:0 0 16px color-mix(in srgb,var(--aed-accent) 45%,transparent)}
++#page .aed-cover-chain{position:absolute;left:clamp(1.4rem,6vw,6rem);bottom:clamp(1.2rem,5vh,3rem);display:flex;gap:.45rem;align-items:center;opacity:.92}
++#page .aed-chain-link{width:1.3rem;height:2.55rem;border:.23rem solid color-mix(in srgb,var(--aed-paper) 92%,transparent);border-radius:999px;transform:rotate(34deg);background:linear-gradient(180deg,#ffffff1a,#ffffff06)}
++#page .aed-chain-link:nth-child(even){transform:rotate(-32deg);margin-left:-.55rem}
++#page .aed-chain-link.is-open{border-color:var(--aed-accent);border-right-color:transparent;transform:rotate(-28deg) translateY(.18rem)}
++#page .aed-cover-down{position:relative;z-index:1;border-color:#ffffff30;background:#111117dd}
++#page .aed-reading-tools{position:sticky;top:124px;z-index:6;background:linear-gradient(180deg,#17171d,#111218);border-bottom:1px solid #ffffff12}
++#page .aed-reading-tools .aed-reading-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-left:auto}
++#page .aed-reading-tools button{background:#21212a;border:1px solid #ffffff1c;letter-spacing:.04em;text-transform:uppercase}
++#page .aed-reading-tools [data-folio-action="focus"]{background:color-mix(in srgb,var(--aed-accent) 22%,#141419);border-color:color-mix(in srgb,var(--aed-accent) 60%,transparent)}
++#page .aed-toc{position:sticky;top:191px;z-index:5;background:#111117f0;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff16}
++#page .aed-chapter-body{background:linear-gradient(180deg,#0d0d12,#101017 18%,#0b0b10 100%)}
++#page .aed-section{grid-template-columns:minmax(0,3.2fr) minmax(0,6.8fr);gap:clamp(1.5rem,4vw,5rem)}
++#page .aed-section header{top:12rem}
++#page .aed-section h2{max-width:10ch}
++#page .aed-section .aed-sec-rune{font-size:4.1rem;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--aed-accent) 32%,transparent))}
++#page .aed-definition.aed-alert{background:linear-gradient(180deg,#26232a,#1e1b22)}
++#page .aed-links{gap:1.4rem;align-items:center}
++#page .aed-links span{position:relative;display:flex;gap:.35rem;align-items:center;justify-content:center;width:4.7rem;height:2.6rem}
++#page .aed-links span i{display:block;width:1.45rem;height:2.2rem;border:.22rem solid color-mix(in srgb,var(--aed-paper) 90%,transparent);border-radius:999px;background:linear-gradient(180deg,#ffffff18,#ffffff08)}
++#page .aed-links span i + i{margin-left:-.6rem;transform:rotate(90deg)}
++#page .aed-links span.is-broken i{border-color:var(--aed-accent)}
++#page .aed-links span.is-broken::after{content:"／";position:absolute;font:800 2rem/1 var(--aed-font-title);color:var(--aed-accent);inset:auto auto .15rem 50%;transform:translateX(-50%)}
++#page .aed-links span.is-broken i:first-child{transform:rotate(38deg)}
++#page .aed-links span.is-broken i + i{transform:rotate(-30deg);margin-left:-1rem}
++#page .aed-triptych,#page .aed-sim,#page .aed-instability,#page .aed-instability-detail{background-color:#111116}
++#page .aed-sim{box-shadow:inset 0 0 0 1px #ffffff14,0 16px 35px #0005}
++#page .aed-folio[data-volume="book2"] .aed-cover{background:radial-gradient(circle at left 24%,color-mix(in srgb,var(--aed-accent) 18%,transparent),transparent 34%),linear-gradient(135deg,#0a090d 0%,#121017 44%,#0f0f14 100%)}
++@media(max-width:1240px){
++ body.library-view .shell:has(#aed-folio){padding-inline:8px}
++ #page .aed-folio.is-focused{margin-inline:0}
++ #page .aed-cover h1{max-width:16ch}
++ #page .aed-section{grid-template-columns:minmax(0,2.7fr) minmax(0,7.3fr)}
++}
++@media(max-width:1040px){
++ #page .aed-chapters{top:66px}
++ #page .aed-reading-tools{top:116px}
++ #page .aed-toc{top:184px}
++ #page .aed-cover{min-height:auto;padding:4rem 1.2rem 3rem}
++ #page .aed-cover-main{width:100%}
++ #page .aed-cover-grid{width:min(52vw,24rem);height:18rem;right:0}
++ #page .aed-cover-lines{left:28%;right:-16%;bottom:20%}
++ #page .aed-section{grid-template-columns:1fr}
++ #page .aed-section header{position:static}
++}
++@media(max-width:760px){
++ body.library-view .shell:has(#aed-folio){padding-inline:0}
++ #page .aed-folio{border-left:0;border-right:0}
++ #page .aed-folio-bar{position:static}
++ #page .aed-chapters,#page .aed-reading-tools,#page .aed-toc{position:static}
++ #page .aed-cover{padding:4rem 1rem 2.8rem}
++ #page .aed-cover h1{max-width:none;font-size:clamp(2.6rem,13vw,4.75rem);line-height:.94}
++ #page .aed-cover h1.is-long-title{font-size:clamp(2.35rem,11vw,4rem)}
++ #page .aed-cover-meta{font-size:.66rem}
++ #page .aed-cover-grid{right:-2rem;top:7rem;width:15rem;height:14rem;opacity:.24}
++ #page .aed-cover-ring,#page .aed-cover-lines{opacity:.6}
++ #page .aed-cover-chain{left:1rem;bottom:1rem;transform:scale(.86);transform-origin:left bottom}
++ #page .aed-reading-tools{padding:.9rem 1rem}
++ #page .aed-reading-tools>div:first-child{width:100%}
++ #page .aed-reading-tools .aed-reading-actions{width:100%;margin-left:0}
++ #page .aed-reading-tools .aed-reading-actions button{flex:1 1 10rem}
++ #page .aed-section{padding:2.4rem 1rem}
++ #page .aed-section h2{font-size:clamp(2rem,11vw,3.4rem);max-width:none}
++ #page .aed-section .aed-sec-rune{font-size:3.1rem}
++ #page .aed-chapter-bottom{flex-wrap:wrap}
++}
++@media(max-width:520px){
++ #page .aed-cover-slash{left:1rem;top:1.1rem;height:44px}
++ #page .aed-cover h1.is-single-word{font-size:clamp(2.2rem,12vw,3.3rem)}
++ #page .aed-cover p{font-size:1rem}
++ #page .aed-chapters button{font-size:.73em}
++ #page .aed-links{justify-content:center;gap:.6rem}
++ #page .aed-links span{width:3.5rem;height:2rem}
++ #page .aed-links span i{width:1rem;height:1.55rem}
++}
