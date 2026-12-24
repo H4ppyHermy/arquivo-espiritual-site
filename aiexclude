@@ -1,0 +1,4 @@
+.git/
+*.diff
+assets/*.mp3
+assets/*.svg
