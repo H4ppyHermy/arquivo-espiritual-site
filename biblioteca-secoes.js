@@ -299,8 +299,9 @@
  }
  function warehousePage(){
   const count=visible().length,w=warehouse();
-  return api.headline('ACERVO','ARMAZÉM','Classes, habilidades e outros registros da campanha.',
-   api.master()?action('+ NOVA PUBLICAÇÃO','edit:new','main')+action('SELECIONAR / GERENCIAR EM LOTE','bulk-mode','small'):'')+
+  return '<div class="ae-lib-warehouse-actions">'+
+    (api.master()?action('NOVA PUBLICAÇÃO','edit:new','main')+action('ORGANIZAR PUBLICAÇÕES','bulk-mode','small'):'')+
+    '</div>'+
    '<div class="library-layout ae-library-layout ae-warehouse-layout">'+
    '<aside class="panel ae-library-index ae-warehouse-index" aria-labelledby="warehouseCategoriesTitle">'+
    '<div class="ae-library-index-heading"><div><span class="ae-library-kicker">NAVEGAÇÃO</span><h2 id="warehouseCategoriesTitle">CATEGORIAS</h2></div></div>'+

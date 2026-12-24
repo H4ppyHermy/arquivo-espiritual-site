@@ -667,52 +667,27 @@ function libraryModeSwitcher(){
   modes.map(([value,label])=>'<button type="button" data-action="libraryMode:'+value+'" class="ae-library-mode'+(libraryMode===value?' is-active':'')+'" aria-pressed="'+(libraryMode===value)+'">'+label+'</button>').join('')+'</nav>';
 }
 function setLibraryMode(mode){
- if(!['glossary','chapters','guide'].includes(mode)||libraryMode===mode)return;
+ if(!['glossary','chapters','guide'].includes(mode))return;
+ if(libraryVolume()==='warehouse'&&window.ARQUIVO_SECOES)window.ARQUIVO_SECOES.active='book1';
+ if(libraryMode===mode){render();return}
  libraryMode=mode;render();
  if(mode==='glossary')requestAnimationFrame(()=>el('grimorioSearch')?.focus({preventScroll:true}));
 }
 function library(){
- if(libraryVolume()==='warehouse')return window.ARQUIVO_SECOES.warehousePage();
- const visible=libraryVisibleRules();
- const number=libraryRules().length;
- const second=libraryVolume()==='book2';
+ const vol=libraryVolume();
  if(libraryMode==='glossary'&&grimorioSettings().visible===false&&!master())libraryMode='chapters';
- const modeToolbar=libraryModeSwitcher();
- if(libraryMode==='chapters'&&window.ARQUIVO_FOLIO)return window.ARQUIVO_FOLIO.render({volume:libraryVolume(),custom:db.rules,modeToolbar,master:master(),onNavigate:render});
- if(libraryMode==='guide')return headline('BIBLIOTECA','BIBLIOTECA', '')+
-  modeToolbar+'<div class="ae-library-guide-layout"><div class="ae-library-guide-content">'+(window.ARQUIVO_GUIA_COMBATE?.render?.()||'<p>Guia indisponível.</p>')+'</div>'+(window.ARQUIVO_SECOES?.shelf()||'')+'</div>';
- if(libraryMode==='glossary')return headline('CONHECIMENTO','CONSULTA RÁPIDA', '',master()?btn('GERENCIAR CONSULTA','manageGrimorio','small'):'')+
-  modeToolbar+'<div class="ae-library-reference-layout"><div class="ae-library-reference-main" id="libraryGrimorioMount">'+grimorioPanel()+'</div>'+
-  (window.ARQUIVO_SECOES?.shelf()||'')+'</div>';
- return headline('CONHECIMENTO',second?'LIVRO 2':'BIBLIOTECA',second?'':'',master()?btn('+ NOVO CAPÍTULO','newRule','main'):'')+modeToolbar+
- '<div class="library-layout ae-library-layout">'+
- '<aside class="chapter-index panel ae-library-index" aria-labelledby="libraryIndexTitle">'+
- '<div class="ae-library-index-heading"><div><span class="ae-library-kicker">NAVEGAÇÃO</span>'+
- '<h2 id="libraryIndexTitle">ÍNDICE DE CAPÍTULOS</h2></div>'+
- '<span class="ae-library-index-count" aria-label="'+number+' capítulos">'+number+' capítulos</span></div>'+
- '<p class="ae-lib-aside-help">Escolha um capítulo para começar a leitura.</p>'+
- '<nav id="libraryChapterIndex" aria-label="Índice de capítulos">'+libraryIndexMarkup(visible)+'</nav></aside>'+
- '<section class="library-body" aria-label="Conteúdo da biblioteca">'+
- '<div class="panel ae-library-search-panel" role="search" aria-label="Pesquisar na biblioteca">'+
- '<div class="ae-library-search-header"><label for="ruleSearch">Pesquisar capítulos e regras</label>'+
- '<span class="ae-library-search-shortcut" aria-hidden="true">/</span></div>'+
- '<div class="ae-library-search-row"><input id="ruleSearch" type="text" inputmode="search" enterkeyhint="search" value="'+esc(query)+'"'+
- ' autocomplete="off" spellcheck="false" placeholder="Buscar no sistema" aria-keyshortcuts="/ Escape" aria-describedby="ruleMatches">'+
- '<button class="ae-library-clear" id="libraryClearSearch" data-action="clearLibrarySearch" type="button" aria-label="Limpar pesquisa"'+(!query?' hidden':'')+'>LIMPAR</button></div>'+
- '<p id="ruleMatches" class="ae-library-search-count" role="status" aria-live="polite">'+librarySearchSummary(visible)+'</p>'+
- '<div class="ae-library-toolbar"><span>Abra os capítulos para ler o texto completo. Os símbolos distinguem recursos, ações, testes, efeitos e riscos.</span>'+
- '<details class="ae-book-key"><summary>LEGENDA VISUAL</summary>'+
- '<div class="ae-book-key-items"><span><b aria-hidden="true">◆</b> Conceito</span><span><b aria-hidden="true">▸</b> Ação</span>'+
- '<span><b aria-hidden="true">◈</b> Recurso</span><span><b aria-hidden="true">◇</b> Teste</span>'+
- '<span><b aria-hidden="true">✦</b> Efeito</span><span><b aria-hidden="true">⚑</b> Risco</span>'+
- '<span><b aria-hidden="true">!</b> Limite</span></div></details>'+
- '<div class="actions">'+btn('FECHAR TODOS','closeAllChapters','small')+btn('ABRIR TODOS','openAllChapters','small')+(master()?btn('GERENCIAR CONSULTA','manageGrimorio','small'):'')+'</div></div>'+
- '<div class="mobile-chapter"><label for="chapterJump">Ir ao capítulo</label>'+
- '<select id="chapterJump"><option value="">Selecione um capítulo</option>'+libraryMobileOptions()+'</select></div>'+
- '</div>'+
-
- '<div id="ruleResults" class="ae-library-results" aria-label="Capítulos">'+ruleItems(visible)+'</div>'+ 
- '</section>'+(window.ARQUIVO_SECOES?.shelf()||'')+'</div>';
+ const view=window.ARQUIVO_BIBLIOTECA_NOVA;
+ if(vol==='warehouse')return view?view.wrap('warehouse',window.ARQUIVO_SECOES.warehousePage()):window.ARQUIVO_SECOES.warehousePage();
+ if(libraryMode==='chapters'&&window.ARQUIVO_FOLIO)return window.ARQUIVO_FOLIO.render({volume:vol,custom:db.rules,master:master(),onNavigate:render});
+ if(libraryMode==='guide'){
+  const personalized=Object.entries(db.site?.combatGuide?.overrides||{}).map(([id,v])=>({...v,id}));
+  return view?view.wrap('guide',view.guide(master(),personalized)):'<p>Guia indisponível.</p>';
+ }
+ if(libraryMode==='glossary'){
+  const body=(master()?'<div class="ae-lib-warehouse-actions">'+btn('GERENCIAR CONSULTA','manageGrimorio','small')+'</div>':'')+grimorioPanel();
+  return view?view.wrap('glossary',body):body;
+ }
+ return '<p>Biblioteca indisponível.</p>';
 }
 function libraryRefreshResults(){
  if(el('aed-folio')){window.ARQUIVO_FOLIO?.search(query);return}
