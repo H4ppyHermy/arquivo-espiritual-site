@@ -232,10 +232,21 @@
   const presenter=window.ARQUIVO_CBB_PRESENTATION;
   const display=presenter?.model?.(post,{warehouse:true});
   const source=text(post.content||'Sem descrição cadastrada.');
-  const effect=display?display.description:source;
   const fallbackCost=text(post.cost||'').trim()||'NÃO INFORMADO';
   const category=text(post.category)==='Técnicas'?'TÉCNICA':'HABILIDADE';
-  const teaser=source.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,190);
+  // Somente na visualização, eliminar a repetição exata do dano exibido em destaque.
+  // O registro original permanece intacto e pode ser consultado sem formatação.
+  function formattedDescription(value,pool){
+   const content=String(value||'');
+   if(pool?.kind!=='dano')return content;
+   const count=Number(pool.count),faces=Number(pool.faces);
+   if(!Number.isInteger(count)||!Number.isInteger(faces)||count<1||count>50||faces<2||faces>100)return content;
+   const roll=count+'d'+faces;
+   const alone=new RegExp('^\\s*>?\\s*(?:\\*\\*)?Dano(?:\\*\\*)?\\s*:\\s*\\+?\\s*'+roll+'\\.?\\s*$','i');
+   const inline=new RegExp('\\s*>\\s*(?:\\*\\*)?Dano(?:\\*\\*)?\\s*:\\s*\\+?\\s*'+roll+'\\b\\.?','gi');
+   return content.split(/\r?\n/).map(line=>alone.test(line)?'':line.replace(inline,'').replace(/\.{2,}$/,'.')).filter(line=>line.trim()).join('\n').trim();
+  }
+  const displayed=formattedDescription(display?display.description:source,display?.pool);
   return '<article class="ae-warehouse-post ae-wh-ability-post" id="warehousePost-'+esc(id)+'"'+dragPostAttrs(post)+'>'+
    selectionButton(post)+'<div class="ae-wh-ability-main">'+
     '<div class="ae-wh-ability-header"><h3 class="ae-wh-ability-title">'+esc(title)+'</h3></div>'+
@@ -245,10 +256,9 @@
      '<span class="ae-ability-phase">Fase: Conforme efeito</span></div>')+
     (display?presenter.dice(display):'')+
     (display?presenter.resourceInfo(display):'')+
-    '<p class="ae-wh-ability-teaser">'+esc(teaser)+(source.length>190?'…':'')+'</p>'+
-    '<details class="ae-wh-ability-details"><summary>Descrição completa</summary>'+
-    '<div class="book-text ae-library-reading ae-wh-ability-description">'+(effect?api.formatBook(effect,title):'')+'</div>'+
-    (display?presenter.extrasPanel(display,body=>api.formatBook(body,title)):'')+'</details>'+
+    '<div class="book-text ae-library-reading ae-wh-ability-description">'+(displayed?api.formatBook(displayed,title):'')+'</div>'+
+    (display?presenter.extrasPanel(display,body=>api.formatBook(body,title)):'')+
+    '<details class="ae-wh-unformatted"><summary>Ver sem formatação</summary><pre>'+esc(source)+'</pre></details>'+
    '</div>'+
    (tags.length?'<div class="ae-warehouse-tags ae-wh-ability-tags" aria-label="Tags">'+tags.map(tag=>
     '<button type="button" class="'+(tagIsHidden(post,tag)?'is-hidden-tag':'')+'" data-warehouse-action="tag:'+encodeURIComponent(tag)+'" title="'+(tagIsHidden(post,tag)?'Tag oculta para jogadores: ':'Filtrar por ')+esc(tag)+'">#'+esc(tag)+(tagIsHidden(post,tag)?'<small> · SÓ MESTRE</small>':'')+'</button>').join('')+'</div>':'')+
@@ -256,10 +266,8 @@
    (api.master()?'<div class="ae-warehouse-actions ae-wh-ability-actions">'+
     action('EDITAR','edit:'+encodeURIComponent(id))+dragPostButton(post)+
     '<button type="button" class="btn small ae-wh-move" data-warehouse-action="move:'+encodeURIComponent(id)+':-1" aria-label="Mover '+esc(title)+' para cima" title="Mover para cima">↑</button>'+
-    '<button type="button" class="btn small ae-wh-move" data-warehouse-action="move:'+encodeURIComponent(id)+':1" aria-label="Mover '+esc(title)+' para baixo" title="Mover para baixo">↓</button>'+
-   '</div>':'')+'</article>';
- }
- function cards(){
+    '<button type="button" class="btn small ae-wh-move" data-warehouse-action="move:'+encodeURIComponent(id)+':1" aria-label="Mover '+esc(title)+' para baixo" title="Mover para baixo">↓</button></div>':'')+'</article>';
+ } function cards(){
   const found=visible();
   if(!found.length){
    const empty=!search.trim()&&selectedCategory==='Todas'&&!selectedTag;
