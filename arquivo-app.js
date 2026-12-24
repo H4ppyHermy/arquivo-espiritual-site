@@ -661,33 +661,19 @@ function libraryIndexMarkup(visible){
 function libraryMobileOptions(){
  return libraryRules().map(r=>'<option value="'+esc(r.id)+'"'+(r.id===libraryActiveChapterId?' selected':'')+'>'+esc(r.title)+'</option>').join('');
 }
-function libraryModeSwitcher(){
- const modes=[['glossary','Consulta rápida'],['chapters','Ler capítulos'],['guide','Guia de combate']];
- return '<nav class="ae-library-mode-switch" aria-label="Modos da Biblioteca">'+
-  modes.map(([value,label])=>'<button type="button" data-action="libraryMode:'+value+'" class="ae-library-mode'+(libraryMode===value?' is-active':'')+'" aria-pressed="'+(libraryMode===value)+'">'+label+'</button>').join('')+'</nav>';
-}
+/* Biblioteca: dois livros oficiais e Armazém; consulta ocorre nos próprios capítulos. */
+function libraryModeSwitcher(){return ''}
 function setLibraryMode(mode){
- if(!['glossary','chapters','guide'].includes(mode))return;
- if(libraryVolume()==='warehouse'&&window.ARQUIVO_SECOES)window.ARQUIVO_SECOES.active='book1';
- if(libraryMode===mode){render();return}
- libraryMode=mode;render();
- if(mode==='glossary')requestAnimationFrame(()=>el('grimorioSearch')?.focus({preventScroll:true}));
+ if(window.ARQUIVO_SECOES?.active==='warehouse')window.ARQUIVO_SECOES.active='book1';
+ libraryMode='chapters';query='';render();
 }
 function library(){
- const vol=libraryVolume();
- if(libraryMode==='glossary'&&grimorioSettings().visible===false&&!master())libraryMode='chapters';
- const view=window.ARQUIVO_BIBLIOTECA_NOVA;
- if(vol==='warehouse')return view?view.wrap('warehouse',window.ARQUIVO_SECOES.warehousePage()):window.ARQUIVO_SECOES.warehousePage();
- if(libraryMode==='chapters'&&window.ARQUIVO_FOLIO)return window.ARQUIVO_FOLIO.render({volume:vol,custom:db.rules,master:master(),onNavigate:render});
- if(libraryMode==='guide'){
-  const personalized=Object.entries(db.site?.combatGuide?.overrides||{}).map(([id,v])=>({...v,id}));
-  return view?view.wrap('guide',view.guide(master(),personalized)):'<p>Guia indisponível.</p>';
+ libraryMode='chapters';
+ if(libraryVolume()==='warehouse'){
+  const body=window.ARQUIVO_SECOES?.warehousePage?.()||'<p>Armazém indisponível.</p>';
+  return window.ARQUIVO_BIBLIOTECA_NOVA?.wrap?.('warehouse',body)||body;
  }
- if(libraryMode==='glossary'){
-  const body=(master()?'<div class="ae-lib-warehouse-actions">'+btn('GERENCIAR CONSULTA','manageGrimorio','small')+'</div>':'')+grimorioPanel();
-  return view?view.wrap('glossary',body):body;
- }
- return '<p>Biblioteca indisponível.</p>';
+ return window.ARQUIVO_FOLIO?.render?.({volume:libraryVolume(),custom:db.rules,master:master(),onNavigate:render})||'<p>Leitor indisponível.</p>';
 }
 function libraryRefreshResults(){
  if(el('aed-folio')){window.ARQUIVO_FOLIO?.search(query);return}

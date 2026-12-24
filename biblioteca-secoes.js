@@ -235,6 +235,7 @@
   const effect=display?display.description:source;
   const fallbackCost=text(post.cost||'').trim()||'NÃO INFORMADO';
   const category=text(post.category)==='Técnicas'?'TÉCNICA':'HABILIDADE';
+  const teaser=source.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,190);
   return '<article class="ae-warehouse-post ae-wh-ability-post" id="warehousePost-'+esc(id)+'"'+dragPostAttrs(post)+'>'+
    selectionButton(post)+'<div class="ae-wh-ability-main">'+
     '<div class="ae-wh-ability-header"><h3 class="ae-wh-ability-title">'+esc(title)+'</h3></div>'+
@@ -244,8 +245,10 @@
      '<span class="ae-ability-phase">Fase: Conforme efeito</span></div>')+
     (display?presenter.dice(display):'')+
     (display?presenter.resourceInfo(display):'')+
+    '<p class="ae-wh-ability-teaser">'+esc(teaser)+(source.length>190?'…':'')+'</p>'+
+    '<details class="ae-wh-ability-details"><summary>Descrição completa</summary>'+
     '<div class="book-text ae-library-reading ae-wh-ability-description">'+(effect?api.formatBook(effect,title):'')+'</div>'+
-    (display?presenter.extrasPanel(display,body=>api.formatBook(body,title)):'')+
+    (display?presenter.extrasPanel(display,body=>api.formatBook(body,title)):'')+'</details>'+
    '</div>'+
    (tags.length?'<div class="ae-warehouse-tags ae-wh-ability-tags" aria-label="Tags">'+tags.map(tag=>
     '<button type="button" class="'+(tagIsHidden(post,tag)?'is-hidden-tag':'')+'" data-warehouse-action="tag:'+encodeURIComponent(tag)+'" title="'+(tagIsHidden(post,tag)?'Tag oculta para jogadores: ':'Filtrar por ')+esc(tag)+'">#'+esc(tag)+(tagIsHidden(post,tag)?'<small> · SÓ MESTRE</small>':'')+'</button>').join('')+'</div>':'')+
@@ -301,22 +304,21 @@
   const count=visible().length,w=warehouse();
   return '<div class="ae-lib-warehouse-actions">'+
     (api.master()?action('NOVA PUBLICAÇÃO','edit:new','main')+action('ORGANIZAR PUBLICAÇÕES','bulk-mode','small'):'')+
-    '</div>'+
-   '<div class="library-layout ae-library-layout ae-warehouse-layout">'+
-   '<aside class="panel ae-library-index ae-warehouse-index" aria-labelledby="warehouseCategoriesTitle">'+
-   '<div class="ae-library-index-heading"><div><span class="ae-library-kicker">NAVEGAÇÃO</span><h2 id="warehouseCategoriesTitle">CATEGORIAS</h2></div></div>'+
-   '<p class="ae-lib-aside-help">Filtre os registros disponíveis.</p>'+
-   '<nav id="warehouseCategoryList" aria-label="Categorias do Armazém">'+categoryMarkup()+'</nav>'+
-   (api.master()?action('EDITAR CATEGORIAS','categories'):'')+'</aside>'+
-   '<section class="library-body ae-warehouse-main" aria-label="Publicações do Armazém">'+
-   '<div class="panel ae-library-search-panel ae-warehouse-search" role="search">'+
-   '<div class="ae-library-search-header"><label for="warehouseSearch">Pesquisar no Armazém</label><span class="ae-library-search-shortcut" aria-hidden="true">/</span></div>'+
-   '<div class="ae-library-search-row"><input id="warehouseSearch" type="search" autocomplete="off" placeholder="Buscar classes, habilidades ou títulos" value="'+esc(search)+'"></div>'+
-   '<p id="warehouseMatches" class="ae-library-search-count" role="status" aria-live="polite">'+count+' '+(count===1?'publicação encontrada':'publicações encontradas')+'</p>'+
-   '<div class="ae-warehouse-mobile-categories"><label for="warehouseCategorySelect">Categoria</label>'+
-   '<select id="warehouseCategorySelect"><option value="Todas">Todas</option>'+w.categories.map(name=>'<option value="'+esc(name)+'"'+(selectedCategory===name?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></div>'+
-   (api.master()?'<div class="ae-warehouse-mobile-manage">'+action('EDITAR CATEGORIAS','categories')+'</div>':'')+'</div>'+
-   '<div id="warehouseBulkMount">'+bulkToolbar()+'</div><div id="warehouseTagFilters">'+tagFilters()+'</div><div class="ae-warehouse-posts" id="warehousePosts">'+cards()+'</div></section>'+shelf()+'</div>';
+   '</div><div class="ae-warehouse-studio" aria-label="Catálogo do Armazém">'+
+    '<div class="ae-warehouse-controls">'+
+     '<div class="ae-warehouse-search" role="search">'+
+      '<div class="ae-library-search-header"><label for="warehouseSearch">Pesquisar publicações</label></div>'+
+      '<input id="warehouseSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Classe, habilidade, item ou palavra..." value="'+esc(search)+'" aria-describedby="warehouseMatches">'+
+     '</div><p id="warehouseMatches" role="status">'+count+' '+(count===1?'publicação encontrada':'publicações encontradas')+'</p></div>'+
+    '<nav id="warehouseCategoryList" class="ae-warehouse-categories" aria-label="Categorias do Armazém">'+categoryMarkup()+'</nav>'+
+    '<details class="ae-warehouse-extras"><summary>Tags e filtros adicionais</summary>'+
+      '<div id="warehouseTagFilters">'+tagFilters()+'</div>'+
+      '<div id="warehouseBulkMount">'+bulkToolbar()+'</div>'+
+      (api.master()?'<div class="ae-lib-warehouse-actions">'+action('EDITAR CATEGORIAS','categories')+'</div>':'')+
+    '</details>'+
+    '<section class="ae-warehouse-main" aria-label="Publicações">'+
+     '<div class="ae-warehouse-posts" id="warehousePosts">'+cards()+'</div>'+
+    '</section></div>';
  }
  function refresh(){
   const root=document.getElementById('warehousePosts');if(root)root.innerHTML=cards();
