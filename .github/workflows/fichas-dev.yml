@@ -1,0 +1,21 @@
+name: Inspecionar desenvolvimento da ficha
+on:
+  push:
+    branches: [work/fichas-sistema-atual-20261224]
+jobs:
+  inspecionar:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empacotar fontes para testes locais
+        run: |
+          mkdir -p saida
+          cp -a *.js *.css *.html saida/
+          cp -a assets saida/ 2>/dev/null || true
+          printf 'commit=%s\n' "$GITHUB_SHA" > saida/ORIGEM.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fontes-fichas-desenv
+          path: saida/
+          retention-days: 1
