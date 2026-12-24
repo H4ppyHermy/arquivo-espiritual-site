@@ -1989,3 +1989,154 @@ html.performance-mode :is(#page .ae-library-reading,#dialogRoot #aeWarehouseEdit
 #page .ae-library-guide-layout .ae-shelf-option em{display:none}
 @media(max-width:1050px){#page .ae-library-guide-layout .ae-shelf-options{grid-template-columns:repeat(3,minmax(0,1fr))}#page .ae-library-guide-layout .ae-shelf-option{grid-template-columns:minmax(0,1fr);gap:4px}#page .ae-library-guide-layout .ae-shelf-number{display:block}}
 @media(max-width:500px){#page .ae-library-guide-layout .ae-shelf-options{grid-template-columns:minmax(0,1fr)}#page .ae-library-guide-layout .ae-shelf-option{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Biblioteca: mesma identidade editorial para consulta, guia e acervo. */
+
+
+/* Refinamento editorial — Consulta rápida na mesma língua visual dos livros. */
+#page .ae-library-reference-layout{gap:clamp(16px,1.6vw,28px)}
+#page .ae-library-reference-main>.ae-glossary-workspace{
+ position:relative;overflow:hidden;min-width:0;
+ padding:clamp(18px,2.4vw,30px);
+ border:1px solid color-mix(in srgb,var(--theme-text) 16%,transparent);
+ border-top:0;
+ background:
+ radial-gradient(circle at right 14%,color-mix(in srgb,var(--theme-accent) 11%,transparent),transparent 28%),
+ linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 96%,black),color-mix(in srgb,var(--theme-bg) 78%,black));
+ box-shadow:0 22px 46px #0004;
+}
+#page .ae-library-reference-main>.ae-glossary-workspace::before{
+ content:"";position:absolute;left:clamp(16px,3vw,28px);top:clamp(16px,3vw,28px);width:12px;height:66px;background:var(--theme-accent);transform:skew(-20deg);box-shadow:0 0 24px color-mix(in srgb,var(--theme-accent) 25%,transparent)
+}
+#page .ae-library-reference-main>.ae-glossary-workspace::after{
+ content:"";position:absolute;right:clamp(10px,3vw,34px);top:22px;width:min(30vw,280px);height:min(28vw,220px);pointer-events:none;opacity:.18;
+ background:radial-gradient(circle,var(--theme-text) 1px,transparent 1.6px) 0 0/12px 12px
+}
+#page .ae-library-reference-main .ae-grimorio-toolbar{position:relative;z-index:1;padding-left:clamp(28px,4vw,46px);padding-bottom:14px;border-bottom:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)}
+#page .ae-library-reference-main .ae-grimorio-toolbar h3{font:900 clamp(34px,4vw,58px)/.92 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em;text-transform:uppercase}
+#page .ae-library-reference-main .ae-grimorio-toolbar p{max-width:62ch;line-height:1.72}
+#page .ae-library-reference-main .ae-grimorio-search input,
+#page .ae-glossary-advanced-body>select{
+ background:color-mix(in srgb,var(--theme-bg) 82%,black);
+ border:1px solid color-mix(in srgb,var(--theme-text) 14%,transparent);
+ color:var(--theme-text)
+}
+#page .ae-library-reference-main .ae-glossary-answer-layout{position:relative;z-index:1;gap:18px}
+#page .ae-library-reference-main .ae-glossary-answer-layout>.ae-grimorio-results{
+ padding:6px;
+ background:color-mix(in srgb,var(--theme-panel) 85%,black);
+ border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)
+}
+#page .ae-library-reference-main .ae-grimorio-entry{
+ border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)!important;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-bg) 82%,black),color-mix(in srgb,var(--theme-panel) 90%,black));
+ transition:border-color .18s ease,transform .18s ease,background .18s ease
+}
+#page .ae-library-reference-main .ae-grimorio-entry:hover{transform:translateY(-1px);border-color:var(--theme-cold)!important}
+#page .ae-library-reference-main .ae-grimorio-entry.is-selected{box-shadow:inset 3px 0 0 var(--theme-accent),0 10px 26px #0005}
+#page .ae-library-reference-main :is(.ae-glossary-answer,.ae-grimorio-answer,.ae-grimorio-detail,.ae-glossary-detail){
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 96%,black),color-mix(in srgb,var(--theme-bg) 88%,black));
+ border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent);
+ box-shadow:0 16px 34px #0004
+}
+#page .ae-library-reference-layout .ae-library-shelf,
+#page .ae-library-guide-layout .ae-library-shelf{background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 96%,black),color-mix(in srgb,var(--theme-bg) 84%,black));border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent);box-shadow:0 16px 34px #0003}
+#page .ae-library-reference-layout .ae-shelf-option,
+#page .ae-library-guide-layout .ae-shelf-option{
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 78%,black),color-mix(in srgb,var(--theme-bg) 92%,black));
+ border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)
+}
+#page .ae-library-reference-layout .ae-shelf-option.is-active,
+#page .ae-library-guide-layout .ae-shelf-option.is-active{box-shadow:inset 3px 0 0 var(--theme-accent)}
+@media(max-width:960px){
+ #page .ae-library-reference-main>.ae-glossary-workspace::after{right:8px;top:54px;width:150px;height:130px}
+ #page .ae-library-reference-main .ae-grimorio-toolbar{padding-left:26px}
+}
+@media(max-width:680px){
+ #page .ae-library-reference-main>.ae-glossary-workspace{padding:14px}
+ #page .ae-library-reference-main .ae-grimorio-toolbar{padding-left:18px}
+ #page .ae-library-reference-main .ae-grimorio-toolbar h3{font-size:clamp(28px,10vw,40px)}
+}
+
+
+/* Refinamento editorial — Guia de combate com a mesma gramática visual dos livros. */
+#page .ae-library-guide-content{min-width:0}
+#page .ae-field-guide{
+ position:relative;overflow:hidden;
+ border:1px solid color-mix(in srgb,var(--theme-text) 14%,transparent);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 95%,black),color-mix(in srgb,var(--theme-bg) 84%,black));
+ box-shadow:0 24px 46px #0004
+}
+#page .ae-field-guide::before{content:"";position:absolute;left:18px;top:18px;width:12px;height:70px;background:var(--field-accent);transform:skew(-20deg);box-shadow:0 0 24px color-mix(in srgb,var(--field-accent) 24%,transparent)}
+#page .ae-field-guide::after{content:"";position:absolute;right:24px;top:24px;width:min(30vw,260px);height:min(32vw,240px);pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--theme-text) 50%,transparent) 1px,transparent 1.6px) 0 0/12px 12px;opacity:.16}
+#page .ae-field-banner{padding-left:clamp(32px,5vw,52px);background:
+ radial-gradient(circle at right center,color-mix(in srgb,var(--theme-accent) 16%,transparent),transparent 34%),
+ linear-gradient(135deg,color-mix(in srgb,var(--theme-bg) 94%,black),color-mix(in srgb,var(--theme-panel) 86%,black));
+ border-bottom:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)
+}
+#page .ae-field-banner::before{content:"";position:absolute;right:-7%;bottom:24%;width:54%;height:14px;background:linear-gradient(90deg,transparent,var(--theme-accent),transparent);transform:rotate(-19deg);opacity:.82}
+#page .ae-field-stamp{background:transparent;color:var(--field-accent);border:1px solid color-mix(in srgb,var(--field-accent) 46%,transparent)}
+#page .ae-field-banner h2{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:-.03em;text-transform:uppercase}
+#page .ae-field-toolbar{background:color-mix(in srgb,var(--theme-panel) 86%,black);border-bottom:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)}
+#page .ae-field-search input,#page .ae-field-filters button{background:color-mix(in srgb,var(--theme-bg) 82%,black);border-color:color-mix(in srgb,var(--theme-text) 13%,transparent)}
+#page .ae-field-card{
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-bg) 84%,black),color-mix(in srgb,var(--theme-panel) 90%,black));
+ border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)
+}
+#page .ae-field-answer-wrap{background:color-mix(in srgb,var(--theme-panel) 60%,black)}
+#page .ae-field-answer{border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 96%,black),color-mix(in srgb,var(--theme-bg) 88%,black));box-shadow:0 16px 36px #0003}
+#page .ae-field-answer h3{font-family:'Cormorant Garamond',Georgia,serif;text-transform:uppercase;letter-spacing:-.02em}
+#page .ae-field-answer-top span:last-child{border-color:color-mix(in srgb,var(--theme-text) 22%,transparent);background:color-mix(in srgb,var(--theme-bg) 72%,black)}
+#page .ae-field-answer-actions button{background:color-mix(in srgb,var(--theme-bg) 72%,black);border:1px solid color-mix(in srgb,var(--theme-text) 14%,transparent)}
+@media(max-width:760px){
+ #page .ae-field-guide::after{width:140px;height:130px;right:8px;top:64px}
+ #page .ae-field-banner{padding-left:24px}
+ #page .ae-field-banner h2{font-size:clamp(30px,12vw,44px)}
+}
+
+
+/* Refinamento editorial — Armazém e estante alinhados à estética dos livros. */
+#page .ae-library-shelf{
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 96%,black),color-mix(in srgb,var(--theme-bg) 86%,black));
+ border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent);
+ box-shadow:0 16px 32px #0003
+}
+#page .ae-shelf-options{position:relative}
+#page .ae-shelf-options::before{content:"";position:absolute;left:0;top:-2px;width:12px;height:64px;background:var(--theme-accent);transform:skew(-20deg);box-shadow:0 0 20px color-mix(in srgb,var(--theme-accent) 24%,transparent)}
+#page .ae-shelf-option{
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 84%,black),color-mix(in srgb,var(--theme-bg) 92%,black));
+ border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)
+}
+#page .ae-shelf-option.is-active{box-shadow:inset 3px 0 0 var(--theme-accent),0 10px 24px #0003}
+#page .ae-warehouse-layout{position:relative;display:grid;gap:18px}
+#page .ae-warehouse-layout::before{content:"";position:absolute;right:18px;top:16px;width:min(28vw,220px);height:min(28vw,220px);pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--theme-text) 50%,transparent) 1px,transparent 1.6px) 0 0/12px 12px;opacity:.14}
+#page .ae-warehouse-layout .panel,
+#page .ae-warehouse-reading,
+#page .ae-wh-expanded{
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 96%,black),color-mix(in srgb,var(--theme-bg) 88%,black))
+}
+#page .ae-warehouse-layout .ae-warehouse-search{position:relative;padding-left:28px}
+#page .ae-warehouse-layout .ae-warehouse-search::before{content:"";position:absolute;left:0;top:2px;width:12px;height:58px;background:var(--theme-accent);transform:skew(-20deg)}
+#page .ae-warehouse-layout .ae-library-search-row input,
+#page .ae-wh-tag-option,
+#page .ae-warehouse-tags button{background:color-mix(in srgb,var(--theme-bg) 82%,black);border-color:color-mix(in srgb,var(--theme-text) 13%,transparent)}
+#page .ae-warehouse-post{
+ position:relative;overflow:hidden;
+ border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--theme-panel) 94%,black),color-mix(in srgb,var(--theme-bg) 88%,black));
+ box-shadow:0 16px 34px #0003
+}
+#page .ae-warehouse-post::before{content:"";position:absolute;left:0;top:18px;width:10px;height:64px;background:var(--theme-accent);transform:skew(-20deg);opacity:.92}
+#page .ae-wh-post-showcase{position:relative;z-index:1}
+#page .ae-wh-emblem,#page .ae-warehouse-image{background:linear-gradient(180deg,color-mix(in srgb,var(--theme-bg) 84%,black),color-mix(in srgb,var(--theme-panel) 92%,black));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-text) 12%,transparent)}
+#page .ae-wh-file-label{letter-spacing:.18em;opacity:.54}
+#page .ae-warehouse-post h3{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:-.02em;text-transform:uppercase}
+#page .ae-warehouse-actions>.btn{background:color-mix(in srgb,var(--theme-bg) 78%,black)}
+#page .ae-warehouse-actions .ae-wh-read-btn{background:linear-gradient(90deg,color-mix(in srgb,var(--theme-accent) 26%,black),color-mix(in srgb,var(--theme-panel) 84%,black))}
+#page .ae-wh-expanded{border-top:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent)}
+@media(max-width:760px){
+ #page .ae-warehouse-layout .ae-warehouse-search{padding-left:20px}
+ #page .ae-warehouse-layout::before{width:130px;height:120px;right:8px}
+ #page .ae-shelf-options::before{height:48px}
+}
