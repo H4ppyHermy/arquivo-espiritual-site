@@ -236,3 +236,95 @@ body.library-view .shell:has(#aed-folio){max-width:none;padding-inline:clamp(10p
  #page .aed-links span{width:3.5rem;height:2rem}
  #page .aed-links span i{width:1rem;height:1.55rem}
 }
+
+/* Leitura em tela cheia: o livro assume a tela, sem a barra lateral do aplicativo. */
+body.library-view:has(#aed-folio.is-focused){overflow:hidden}
+#page .aed-folio.is-focused{
+ position:fixed!important;inset:0!important;
+ z-index:100000!important;
+ width:100vw!important;max-width:none!important;
+ height:100dvh!important;max-height:100dvh!important;
+ min-height:0!important;
+ margin:0!important;border:0!important;border-radius:0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain;
+ padding-bottom:env(safe-area-inset-bottom);
+ background:#0a0a0e;
+ scrollbar-color:color-mix(in srgb,var(--aed-accent) 65%,#fff) #15151a;
+}
+#page .aed-folio.is-focused .aed-folio-bar{position:sticky!important;top:0;z-index:16}
+#page .aed-folio .aed-folio-bar{gap:.7rem}
+#page .aed-folio .aed-books{gap:.4rem}
+#page .aed-folio .aed-books [data-action]{color:#e9e7e4;border-color:#ffffff31}
+#page .aed-folio .aed-books [data-action]:hover{border-color:var(--aed-accent)}
+#page .aed-folio .aed-focus-top{background:var(--aed-accent);color:var(--aed-accent-ink);border-color:var(--aed-accent);font-weight:800}
+#page .aed-folio .aed-focus-top:focus-visible,#page .aed-folio summary:focus-visible{outline:3px solid var(--aed-accent);outline-offset:3px}
+#page .aed-folio .aed-chapter-picker{position:relative;z-index:5;border-bottom:1px solid #ffffff24;background:#141419}
+#page .aed-folio .aed-chapter-picker>summary{
+ display:flex;align-items:center;gap:.9rem;
+ min-height:46px;padding:.55rem clamp(1rem,3.5vw,3rem);
+ cursor:pointer;list-style:none;color:#f1eeeb;
+ font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+}
+#page .aed-folio .aed-chapter-picker>summary::-webkit-details-marker{display:none}
+#page .aed-folio .aed-chapter-picker>summary::after{content:"⌄";font-size:1.2rem;font-weight:700;margin-left:auto;color:var(--aed-accent)}
+#page .aed-folio .aed-chapter-picker[open]>summary::after{content:"⌃"}
+#page .aed-folio .aed-chapter-picker>summary span{color:#c9c3be}
+#page .aed-folio .aed-chapter-picker>summary strong{font-size:.85rem;letter-spacing:0;color:#fff;overflow-wrap:anywhere}
+#page .aed-folio .aed-chapters{
+ position:static!important;display:grid!important;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));
+ gap:.5rem;padding:1rem clamp(1rem,3.5vw,3rem);
+ overflow-x:hidden!important;overflow-y:auto;max-height:min(55dvh,490px);
+ background:linear-gradient(180deg,#1a1a20,#131318)
+}
+#page .aed-folio .aed-chapters::after{display:none}
+#page .aed-folio .aed-chapters button{width:100%;max-width:none;min-width:0;min-height:46px;text-align:left;white-space:normal;overflow-wrap:break-word;line-height:1.4;padding:.6rem .75rem;border:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f;background:#111116}
+#page .aed-folio .aed-chapters button.is-active{border:1px solid var(--aed-accent);background:color-mix(in srgb,var(--aed-accent) 19%,#15151b)}
+#page .aed-folio .aed-chapters button::after{display:none}
+#page .aed-folio .aed-search-results{position:fixed;z-index:20;top:clamp(4rem,11vh,8rem);right:1rem;width:min(30rem,calc(100% - 2rem))}
+#page .aed-folio .aed-reading-tools{top:0;position:relative;z-index:2}
+#page .aed-folio .aed-toc{top:0;position:relative;z-index:2}
+#page .aed-folio.is-focused .aed-cover{min-height:clamp(28rem,78dvh,850px)}
+#page .aed-folio .aed-section-chain{position:relative;isolation:isolate}
+#page .aed-folio .aed-section-chain::before{content:"";position:absolute;right:0;top:0;width:min(35vw,410px);height:min(40vw,420px);opacity:.22;pointer-events:none;background:radial-gradient(circle,var(--aed-paper) 1px,transparent 1.8px) 0 0/14px 14px;mask-image:linear-gradient(230deg,#000,transparent 80%)}
+#page .aed-folio .aed-section-chain h2{font-size:clamp(2.25rem,5.25vw,6.3rem);max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:none;letter-spacing:-.035em;text-wrap:balance}
+#page .aed-folio .aed-inline-chain{display:flex;align-items:center;gap:.3rem;padding:1rem 0 .2rem;transform:rotate(-12deg);transform-origin:left center;min-width:0}
+#page .aed-folio .aed-inline-chain i{display:block;flex:none;width:2.5rem;height:1.2rem;border:3px solid color-mix(in srgb,var(--aed-paper) 80%,transparent);border-radius:999px;transform:rotate(-25deg);box-shadow:inset 0 0 5px #000a,0 0 12px #ffffff12}
+#page .aed-folio .aed-inline-chain i+i{margin-left:-.9rem;transform:rotate(35deg)}
+#page .aed-folio .aed-inline-chain i:last-child{border-right-color:transparent;border-bottom-color:var(--aed-accent);transform:rotate(-32deg) translateY(.3rem)}
+#page .aed-folio .aed-section-chain .aed-section-text{position:relative;z-index:1}
+@media(max-width:1160px){
+ #page .aed-folio .aed-folio-bar{flex-wrap:wrap;justify-content:center;gap:.5rem;padding:.6rem 1rem}
+ #page .aed-folio .aed-books{flex:1 1 100%;justify-content:center}
+ #page .aed-folio .aed-commands{width:100%;justify-content:center}
+ #page .aed-folio .aed-commands input{width:auto;flex:1 1 12rem}
+ #page .aed-folio .aed-cover{padding-inline:clamp(1rem,4vw,3.5rem)}
+ #page .aed-folio .aed-section-chain h2{font-size:clamp(2.4rem,6.2vw,5rem)}
+}
+@media(max-width:760px){
+ #page .aed-folio .aed-folio-bar{flex-wrap:wrap;padding:.55rem .7rem;gap:.4rem}
+ #page .aed-folio .aed-books{width:100%;gap:.25rem;justify-content:flex-start}
+ #page .aed-folio .aed-books button{flex:1 1 auto;padding:.4rem .35rem;font-size:.68rem;min-height:40px}
+ #page .aed-folio .aed-commands{width:100%;justify-content:flex-start;gap:.35rem}
+ #page .aed-folio .aed-commands input{width:100%;flex:1 1 100%;min-height:40px}
+ #page .aed-folio .aed-commands button{flex:1 1 auto;min-width:0;font-size:.69rem}
+ #page .aed-folio .aed-focus-top{flex:2 1 7rem}
+ #page .aed-folio .aed-chapter-picker>summary{padding:.55rem 1rem;gap:.5rem;font-size:.72rem}
+ #page .aed-folio .aed-chapters{grid-template-columns:repeat(2,minmax(0,1fr));padding:.7rem;gap:.35rem;max-height:48dvh}
+ #page .aed-folio .aed-chapters button{font-size:.75rem;min-height:43px;padding:.45rem .5rem}
+ #page .aed-folio.is-focused .aed-cover{min-height:clamp(25rem,64dvh,650px)}
+ #page .aed-folio .aed-section-chain h2{font-size:clamp(2rem,9vw,3.5rem);letter-spacing:-.055em}
+ #page .aed-folio .aed-inline-chain i{width:1.9rem;height:1rem;border-width:2px}
+}
+@media(max-width:420px){
+ #page .aed-folio .aed-books button{font-size:.65rem}
+ #page .aed-folio .aed-chapter-picker>summary strong{font-size:.74rem}
+ #page .aed-folio .aed-section-chain h2{font-size:clamp(1.85rem,8.4vw,2.65rem)}
+ #page .aed-folio .aed-chapters{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){#page .aed-folio .aed-chapters button,#page .aed-folio .aed-focus-top{transition:none!important}}
+/* O título comprido permanece dentro de sua coluna no desktop. */
+@media(min-width:1161px){
+ #page .aed-folio .aed-section-chain h2{font-size:clamp(2rem,2.65vw,4rem);max-width:100%;letter-spacing:-.045em}
+}
