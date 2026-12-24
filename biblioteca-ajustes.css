@@ -245,3 +245,204 @@
  #page .ae-lib-app .ae-warehouse-categories .ae-warehouse-category{font-size:12px!important;min-height:35px!important;padding:.35rem .55rem!important}
 }
 @media(prefers-reduced-motion:reduce){#page .ae-lib-app *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Revisão de leitura: sem hifenização estética e sem disputa entre título e regra. */
+#page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured{
+  display:block!important;grid-template-columns:none!important;
+  padding:clamp(2.5rem,5vw,4.6rem) clamp(1.15rem,5vw,5rem)!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header{
+  position:static!important;display:flex!important;flex-wrap:wrap!important;
+  gap:clamp(.85rem,2vw,1.75rem)!important;align-items:center!important;
+  width:100%!important;max-width:100%!important;
+  margin:0 auto clamp(1.35rem,3vw,2.35rem)!important;padding:0!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header .ae-lib-section-mark{
+  flex:0 0 54px;max-width:54px;margin:0!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header h2{
+  flex:1 1 0;min-width:0;max-width:100%!important;
+  margin:0!important;padding:0!important;position:relative!important;
+  font-size:clamp(2rem,4.2vw,4.25rem)!important;line-height:1.1!important;
+  letter-spacing:-.025em!important;word-break:normal!important;
+  overflow-wrap:normal!important;hyphens:none!important;text-wrap:balance!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header h2.is-long-heading{
+  font-size:clamp(1.8rem,3.4vw,3.6rem)!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured .txt{
+  margin-inline:auto!important;max-width:min(100%,75ch)!important;
+  width:100%!important;min-width:0!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured .txt :is(p,li,dt,dd,strong,b,em){
+  hyphens:none!important;word-break:normal!important;overflow-wrap:break-word!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured .txt p{
+  line-height:1.8!important;letter-spacing:normal!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .ae-lib-rule-list{
+  display:grid!important;gap:0!important;width:100%!important;min-width:0!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .ae-lib-rule-list>div{
+  grid-template-columns:minmax(9.5rem,29%) minmax(0,1fr)!important;
+  gap:clamp(1rem,3vw,2rem)!important;min-width:0!important;
+  padding:clamp(1rem,1.6vw,1.5rem) .7rem!important;
+  border-bottom:1px solid var(--ae-soft-line)!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .ae-lib-rule-list dt{
+  font-size:clamp(.92rem,1.15vw,1.06rem)!important;
+  letter-spacing:0!important;line-height:1.45!important;
+  hyphens:none!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+#page .ae-lib-reader:not(.ae-lib-first) .ae-lib-rule-list dd{
+  font-size:clamp(1.03rem,1.2vw,1.125rem)!important;
+  line-height:1.75!important;hyphens:none!important;overflow-wrap:break-word!important;
+}
+/* Dano e Resistência: nenhum componente usa a coluna estreita que fragmentava as regras. */
+#page .ae-lib-reader.ae-lib-damage .sec.ae-lib-structured{
+  max-width:100%!important;overflow:visible!important;
+}
+#page .ae-lib-reader.ae-lib-damage .sec.ae-lib-structured .txt{
+  max-width:min(100%,78ch)!important;
+}
+#page .ae-lib-reader.ae-lib-environments .ae-lib-preface-note{
+  display:block!important;padding:clamp(1.5rem,4vw,3rem) clamp(1rem,5vw,5rem)!important;
+}
+#page .ae-lib-reader.ae-lib-environments .ae-lib-preface-note .ae-lib-preface-stroke{
+  display:none!important;
+}
+#page .ae-lib-reader.ae-lib-environments .ae-lib-preface-note .txt{
+  width:100%!important;max-width:min(100%,82ch)!important;margin:0 auto!important;
+}
+#page .ae-lib-reader.ae-lib-environments .ae-lib-rule-list>div{
+  grid-template-columns:minmax(9rem,27%) minmax(0,1fr)!important;
+  align-items:start!important;gap:clamp(1rem,3vw,2rem)!important;
+  padding:1.1rem .8rem!important;
+}
+#page .ae-lib-reader.ae-lib-environments .ae-lib-rule-list dt{
+  color:var(--ae-ink)!important;font-weight:850!important;line-height:1.4!important;
+}
+#page .ae-lib-reader.ae-lib-environments .ae-lib-rule-list dd{
+  color:var(--ae-ink)!important;line-height:1.75!important;
+}
+/* Habilidades: remover miniatura sem formatação, mostrar regras de imediato. */
+#page .ae-lib-app .ae-warehouse-posts{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr))!important;
+}
+#page .ae-lib-app .ae-wh-ability-post{
+  min-width:0!important;max-width:100%!important;
+  padding:clamp(1rem,2vw,1.55rem)!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-main,
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-header{
+  min-width:0!important;width:100%!important;max-width:100%!important;
+  padding:0!important;margin:0!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-title{
+  width:100%!important;display:block!important;max-width:100%!important;
+  margin:0 0 1rem!important;padding:.05rem 0 .65rem!important;
+  background:transparent!important;box-shadow:none!important;border:0!important;
+  border-bottom:1px solid var(--ae-soft-line)!important;border-radius:0!important;
+  font-size:clamp(1.25rem,1.9vw,1.75rem)!important;line-height:1.22!important;
+  letter-spacing:-.02em!important;font-weight:800!important;
+  overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-description{
+  display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;
+  margin:1rem 0 .8rem!important;padding:.4rem 0!important;
+  font-size:clamp(15px,1.2vw,17px)!important;line-height:1.65!important;
+  overflow:visible!important;color:var(--ae-ink)!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-description .ae-book-definitions{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  gap:.7rem!important;margin:.2rem 0 1rem!important;border:0!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-description .ae-book-definition{
+  display:block!important;grid-template-columns:none!important;min-width:0!important;
+  width:100%!important;max-width:100%!important;
+  padding:clamp(.75rem,1.2vw,1rem)!important;
+  border:1px solid var(--ae-soft-line)!important;
+  border-left:3px solid var(--ae-accent)!important;
+  background:color-mix(in srgb,var(--ae-ink) 4%,var(--ae-surface))!important;
+  border-radius:0!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-description .ae-book-definition dt{
+  display:flex!important;align-items:center!important;gap:.65rem!important;
+  min-width:0!important;max-width:100%!important;
+  margin:0 0 .45rem!important;padding:0!important;
+  font-size:clamp(12px,1vw,14px)!important;line-height:1.4!important;
+  color:var(--ae-ink)!important;letter-spacing:.07em!important;
+  overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-description .ae-book-definition dt .ae-book-def-label{
+  min-width:0!important;flex:1 1 auto!important;
+  word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-description .ae-book-definition dt .ae-book-def-symbol{
+  flex:0 0 1.8rem!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-description .ae-book-definition dd{
+  display:block!important;width:100%!important;max-width:100%!important;
+  padding:0!important;margin:0!important;min-width:0!important;
+  font-size:clamp(14px,1.15vw,16px)!important;line-height:1.7!important;
+  color:var(--ae-ink)!important;word-break:normal!important;overflow-wrap:break-word!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-unformatted{
+  margin:.7rem 0 1rem!important;border-top:1px solid var(--ae-soft-line)!important;
+  padding:.7rem 0 0!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-unformatted summary{
+  display:inline-flex!important;align-items:center!important;cursor:pointer!important;
+  color:var(--ae-ink)!important;padding:.45rem .75rem!important;
+  border:1px solid var(--ae-line)!important;background:transparent!important;
+  font:700 12px/1.4 AE-Zen,system-ui,sans-serif!important;
+}
+#page .ae-lib-app .ae-wh-ability-post .ae-wh-unformatted pre{
+  max-width:100%!important;width:100%!important;
+  margin:.8rem 0!important;padding:.9rem!important;white-space:pre-wrap!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+  border:1px solid var(--ae-soft-line)!important;
+  background:color-mix(in srgb,var(--ae-ink) 5%,var(--ae-surface))!important;
+  font:400 clamp(13px,1.05vw,15px)/1.7 AE-Zen,system-ui,sans-serif!important;
+  color:var(--ae-ink)!important;
+}
+@media(max-width:800px){
+ #page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured{padding:2.6rem 1.1rem!important}
+ #page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header{
+  gap:.85rem!important;margin-bottom:1.2rem!important;
+ }
+ #page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header h2{
+  font-size:clamp(1.65rem,5.9vw,2.5rem)!important;
+  text-wrap:wrap!important;word-break:normal!important;hyphens:none!important;
+ }
+ #page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header h2.is-long-heading{
+  font-size:clamp(1.45rem,5.2vw,2.1rem)!important;
+ }
+ #page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header .ae-lib-section-mark{
+  flex-basis:40px;width:40px;height:40px;padding:6px;margin:0!important;
+ }
+ #page .ae-lib-reader:not(.ae-lib-first) .ae-lib-rule-list>div,
+ #page .ae-lib-reader.ae-lib-environments .ae-lib-rule-list>div{
+  grid-template-columns:minmax(0,1fr)!important;gap:.5rem!important;
+  padding:1rem .5rem!important;
+ }
+ #page .ae-lib-reader:not(.ae-lib-first) .ae-lib-rule-list dt{
+  font-size:clamp(.93rem,3.5vw,1.04rem)!important;
+ }
+ #page .ae-lib-reader:not(.ae-lib-first) .ae-lib-rule-list dd{
+  font-size:clamp(1rem,3.5vw,1.08rem)!important;
+ }
+}
+@media(max-width:480px){
+ #page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header h2{
+  font-size:clamp(1.45rem,6.4vw,2rem)!important;
+ }
+ #page .ae-lib-reader:not(.ae-lib-first) .sec.ae-lib-structured>header h2.is-long-heading{
+  font-size:clamp(1.3rem,5.5vw,1.65rem)!important;
+ }
+ #page .ae-lib-app .ae-wh-ability-post .ae-wh-ability-title{
+  font-size:clamp(1.15rem,5vw,1.5rem)!important;
+ }
+}
