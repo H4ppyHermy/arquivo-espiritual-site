@@ -133,7 +133,7 @@
   </article><div id="aed-definition" class="aed-definition-pop" role="dialog" aria-label="Definição" hidden><button type="button" data-folio-action="close-term" aria-label="Fechar definição">×</button><h3 id="aed-definition-name"></h3><p id="aed-definition-text"></p></div>
  </div>`;
  }
- function navigate(id){const rule=allRules(currentVolume).find(r=>r.id===id);if(!rule)return;
+ function navigate(id){let rule=allRules(currentVolume).find(r=>r.id===id);if(!rule){const canonical=official(id);if(!canonical)return;currentVolume=canonical.book;if(global.ARQUIVO_SECOES)global.ARQUIVO_SECOES.active=canonical.book;rule=canonical;}
   state.chapter[currentVolume]=id;store();search='';sim={limiar:7,risks:0,inDeath:false,dead:false,returned:false,links:0};bridge.onNavigate?.();
   requestAnimationFrame(()=>document.getElementById('aed-intro')?.scrollIntoView({behavior:'instant',block:'start'}));}
  function showSearch(value){search=value;const mount=document.getElementById('aed-search-results');if(!mount)return;
