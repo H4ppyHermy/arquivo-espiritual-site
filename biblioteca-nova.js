@@ -15,7 +15,7 @@
  const specialTitles=new Set(['INSTABILIDADE','MORTE','ACORRENTADO','ESGOTAMENTO ESPIRITUAL']);
  const effectiveRules=book=>{
   const listed=byBook[book]?.chapters||[];
-  const modified=(bridge.custom||[]).filter(r=>r.book===book||book==='book1'&&!r.book);
+  const modified=(bridge.custom||[]).filter(r=>(r.book===book||book==='book1'&&!r.book)&&!/^cap[1-8]$/.test(String(r.id||'')));
   return listed.map(r=>{const changed=modified.find(c=>c.id===r.id&&c.folioEdited===true);return changed?{...r,title:changed.title||r.title,text:String(changed.text??r.text),book}:({...r,book})})
    .concat(modified.filter(r=>!listed.some(x=>x.id===r.id)).map(r=>({...r,book})));
  };
