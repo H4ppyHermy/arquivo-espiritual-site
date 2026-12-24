@@ -51,7 +51,8 @@
  }
  const dieMarkupCache=new Map();
  function numberDie(value,type='skill'){
-  const n=Number(value)||4;
+  const n=Number(value??4);
+  if(n===0&&type==='skill')return '<span class="ae-ficha-ineff" title="Ineficiência · falha automática, sem rolagem">INEFICIÊNCIA</span>';
   let markup=dieMarkupCache.get(n);
   if(markup===undefined){
    markup=api.sheetRich('d'+n,true);
@@ -188,13 +189,22 @@
     (ctx.master?'<button type="button" class="ae-ficha-session-reset" data-cbb-command="reset">REINICIAR FICHA</button>':'')+
    '</div></section>';
  }
+ function v2Summary(s){
+  const p=window.ARQUIVO_FICHA_SISTEMA?.plan(s);
+  if(!p||p.legacy)return '';
+  const items=[['Nível',p.level],['XP',p.xp],['Grau',p.grade],['Vitalidade',p.vitalitySpent+' / '+p.vitalityTotal],
+   ['Habilidades',p.slotUsed.abilities+' / '+p.slots.abilities],['Técnicas',p.slotUsed.techniques+' / '+p.slots.techniques]];
+  return '<section class="ae-v2-sheet-progress" aria-label="Progressão do personagem"><h2>Construção e progressão</h2><div>'+
+   items.map(([label,value])=>'<span><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></span>').join('')+
+   '</div>'+(p.issues.length?'<p class="ae-v2-sheet-warning">Revisar: '+esc(p.issues.slice(0,2).join(' '))+'</p>':'')+'</section>';
+ }
  function summary(s,ctx){
   return '<div class="ae-ficha-summary">'+
     '<div class="ae-ficha-summary-columns">'+attributes(s,ctx)+resources(s,ctx)+'</div>'+
     sessionControls(s,ctx)+
     '<button type="button" class="btn small ae-cbb-open" data-tab="mesa">ABRIR MESA DE COMBATE</button>'+
     originMeters(s,ctx)+quickAccess(s,ctx)+snapshot(s)+
-    (window.ARQUIVO_COMBOS?.render?.(s,ctx)||'')+
+    (window.ARQUIVO_FICHA_SISTEMA?.enabled(s)?v2Summary(s):'')+
     (ctx.history?'<section class="ae-ficha-history">'+ctx.history+'</section>':'')+
    '</div>';
  }
@@ -208,7 +218,7 @@
    '<div class="ae-ficha-skill-row"><span class="ae-ficha-skill-name">'+esc(name)+'</span>'+
    '<span class="ae-ficha-skill-dice">'+numberDie(s.skills?.[name],'skill')+'<span aria-hidden="true" class="ae-ficha-skill-plus">+</span>'+numberDie(s.groups?.[group],'group')+
    '<small>'+esc(group)+'</small></span>'+
-   (ctx.canEdit?'<button type="button" class="ae-ficha-skill-roll" data-cbb-pick-skill="'+esc(name)+'" aria-label="Rolar '+esc(name)+' diretamente na ficha">ROLAR</button>':'')+'</div>';
+   (ctx.canEdit?(Number(s.skills?.[name])===0?'<span class="ae-ficha-skill-lock">FALHA AUTOMÁTICA</span>':'<button type="button" class="ae-ficha-skill-roll" data-cbb-pick-skill="'+esc(name)+'" aria-label="Rolar '+esc(name)+' diretamente na ficha">ROLAR</button>'):'')+'</div>';
   return '<section class="ae-ficha-skills" aria-labelledby="aeFichaSkillsTitle">'+
    '<div class="ae-ficha-section-heading"><div class="ae-ficha-section-title"><h2 id="aeFichaSkillsTitle">Grupos & perícias</h2></div>'+
    (ctx.canEdit?api.btn('EDITAR DADOS','editSheetSection:skills','small'):'')+'</div>'+
@@ -309,15 +319,14 @@
    '</div>';
  }
  function guide(){
-  const chapters=(api.db?.rules||[]).filter(x=>x&&x.id).slice(0,40);
-  return '<section class="ae-ficha-guide"><div class="ae-ficha-section-title"><h2>Guia rápido</h2></div>'+
-   '<div class="ae-ficha-guide-grid">'+chapters.map((chapter,i)=>{
-    const body=text(chapter.text||''),preview=body.split('\n').map(x=>x.trim()).filter(Boolean).slice(1,3).join(' ').slice(0,155);
-    return '<button type="button" data-ficha-guide="'+esc(chapter.id)+'" class="ae-ficha-guide-item">'+
-     '<strong>'+esc(chapter.title||'Capítulo')+'</strong>'+
-     '<small>'+esc(preview)+(preview.length>=155?'…':'')+'</small><i aria-hidden="true">↗</i></button>';
-   }).join('')+'</div>'+
-   '<button type="button" class="ae-ficha-guide-library" data-ficha-library>ABRIR BIBLIOTECA COMPLETA</button></section>';
+  const volumes=window.ARQUIVO_LIVROS_ATUAIS||[];
+  const chapters=volumes.flatMap(b=>(b.chapters||[]).map(ch=>({...ch,book:b.id})));
+  return '<section class="ae-ficha-guide"><div class="ae-ficha-section-title"><h2>Índice dos livros</h2></div>'+ 
+   '<div class="ae-ficha-guide-grid">'+chapters.map(ch=>{
+    const sample=text(ch.text||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,2).join(' ').slice(0,155);
+    return '<button type="button" data-ficha-guide="'+esc(ch.id)+'" class="ae-ficha-guide-item">'+
+     '<strong>'+esc(ch.title)+'</strong><small>'+esc(sample)+'</small></button>';
+   }).join('')+'</div><button type="button" class="ae-ficha-guide-library" data-ficha-library>ABRIR LIVROS</button></section>';
  }
  function content(s,selected,ctx){
   return selected==='summary'?summary(s,ctx):selected==='skills'?skills(s,ctx):
