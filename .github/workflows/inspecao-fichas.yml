@@ -1,0 +1,22 @@
+name: Fontes de inspeção de permissões
+on:
+  push:
+    branches: [inspecao/fichas-acesso-20261225]
+jobs:
+  fontes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar análise
+        run: |
+          mkdir -p pacote
+          cp -a *.js *.css *.html pacote/
+          cp -a assets pacote/ 2>/dev/null || true
+          printf 'commit=%s\n' "$GITHUB_SHA" > pacote/BASE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ficheiro-permissoes
+          path: pacote/
+          retention-days: 1
