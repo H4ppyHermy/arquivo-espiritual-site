@@ -1623,3 +1623,5 @@ body[data-page="sheets"] .hrow .btn.main{background:var(--reiatsu);border-color:
 .ae-home-link-library:hover{background:var(--osso-2)}
 .ae-home-link-live{border-bottom:4px solid var(--indice)}
 @media(max-width:680px){.reader-toolbar-slot .ae-speech-tools:not(.ae-speech-expanded){min-width:44px;min-height:44px;width:44px;height:44px}.reader-toolbar-slot .ae-speech-tools:not(.ae-speech-expanded) .ae-speech-toggle{min-height:44px;min-width:44px}.toolbar .btn.small{min-height:44px}}
+
+@media(max-width:680px){.side .nav button{padding:6px 2px;gap:4px}.side .nav .ae-nav-mobile-name{flex:none;font-size:11px;line-height:1.4;width:100%;text-align:center}}

@@ -290,7 +290,7 @@
   return '<div class="ae-ficha-abilities" data-ability-sheet="'+esc(s.id)+'" data-ability-view="'+abilityKind+'"><div class="ae-ficha-section-heading"><div class="ae-ficha-section-title"><h2>Habilidades & Técnicas</h2></div>'+
    (ctx.canEdit?'<div class="ae-ficha-ability-create-actions">'+
     api.btn('+ HABILIDADE','newAbilityDirect','main')+
-    (window.ARQUIVO_FICHA_SISTEMA?.enabled(s)?api.btn('+ TÉCNICA','newTechniqueDirect','small'):'')+
+    api.btn('+ TÉCNICA','newTechniqueDirect','small')+
     api.btn('DO ARMAZÉM','exportAbilities','small')+
     api.btn('+ CATEGORIA','abilityGroups','small')+
     '</div>':'')+'</div>'+

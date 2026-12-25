@@ -5,6 +5,7 @@
  const books=Array.isArray(global.ARQUIVO_LIVROS_ATUAIS)?global.ARQUIVO_LIVROS_ATUAIS:[];
  const byBook=Object.fromEntries(books.map(b=>[b.id,b]));
  const STORAGE='ae-biblioteca-leitura-v6';
+ let fullScreen=false;
  let settings={chosen:{},favorites:[],last:{}},bridge={},volume='book1',searchText='',focusSearch=false,chainBroken=0,deathState={limiar:7,risk:0,inside:false,dead:false,returned:false};
  try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved&&typeof saved==='object'){settings.chosen=saved.chosen||{};settings.favorites=Array.isArray(saved.favorites)?saved.favorites:[];settings.last=saved.last||{}}}catch{}
  const persist=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(settings))}catch{}};
@@ -85,7 +86,8 @@
  }
  function cover(chapter,parsed){
   const intro=parsed.intro[0]||'';
-  const title=chapter.title||'';const cls=title.length>23?'is-very-long':title.length>14?'is-long':'';
+  if(chapter.id!=='aed-book1-1')return '<header class="ae-abre" id="ae-lib-start"><span class="reticula" aria-hidden="true"></span>'+global.ARQUIVO_QUADROS.abertura(chapter.id,global.ARQUIVO_QUADROS.nome(chapter.title))+(intro?'<p>'+safeWords(intro)+'</p>':'')+'</header>';
+  const title=global.ARQUIVO_QUADROS.nome(chapter.title);const cls=title.length>23?'is-very-long':title.length>14?'is-long':'';
   return '<header class="capa escuro" id="ae-lib-start"><span class="reticula" aria-hidden="true"></span>'+artChain+'<span class="lamina" aria-hidden="true"></span><div class="ae-lib-cover-inner"><small class="ae-lib-cover-book">'+(volume==='book1'?'LIVRO I — SISTEMA-BASE':'LIVRO II — CRIAÇÃO')+'</small><h1 class="'+cls+'" aria-label="'+esc(title)+'">'+heading(title)+'</h1>'+(intro?'<p>'+safeWords(intro)+'</p>':'')+'</div></header>';
  }
  function resources(parsed){
@@ -108,31 +110,12 @@
  function chainSim(){return '<div class="mesa ae-lib-sim" aria-label="Exemplo de Elos Espirituais"><h3>Elos Espirituais</h3>'+chainSVG()+'<div class="controles"><button type="button" class="principal" data-lib-action="break-chain">Falhar no teste</button><button type="button" data-lib-action="reset-chain">Encerrar cena</button></div><p id="ae-lib-chain-result" class="saida ae-lib-status" role="status">Três Elos inteiros.</p></div>'}
  function deathSim(){return '<div class="mesa ae-lib-sim" aria-label="Simulação de Morte"><h3>Teste de Morte</h3><div class="controles"><label>Dado do grupo<select id="ae-lib-group">'+[4,6,8,10,12].map(n=>'<option value="'+n+'"'+(n===6?' selected':'')+'>d'+n+'</option>').join('')+'</select></label><label>Dado da perícia<select id="ae-lib-skill">'+[4,6,8,10,12].map(n=>'<option value="'+n+'"'+(n===8?' selected':'')+'>d'+n+'</option>').join('')+'</select></label><button type="button" class="principal" data-lib-action="roll-death">Cair a 0 de Vida</button><button type="button" data-lib-action="heal-death" hidden>Receber cura</button><button type="button" data-lib-action="reset-death">Nova cena</button></div><p>Limiar atual: <b id="ae-lib-limit">7</b></p><div class="dados" id="ae-lib-dice" aria-hidden="true"></div><div class="faixa" id="ae-lib-risk" aria-label="Faixa letal no d20">'+riskBar(4,0)+'</div><p class="saida ae-lib-status" id="ae-lib-death-result" role="status">Escolha os dados e role.</p></div>'}
  const riskBar=(max,selected)=>Array.from({length:20},(_,i)=>'<i class="'+(i<max?'letal ':'')+(i+1===selected?'caiu':'')+'">'+(i+1)+'</i>').join('');
- function sectionSymbol(title){
-  const t=fold(title),symbol=(/critico|dados|teste|rolag|pericia|grupo|resultado|dt|clash/.test(t)?'dados':
-   /morte|risco|dano|ataque|resistencia|condic|pavor|pressionado|instabil/.test(t)?'lanca':
-   /alma|reiatsu|reiryoku|espirito|manifest|habilidade|tecnica|sustent|supress/.test(t)?'energia':
-   /criacao|raca|classe|nivel|experiencia|grau|progres|maestria|vinculo/.test(t)?'selo':
-   /arma|equip|invent|propriedade|prote|escudo|vestimenta/.test(t)?'lamina':
-   /acao|fase|combate|rodada|movimenta|defesa|exposicao/.test(t)?'traco':
-   /descanso|recuper|vida|tratamento/.test(t)?'cura':'marca');
-  const glyphs={
-   dados:'<rect x="10" y="10" width="36" height="36" rx="2" transform="rotate(-10 28 28)"/><circle cx="20" cy="21" r="2"/><circle cx="35" cy="21" r="2"/><circle cx="27" cy="33" r="2"/>',
-   lanca:'<path d="M6 46 47 5M20 8h28v28M9 38l8 8M6 52l4-4"/>',
-   energia:'<path d="M28 4c8 13 15 19 15 30a15 15 0 0 1-30 0c0-10 8-20 15-30zM18 40l20-20M28 23l-6 21"/>',
-   selo:'<circle cx="28" cy="28" r="22"/><circle cx="28" cy="28" r="12"/><path d="M28 5v11M28 40v11M5 28h11M40 28h11"/>',
-   lamina:'<path d="M8 49 47 6 43 23 20 47 8 49zM8 49 4 53"/>',
-   traco:'<path d="M5 43h46M9 29h34M16 15h20M28 5v46"/>',
-   cura:'<path d="M28 5v46M5 28h46M18 18l20 20M38 18 18 38"/>',
-   marca:'<path d="M28 5 50 28 28 51 6 28 28 5zM28 13v30M13 28h30"/>'
-  };
-  return '<span class="ae-lib-section-mark" aria-hidden="true"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+glyphs[symbol]+'</svg></span>';
- }
  function sectionMarkup(section,i,first){
   let title=section.title,body=section.blocks;
+  const Q=global.ARQUIVO_QUADROS,id=current()?.id;
   if(title==='INSTABILIDADE'&&first){return '<div class="instavel" id="ae-lib-sec-'+i+'"><h2 aria-label="Instabilidade">'+[...'Instabilidade'].map(x=>'<span aria-hidden="true">'+esc(x)+'</span>').join('')+'</h2>'+(body[0]?segment(body[0]):'')+'</div>'}
   const isChain=title==='ACORRENTADO';
-  let h=isChain?'<h2 class="preso" aria-label="Acorrentado" id="ae-lib-presence">'+chainGlyph()+'</h2>':title==='MORTE'?'<h2 class="corte" data-t="MORTE">MORTE</h2>':'<h2 class="'+(title.length>18?'nome ':'')+(title.length>12?'is-long-heading':'')+'">'+esc(title)+'</h2>';
+  let h=isChain?'<h2 class="preso" aria-label="Acorrentado" id="ae-lib-presence">'+chainGlyph()+'</h2>':title==='MORTE'?'<h2 class="corte" data-t="Morte">Morte</h2>':'<h2>'+esc(Q.nome(title))+'</h2>';
   let result='',extras=[];
   for(const block of body){
    if(first&&title==='MORTE'&&block.startsWith('Limiar de Morte —')){result+=segment(block,{highlight:true});continue}
@@ -147,7 +130,7 @@
   if(first&&title==='MORTE')result+=deathSim();
   if(first&&isChain)result+=chainSim();
   if(first&&title==='ESGOTAMENTO ESPIRITUAL')result+='<div class="controles"><button type="button" class="principal" data-lib-action="roll-d4">Rolar 1d4</button></div><p id="ae-lib-d4-result" class="saida ae-lib-status" role="status"></p>';
-  return '<section class="sec ae-lib-structured'+(isChain?' escuro':'')+'" id="ae-lib-sec-'+i+'"><header>'+sectionSymbol(title)+h+'</header><div class="txt">'+result+'</div></section>';
+  return '<section class="sec ae-lib-structured'+(isChain?' escuro':'')+'" id="ae-lib-sec-'+i+'"><header>'+h+'</header><div class="txt">'+(Q.destaque(title)&&!first?'<div class="ae-quadro">'+result+'</div>':result)+Q.quadro(id,title)+'</div></section>';
  }
  function pageBody(chapter,parsed){
   const first=chapter.id==='aed-book1-1'&&!((bridge.custom||[]).find(x=>x.id===chapter.id)?.folioEdited);
@@ -157,28 +140,31 @@
    const bookIntro=chapter.id==='aed-book2-1'?String(byBook.book2?.intro||'').split(/\n\s*\n/).filter(Boolean):[];
    start=[...bookIntro,...parsed.intro.slice(1)].map(x=>'<div class="ae-lib-preface-note"><span class="ae-lib-preface-stroke" aria-hidden="true"></span><div class="txt">'+segment(x)+'</div></div>').join('')
   }
+  if(chapter.id==='aed-book2-7'){const nomes=String(chapter.text||'').match(/^[A-ZÀ-Ý]{5,}(?= — )/gm);if(nomes)start+='<div class="ae-lib-cenario">'+global.ARQUIVO_QUADROS.cenario(nomes)+'</div>'}
   return '<main class="ae-lib-text">'+start+parsed.sections.map((s,i)=>sectionMarkup(s,i,first)).join('')+'</main>';
  }
- function previousNext(chapter){const rows=allRules(volume),i=rows.findIndex(x=>x.id===chapter.id),prev=rows[i-1],next=rows[i+1];return '<nav class="ae-lib-back-next" aria-label="Capítulo anterior e próximo">'+(prev?'<button type="button" data-lib-open="'+esc(prev.id)+'">Anterior<br><strong>'+esc(prev.title)+'</strong></button>':'<span></span>')+(next?'<button type="button" data-lib-open="'+esc(next.id)+'">Próximo<br><strong>'+esc(next.title)+'</strong></button>':'<span></span>')+'</nav>'}
+ function previousNext(chapter){const rows=allRules(volume),i=rows.findIndex(x=>x.id===chapter.id),prev=rows[i-1],next=rows[i+1];return '<nav class="ae-lib-back-next" aria-label="Capítulo anterior e próximo">'+(prev?'<button type="button" data-lib-open="'+esc(prev.id)+'">Anterior<br><strong>'+esc(global.ARQUIVO_QUADROS.nome(prev.title))+'</strong></button>':'<span></span>')+(next?'<button type="button" data-lib-open="'+esc(next.id)+'">Próximo<br><strong>'+esc(global.ARQUIVO_QUADROS.nome(next.title))+'</strong></button>':'<span></span>')+'</nav>'}
  function toolbar(mode){
   const vol=mode==='warehouse'?'warehouse':volume;
   const modes=[['chapters','Livros']];
   return '<nav class="ae-lib-toolbar" aria-label="Biblioteca"><span class="ae-lib-logo">ARQUIVO ESPIRITUAL</span><div class="ae-lib-modes">'+
    modes.map(([k,t])=>'<button type="button" data-action="libraryMode:'+k+'" aria-pressed="'+(mode===k)+'">'+t+'</button>').join('')+
-   '<button type="button" data-library-section="warehouse" aria-pressed="'+(mode==='warehouse')+'">Armazém</button></div><button class="ae-lib-exit" type="button" data-page="home" aria-label="Fechar Biblioteca">Fechar</button></nav>';
+   '<button type="button" data-library-section="warehouse" aria-pressed="'+(mode==='warehouse')+'">Armazém</button></div><button class="ae-lib-full" type="button" data-lib-action="full" aria-pressed="'+fullScreen+'">'+(fullScreen?'Sair da tela cheia':'Tela cheia')+'</button><button class="ae-lib-exit" type="button" data-page="home" aria-label="Fechar Biblioteca">Fechar</button></nav>';
  }
  function render(opts={}){
   bridge=opts;volume=opts.volume==='book2'?'book2':'book1';
   let chapter=current();if(!chapter)return shell('chapters','Nenhum capítulo disponível.');
+  global.ARQUIVO_QUADROS.reiniciar();
   const parsed=parse(chapter),favorite=settings.favorites.includes(chapter.id),rows=allRules(volume);
-  const index='<details class="ae-lib-index"><summary>Capítulos · '+rows.length+'</summary><nav class="ae-lib-index-list" aria-label="Índice do livro">'+rows.map(c=>'<button type="button" data-lib-open="'+esc(c.id)+'" class="'+(c.id===chapter.id?'is-current':'')+'">'+esc(c.title)+'</button>').join('')+'</nav></details>';
+  const wide=global.matchMedia?.('(min-width:1200px)').matches;
+  const index='<details class="ae-lib-index"'+(wide?' open':'')+'><summary>Capítulos · '+rows.length+'</summary><nav class="ae-lib-index-list" aria-label="Índice do livro">'+rows.map(c=>'<button type="button" data-lib-open="'+esc(c.id)+'" class="'+(c.id===chapter.id?'is-current':'')+'">'+esc(global.ARQUIVO_QUADROS.nome(c.title))+'</button>').join('')+'</nav></details>';
   const tools='<div class="ae-lib-read-tools"><div class="ae-lib-book-select"><button type="button" data-library-section="book1" aria-current="'+(volume==='book1'?'page':'false')+'">Livro I</button><button type="button" data-library-section="book2" aria-current="'+(volume==='book2'?'page':'false')+'">Livro II</button></div><div class="ae-lib-util"><input type="search" id="ruleSearch" value="'+esc(searchText)+'" aria-label="Pesquisar nos livros" placeholder="Pesquisar regra ou capítulo" aria-keyshortcuts="/ Control+k Meta+k"><button type="button" data-lib-action="favorite" aria-pressed="'+favorite+'">'+(favorite?'★ Marcado':'☆ Favorito')+'</button><button type="button" data-lib-action="resume">Continuar</button>'+(opts.master?'<button type="button" data-action="newRule">Novo capítulo</button><button type="button" data-action="editRule:'+esc(chapter.id)+'">Editar capítulo</button>':'')+'</div></div>';
   const searches='<div id="ae-lib-results" class="ae-lib-results" hidden role="region" aria-label="Resultados de pesquisa"></div>';
-  return '<div id="aed-folio" class="ae-lib-app ae-lib-reader'+(chapter.id==='aed-book1-1'?' ae-lib-first':'')+(chapter.id==='aed-book1-6'?' ae-lib-damage':'')+(chapter.id==='aed-book2-7'?' ae-lib-environments':'')+'" data-volume="'+volume+'">'+toolbar('chapters')+tools+searches+index+cover(chapter,parsed)+pageBody(chapter,parsed)+previousNext(chapter)+'<div class="def" id="ae-lib-definition" role="status" hidden><button type="button" data-lib-action="close-def" aria-label="Fechar definição">×</button><b id="ae-lib-term-name" class="min"></b><p id="ae-lib-term-description"></p></div></div>';
+  return '<div id="aed-folio" class="ae-lib-app ae-lib-reader'+(chapter.id==='aed-book1-1'?' ae-lib-first':'')+(chapter.id==='aed-book1-6'?' ae-lib-damage':'')+(chapter.id==='aed-book2-7'?' ae-lib-environments':'')+(fullScreen?' ae-lib-cheia':'')+'" data-volume="'+volume+'">'+toolbar('chapters')+tools+searches+index+cover(chapter,parsed)+pageBody(chapter,parsed)+previousNext(chapter)+'<div class="def" id="ae-lib-definition" role="status" hidden><button type="button" data-lib-action="close-def" aria-label="Fechar definição">×</button><b id="ae-lib-term-name" class="min"></b><p id="ae-lib-term-description"></p></div></div>';
  }
  function shell(mode,body='',opts={}){const headings={warehouse:'ARMAZÉM',chapters:'LIVROS'};
   const top='<header class="ae-lib-mode-cover"><span class="reticula" aria-hidden="true"></span><span class="lamina" aria-hidden="true"></span><h1>'+headings[mode]+'</h1></header>';
-  return '<div id="aed-folio-shell" class="ae-lib-app ae-lib-other-mode">'+toolbar(mode)+top+'<div class="ae-lib-other ae-lib-'+mode+'">'+body+'</div></div>';
+  return '<div id="aed-folio-shell" class="ae-lib-app ae-lib-other-mode'+(fullScreen?' ae-lib-cheia':'')+'">'+toolbar(mode)+top+'<div class="ae-lib-other ae-lib-'+mode+'">'+body+'</div></div>';
  }
 
  function showSearch(value){searchText=String(value??'').trim().slice(0,150);const el=document.getElementById('ae-lib-results');if(!el)return;
@@ -221,7 +207,20 @@
   else text+='Risco de Morte: '+selected+' fora de 1 a '+max+'. Continua com 0 de Vida.'}
   updateDeath(text,selected,max);
  }
+ function setFull(value){fullScreen=value;const root=document.querySelector('.ae-lib-app'),btn=root?.querySelector('[data-lib-action="full"]');root?.classList.toggle('ae-lib-cheia',value);if(btn){btn.textContent=value?'Sair da tela cheia':'Tela cheia';btn.setAttribute('aria-pressed',value)}}
+ // O modo normal deixa o menu do site à mostra; as medidas vêm do menu já desenhado.
+ function medir(){const side=document.querySelector('.side'),box=side?.getBoundingClientRect(),root=document.documentElement.style;
+  if(!box)return;const lateral=box.height>global.innerHeight*.6;
+  root.setProperty('--ae-lateral',(lateral?box.right:0)+'px');root.setProperty('--ae-rodape',(lateral?0:Math.max(0,global.innerHeight-box.top))+'px');
+  const aviso=document.getElementById('connectionBanner');
+  root.setProperty('--ae-aviso',(aviso&&!aviso.classList.contains('hidden')?aviso.offsetHeight:0)+'px');
+  const bar=document.querySelector('.ae-lib-toolbar');if(bar)root.setProperty('--ae-topo',bar.offsetHeight+'px');
+ }
+ global.addEventListener('resize',medir);
+ const aviso=document.getElementById('connectionBanner');if(aviso)new MutationObserver(medir).observe(aviso,{attributes:true,childList:true,subtree:true});
+ new MutationObserver(()=>{if(document.querySelector('.ae-lib-app'))medir()}).observe(document.getElementById('page')||document.body,{childList:true});
  function use(action){const c=current();
+  if(action==='full'){setFull(!fullScreen);return}
   if(action==='favorite'){if(!c)return;const i=settings.favorites.indexOf(c.id);if(i>=0)settings.favorites.splice(i,1);else settings.favorites.push(c.id);persist();bridge.onNavigate?.();return}
   if(action==='resume'){const last=settings.last[volume];if(last?.id){navigate(last.id);requestAnimationFrame(()=>{const root=document.querySelector('.ae-lib-app');if(root)root.scrollTop=last.y||0})}return}
   if(action==='close-def'){const def=document.getElementById('ae-lib-definition');if(def)def.hidden=true;return}
@@ -243,6 +242,7 @@
   const root=document.querySelector('.ae-lib-app');if(!root)return;
   if(event.key==='Escape'){
    const def=document.getElementById('ae-lib-definition');if(def&&!def.hidden){def.hidden=true;event.preventDefault();return}
+   if(fullScreen){setFull(false);event.preventDefault();return}
    if(searchText){searchText='';const field=document.getElementById('ruleSearch');if(field)field.value='';showSearch('');event.preventDefault()}
   }
   if((event.key==='/'||((event.ctrlKey||event.metaKey)&&event.key==='k'))&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){
