@@ -236,7 +236,7 @@
   return value;
  }
  function moveHandle(ab,index,ctx){
-  if(!ctx.master)return '';
+  if(!ctx.canEdit)return '';
   return '<button type="button" class="ae-ability-drag-handle" data-drag-handle="ability"'+
    ' data-drag-index="'+index+'" aria-label="Segurar e mover '+esc(ab.name||'habilidade')+
    '" title="Segure e arraste para reorganizar ou mudar a categoria" >'+
@@ -289,9 +289,10 @@
   const matches=ab=>abilityKind==='Todas'||(ab.libraryType==='tecnica'?'Técnicas':'Habilidades')===abilityKind;
   return '<div class="ae-ficha-abilities" data-ability-sheet="'+esc(s.id)+'" data-ability-view="'+abilityKind+'"><div class="ae-ficha-section-heading"><div class="ae-ficha-section-title"><h2>Habilidades & Técnicas</h2></div>'+
    (ctx.canEdit?'<div class="ae-ficha-ability-create-actions">'+
-    (ctx.master?api.btn('+ HABILIDADE','newAbilityDirect','main'):'')+
-    api.btn('EXPORTAR','exportAbilities','small')+
-    (ctx.master?api.btn('+ CATEGORIA','abilityGroups','small'):'')+
+    api.btn('+ HABILIDADE','newAbilityDirect','main')+
+    (window.ARQUIVO_FICHA_SISTEMA?.enabled(s)?api.btn('+ TÉCNICA','newTechniqueDirect','small'):'')+
+    api.btn('DO ARMAZÉM','exportAbilities','small')+
+    api.btn('+ CATEGORIA','abilityGroups','small')+
     '</div>':'')+'</div>'+
    '<div class="ae-ficha-ability-filters" role="group" aria-label="Filtrar registros por tipo">'+
    [['Todas','TODAS'],['Técnicas','TÉCNICAS'],['Habilidades','HABILIDADES']].map(([type,label])=>
@@ -301,12 +302,12 @@
     const entries=section.items,available=entries.some(({ab})=>matches(ab));
     const categoryId=section.custom?(groups.find(g=>g.name===section.name)?.id||''):'__general__';
     const isOpen=!closedCategories(s.id).has(categoryId);
-    if(!entries.length&&!ctx.master)return '';
+    if(!entries.length&&!ctx.canEdit)return '';
     return '<details class="ae-ficha-ability-group'+(section.custom?' ae-ficha-ability-group--custom':'')+
      '" data-group-collapse="'+esc(categoryId)+'" data-category-sheet="'+esc(s.id)+'"'+
      (isOpen?' open':'')+
      ' data-drop-ability-group="'+esc(section.custom?categoryId:'')+'"'+
-     (available||(!entries.length&&ctx.master)?'':' hidden')+'>'+
+     (available||(!entries.length&&ctx.canEdit)?'':' hidden')+'>'+
      '<summary class="ae-ficha-ability-group-head" aria-label="Expandir ou recolher '+esc(section.name)+'"><h3>'+esc(section.name)+'</h3><span>'+entries.length+' <b aria-hidden="true">⌄</b></span></summary>'+
      (entries.length?'<div class="ae-ficha-ability-grid">'+entries.map(({ab,index})=>
       '<div class="ae-ficha-ability-entry" data-drop-ability-index="'+index+'"'+(matches(ab)?'':' hidden')+'>'+
@@ -315,7 +316,7 @@
      '</details>';
    }).join('')+
    (!list.length&&!groups.length?'<div class="ae-ficha-empty">Nenhuma habilidade registrada nesta ficha.'+
-    (ctx.master?'<p>Use + Habilidade para adicionar um registro.</p>':'')+'</div>':'')+
+    (ctx.canEdit?'<p>Use + Habilidade ou Do Armazém para adicionar um registro.</p>':'')+'</div>':'')+
    '</div>';
  }
  function guide(){
@@ -363,7 +364,8 @@
   const actions=api.btn('VOLTAR','backSheets','quiet')+
     (ctx.canEdit?api.btn('EDITAR FICHA','editSheetForm','main'):'')+
     (ctx.master&&!s.masterOnly?api.btn(s.selfLinkEnabled?'AUTOVÍNCULO LIBERADO':'LIBERAR AUTOVÍNCULO','toggleSelfLink','small'):'')+
-    (ctx.master?api.btn('IMAGEM','sheetImage','small')+api.btn('EDITAR JSON','editSheet','small'):'')+
+    (ctx.canEdit?api.btn('IMAGEM','sheetImage','small'):'')+
+    (ctx.master?api.btn('EDITAR JSON','editSheet','small'):'')+
     api.btn('IMPRIMIR ABA','printSheetTab','small')+
     api.btn('EXPORTAR','exportSheet','small');
   return '<div class="sheet-personal ae-ficha-v2" style="'+esc(ctx.style||'')+'">'+

@@ -130,9 +130,15 @@
    names.add(fold(ability.name));added.push(ability);
   }
   if(!added.length){selected.clear();refresh();api.toast('Nenhuma habilidade nova','As selecionadas já estão na ficha ou não estão disponíveis.');return}
-  busy=true;refresh();
   const updated={...current,abilities:[...(current.abilities||[]),...added]};
   window.ARQUIVO_ORIGENS?.reconcile(updated);
+  const ruleSet=window.ARQUIVO_FICHA_SISTEMA;
+  if(ruleSet?.enabled?.(updated)){
+   const budget=ruleSet.validate(updated);
+   if(!budget.valid){api.toast('Limites da ficha','Não foi possível importar: '+budget.issues.join(' '),true);return}
+   ruleSet.sync(updated,current);
+  }
+  busy=true;refresh();
   const sync=window.ARQUIVO_SYNC;
   try{
    if(sync?.state?.enabled&&api.role==='player'){

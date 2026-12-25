@@ -8,7 +8,8 @@
  let gesture=null,active=null,highlight=null,ghost=null,busy=false,clickGuard=0;
  const within=(n,sel)=>n?.closest?.(sel)||null;
  const isMaster=()=>api()?.master?.()===true;
- const supported=()=>isMaster()&&online()?.state?.enabled&&online()?.state?.identity?.kind==='master';
+ const supported=()=>online()?.state?.enabled&&['master','player'].includes(online()?.state?.identity?.kind);
+ const abilityAllowed=sheetId=>supported()&&api()?.canEditSheet?.(sheetId)===true;
  const notify=(title,message,error=true)=>api()?.toast?.(title,message,error);
  const visible=x=>!!x&&!x.hidden;
  const number=x=>Number.isSafeInteger(Number(x))?Number(x):null;
@@ -18,6 +19,7 @@
   const ability=within(node,'.ae-ficha-ability-entry[data-drop-ability-index]');
   if(ability){
    const root=within(ability,'.ae-ficha-abilities[data-ability-sheet]');
+   if(!abilityAllowed(root?.dataset?.abilitySheet))return null;
    const from=number(ability.dataset.dropAbilityIndex);
    const record=api()?.db?.sheets?.find(x=>x.id===root?.dataset.abilitySheet);
    const item=record?.abilities?.[from];
@@ -27,7 +29,7 @@
     text:item.name||'Habilidade'};
   }
   const wh=within(node,'.ae-warehouse-post[data-drag-warehouse-id]');
-  if(wh&&api()?.page==='library'){
+  if(wh&&isMaster()&&api()?.page==='library'){
    const id=wh.dataset.dragWarehouseId,post=api()?.db?.site?.warehouse?.posts?.find(x=>x.id===id);
    if(!post)return null;
    return {type:'warehouse',node:wh,id,item:post,root:document.getElementById('warehousePosts'),
@@ -100,6 +102,7 @@
  async function persist(src,dest){
   if(!src||!dest||busy)return;
   if(src.type==='ability'){
+   if(!abilityAllowed(src.record.id))return;
    if(dest.targetIndex===src.from&&dest.groupId===src.groupId)return;
    const current=api()?.db?.sheets?.find(x=>x.id===src.record.id);
    const fromItem=current?.abilities?.[src.from];
@@ -124,6 +127,7 @@
    }finally{busy=false}
    return;
   }
+  if(!isMaster())return;
   if(dest.targetId===src.id&&dest.groupId===src.item.category)return;
   busy=true;
   try{

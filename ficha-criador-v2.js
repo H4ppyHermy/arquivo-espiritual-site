@@ -98,7 +98,7 @@
     (p.errors.length?'<p class="ae-v2-alert">'+p.errors.map(esc).join(' ')+'</p>':'')+'</details>';
  }
  function abilitiesEditor(s,p,ctx){
-  const canManage=!!ctx.master||!s.id,items=(s.abilities||[]);
+  const canManage=!!ctx.canEdit,items=(s.abilities||[]);
   const cards=items.map((ab,i)=>{
    const t=ab.libraryType==='tecnica';
    if(ctx.abilityOnly!==null&&ctx.abilityOnly!==undefined&&i!==ctx.abilityOnly)return '';
@@ -120,7 +120,7 @@
     '<div class="ae-v2-slots">'+readOnly('Habilidades',p.slotUsed.abilities+' / '+p.slots.abilities)+readOnly('Técnicas',p.slotUsed.techniques+' / '+p.slots.techniques)+readOnly('Grau de Construção',p.grade)+'</div>'+ 
     (items.length?cards:'<p>Nenhuma habilidade ou técnica registrada.</p>')+
     (canManage?'<div class="ae-v2-add"><button type="button" class="btn small" data-action="addAbility">Adicionar habilidade</button>'+ 
-     '<button type="button" class="btn small" data-action="addTechnique">Adicionar técnica</button></div>':'<p class="ae-v2-small">A descrição das habilidades é administrada pelo mestre; técnicas seguem o Grau de Construção.</p>'),
+     '<button type="button" class="btn small" data-action="addTechnique">Adicionar técnica</button></div>':'<p class="ae-v2-small">Você não tem permissão para editar esta ficha.</p>'),
     'Características principais de raça e classe não ocupam vagas, salvo indicação específica.');
  }
  function conditionEditor(s){
