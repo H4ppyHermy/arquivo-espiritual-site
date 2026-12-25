@@ -2609,7 +2609,7 @@ function convertSheetV2(){
 // Avisa sobre a falta de vaga antes de o jogador preencher tudo e perder na hora de salvar.
 function slotsFull(type){
  const rules=window.ARQUIVO_FICHA_SISTEMA;
- if(!rules?.enabled(editorDraft)||editorDraft.creation.approvedExceptional)return false;
+ if(!rules?.enabled(editorDraft)||editorDraft.automationEnabled===false||editorDraft.creation.approvedExceptional)return false;
  const plan=rules.plan(editorDraft),key=type==='tecnica'?'techniques':'abilities';
  if(plan.slotUsed[key]<plan.slots[key])return false;
  toast('Sem vagas',(type==='tecnica'?'Técnicas':'Habilidades')+': '+plan.slotUsed[key]+' de '+plan.slots[key]+' vagas ocupadas neste nível. Remova um registro ou peça liberação ao mestre.',true);
@@ -2637,7 +2637,7 @@ async function saveSheetForm(){
   const queued=editorDraft.abilities.map((ab,i)=>({i,file:pendingAbilityImages.get(ab)})).filter(x=>x.file);
   const hasUploads=!!pendingSheetImage||queued.length>0;
   for(const k of ['vida','estabilidade','alma'])raw.resources[k].current=old?old.resources[k].current:raw.resources[k].max;
-  if(window.ARQUIVO_FICHA_SISTEMA?.enabled(raw)){
+  if(window.ARQUIVO_FICHA_SISTEMA?.enabled(raw)&&raw.automationEnabled!==false){
    const evaluation=window.ARQUIVO_FICHA_SISTEMA.validate(raw);
    if(!evaluation.valid)throw Error('Criação segundo o Livro II: '+evaluation.issues.join(' '));
    window.ARQUIVO_FICHA_SISTEMA.sync(raw,old);

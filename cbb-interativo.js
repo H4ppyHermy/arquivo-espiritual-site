@@ -85,7 +85,7 @@
  }
  function previewMarkup(s,m){
   const p=engine.previewSkill(s,m.skill,m.context,m.groupSteps,m.skillSteps,m);
-  const totalG=p.automaticGroup+p.manualGroup,totalS=p.automaticSkill+p.submittedSkill;
+  const totalG=p.automaticGroup+p.submittedGroup,totalS=p.automaticSkill+p.submittedSkill;
   const die=(title,faces,base,steps)=>'<div class="ae-cbb-preview-die"><span>'+title+'</span>'+
    '<strong>'+(faces===0?'INEFICIÊNCIA':'d'+faces)+'</strong><small>'+(base===0?'grau 0':'d'+base)+(steps?(' · '+(steps>0?'+':'')+steps+' passo'+(Math.abs(steps)===1?'':'s')):'')+'</small></div>';
   if(p.autoFail)return '<div class="ae-cbb-preview-alert" role="status">Ineficiência · falha automática neste teste. Sem rolagem, mesmo com bônus temporários.</div>';
@@ -183,20 +183,22 @@
   });
  }
  function abilityActions(ab,index,ctx){
-  if(!ctx?.canEdit || !ab || ab.origin?.auto)return '';
+  if(!ctx?.canEdit || !ab || ab.origin?.auto || sheet()?.automationEnabled===false)return '';
   const p=engine.abilityPool(ab),mode=ab.costConfig?.mode;
   const canPay=(Number(ab.cost)>0||mode==='activation') && ab.category!=='passive' && !ab.passive;
   const billingKey=String(ab.abilityId||ab.automation?.id||'legacy:'+index);
   const sh=sheet(),runtime=sh?.abilityRuntime?.billing?.[billingKey],scene=Number(sh?.combat?.scene||1),automationOff=sh?.automationEnabled===false;
   const active=mode==='activation'&&runtime?.active===true&&Number(runtime.scene)===scene;
   const locked=ab.unlock?.mode==='locked'&&!ctx.master;
+  // Supressão (2º Elo) impede habilidades que consumam Alma.
+  const sealed=!active&&Number(ab.cost)>0&&Number(sh?.abilityRuntime?.assist?.elos)>=2&&Number(sh?.abilityRuntime?.assist?.scene)===scene;
   const requires=ab.costConfig?.requires||ab.unlock?.requires;
   const prerequisite=requires && !(sh?.abilityRuntime?.billing?.[requires]?.active===true&&Number(sh?.abilityRuntime?.billing?.[requires]?.scene)===scene);
   const out=[];
   if(canPay){
    const cmd=active?'deactivate':'ability';
    const label=active?'ENCERRAR LIBERAÇÃO':mode==='activation'?'ATIVAR · '+(Number(ab.cost)||0)+' ALMA':'UTILIZAR · '+Number(ab.cost)+' ALMA';
-   out.push('<button type="button" class="ae-cbb-card-btn" data-cbb-command="'+cmd+'" data-cbb-index="'+index+'"'+(locked||prerequisite||automationOff?' disabled':'')+'>'+enc(locked?'BLOQUEADA':prerequisite?'REQUER LIBERAÇÃO':label)+'</button>');
+   out.push('<button type="button" class="ae-cbb-card-btn" data-cbb-command="'+cmd+'" data-cbb-index="'+index+'"'+(locked||prerequisite||automationOff||sealed?' disabled':'')+'>'+enc(sealed?'SELADA · ELOS':locked?'BLOQUEADA':prerequisite?'REQUER LIBERAÇÃO':label)+'</button>');
   }
   if(p)out.push('<button type="button" class="ae-cbb-card-btn ae-cbb-card-btn--secondary" data-cbb-command="abilityPool" data-cbb-index="'+index+'"'+(automationOff?' disabled':'')+'>'+ (p.kind==='dano'?'DANO':p.kind==='resistencia'?'PROTEÇÃO':'CURA')+'</button>');
   return out.length?'<div class="ae-cbb-card-actions">'+out.join('')+'</div>':'';
@@ -458,6 +460,7 @@
    const preview=refreshPreview(root,s)||engine.previewSkill(s,args.p_skill,args.p_context,args.p_group_steps,number(root,'skillSteps'));
    if(preview.autoFail)throw Error('Ineficiência nesta perícia: falha automática, sem rolagem de dados.');
    args.p_skill_steps=preview.submittedSkill;
+   args.p_group_steps=preview.submittedGroup;
    const bonus=number(root,'bonusCount'),bonusFace=number(root,'bonusFaces');
    normalize(bonus,0,4,'dados extras');
    if(bonus){if(!engine.DIE_FACES.includes(bonusFace))throw Error('Escolha a face dos dados extras.');args.p_pool=[{count:bonus,faces:bonusFace}];}
@@ -721,7 +724,7 @@
   if(busy)return;
   const cmd=b.dataset.cbbCommand,sh=sheet();if(!sh)return;
   if(sh.automationEnabled===false&&!['toggleAutomation','reset','pin','liveEnable','liveDisable','liveAdvance','liveSet'].includes(cmd)){
-   api.toast('Automação desativada','Reative a automação no Resumo para usar a Mesa.',true);
+   api.toast('Automação desativada','Volte ao modo Automático, no topo da ficha, para usar a Mesa.',true);
    return;
   }
   if(cmd==='abilityPool'){

@@ -63,7 +63,8 @@
    s.baseGroups[g]=initialGroup;
    const gained=PROGRESS_LEVELS.filter(n=>sheet.level>=n&&s.groupGains[n]===g).length;
    const extra=bounded(s.specialGroups[g]??0,0,5);
-   sheet.groups[g]=die(Math.min(5,initialGroup+gained+extra));
+   // No modo manual o dado digitado pelo jogador prevalece.
+   if(sheet.automationEnabled!==false||!sheet.groups[g])sheet.groups[g]=die(Math.min(5,initialGroup+gained+extra));
    for(const k of GROUPS[g])sheet.skills[k]??=4;
   }
   return sheet;
@@ -144,6 +145,7 @@
  function sync(sheet,previous=null){
   if(!enabled(sheet))return sheet;
   prepare(sheet);
+  if(sheet.automationEnabled===false)return sheet;
   const p=plan(sheet);
   if(!p.valid)throw Error(p.issues.join(' '));
   for(const key of ['vida','estabilidade','alma']){

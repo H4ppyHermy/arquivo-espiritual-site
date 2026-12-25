@@ -4,8 +4,19 @@
  'use strict';
  const api=window.ARQUIVO_INTERNAL;
  if(!api)return;
- const esc=api.esc,labels={summary:'Resumo',skills:'Perícias',identification:'Identificação',abilities:'Habilidades',mesa:'Mesa',bonds:'Vínculos',conditions:'Condições',inventory:'Inventário',notes:'Notas',guide:'Guia rápido'};
- const symbols={summary:'◇',skills:'▦',identification:'◈',abilities:'✦',mesa:'◎',bonds:'∞',conditions:'◈',inventory:'▣',notes:'≡',guide:'▤'};
+ const esc=api.esc,labels={summary:'Resumo',mesa:'Combate',skills:'Perícias',abilities:'Poderes',inventory:'Mochila',identification:'Personagem',guide:'Guia rápido',conditions:'Condições',bonds:'Vínculos',notes:'Anotações'};
+ const MAIN=['summary','mesa','skills','abilities','inventory','identification','guide'];
+ const PARENT={conditions:'mesa',bonds:'identification',notes:'identification'};
+ const SUB={mesa:[['mesa','Mesa'],['conditions','Condições']],identification:[['identification','Raça e classe'],['bonds','Vínculos'],['notes','Anotações']]};
+ const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+ const symbols={
+  summary:icon('<path d="M12 3c3.5 3 7 5.500 7 10a7 7 0 0 1-14 0c0-2.500 1.500-4.500 3-6 0 2 1 3 2 3.500C10 8 10.500 5.500 12 3Z"/>'),
+  mesa:icon('<path d="M4 4l11 11M20 4 9 15M6 14l4 4M18 14l-4 4M4.500 19.500 8 16M19.500 19.500 16 16"/>'),
+  skills:icon('<path d="M12 2.500 20.500 7v10L12 21.500 3.500 17V7L12 2.500ZM12 2.500 7 14h10L12 2.500ZM3.500 17 7 14l5 7.500L17 14l3.500 3"/>'),
+  abilities:icon('<path d="M13 2 5 13h6l-1 9 9-12h-6l0-8Z"/>'),
+  inventory:icon('<path d="M5 9h14l-1 11H6L5 9ZM8.500 9V7a3.500 3.500 0 0 1 7 0v2M10 13h4"/>'),
+  identification:icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-7 8-7s7 2.500 8 7"/>'),
+  guide:icon('<path d="M12 6c-2-1.700-5-2-8-1.500V19c3-.5 6-.2 8 1.500 2-1.700 5-2 8-1.500V4.500C17 4 14 4.300 12 6Zm0 0v14.500"/>')};
  let editorStep='',abilityKind='Todas',lastAbilitySheet='';
  const resourceDefs=[['vida','VIDA'],['estabilidade','ESTABILIDADE'],['alma','ALMA']];
  const text=(x)=>String(x??'');
@@ -15,39 +26,55 @@
   return url?'<img class="ae-ficha-art-image" alt="Retrato do personagem" src="'+esc(url)+'" loading="eager" decoding="async">':'';
  }
  function tabs(active){
+  const main=PARENT[active]||active;
   return '<nav class="ae-ficha-navigation" aria-label="Navegação da ficha">'+
-   Object.entries(labels).map(([id,name])=>'<button type="button" data-tab="'+id+'" class="ae-ficha-nav-button'+(id===active?' is-active':'')+
-   '" aria-current="'+(id===active?'page':'false')+'" aria-label="'+esc(name)+'" title="'+esc(name)+'">'+
+   MAIN.map(id=>'<button type="button" data-tab="'+id+'" class="ae-ficha-nav-button'+(id===main?' is-active':'')+
+   '" aria-current="'+(id===main?'page':'false')+'" aria-label="'+esc(labels[id])+'" title="'+esc(labels[id])+'">'+
    '<span class="ae-ficha-nav-symbol" aria-hidden="true">'+symbols[id]+'</span>'+
-   '<span class="ae-ficha-nav-label">'+esc(name)+'</span></button>').join('')+
+   '<span class="ae-ficha-nav-label">'+esc(labels[id])+'</span></button>').join('')+
    '</nav>';
+ }
+ function subnav(active){
+  const list=SUB[PARENT[active]||active];
+  return list?'<div class="ae-ficha-subnav">'+list.map(([id,name])=>'<button type="button" data-tab="'+id+'" aria-pressed="'+(id===active)+'">'+name+'</button>').join('')+'</div>':'';
+ }
+ function modeSwitch(s,ctx){
+  const manual=s.automationEnabled===false,off=ctx.canEdit?'':' disabled';
+  return '<div class="ae-mode" role="group" aria-label="Modo da ficha">'+
+   '<button type="button" data-ficha-mode="auto" aria-pressed="'+!manual+'"'+off+'>Automática</button>'+
+   '<button type="button" data-ficha-mode="manual" aria-pressed="'+manual+'"'+off+'>Manual</button>'+
+   '<small>'+(manual?'Você digita tudo. Nada é recalculado.':'A ficha calcula e lembra as regras por você.')+'</small></div>';
  }
  function header(s){
   const art=portrait(s.image||s.portrait||s.avatar||'');
   const name=esc(s.name||'Personagem'),race=String(s.race||'').trim(),kind=String(s.className||'').trim(),level=esc(s.level||1);
   return '<header class="ae-ficha-hero'+(art?' has-portrait':'')+'">'+
-   '<div class="ae-ficha-hero-top"><span>ARQUIVO ESPIRITUAL</span></div>'+
    '<div class="ae-ficha-hero-copy">'+
     '<h1>'+name+'</h1>'+
     '<div class="ae-ficha-hero-tags">'+(race?'<span class="ae-ficha-race">'+esc(race)+'</span>':'')+
     (kind?'<span class="ae-ficha-class">'+esc(kind)+'</span>':'')+
     '<span class="ae-ficha-level">NÍVEL '+level+'</span></div>'+
    '</div><div class="ae-ficha-hero-art" aria-label="Retrato">'+
-    (art||'<span class="ae-ficha-art-glyph" aria-hidden="true">魂</span>')+
+    (art||'<svg class="ae-ficha-art-glyph" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 8c22 19 36 34 36 58a36 36 0 0 1-72 0c0-12 6-22 15-30 0 11 4 17 10 20-2-20 2-33 11-48Z"/><path d="M50 62c9 9 15 16 15 26a15 15 0 0 1-30 0c0-10 6-17 15-26Z"/></svg>')+
     '</div>'+
    '<div class="ae-ficha-hero-rule" aria-hidden="true"></div></header>';
  }
  function pressureRibbon(s,ctx){
+  const manual=s.automationEnabled===false;
   const meters=resourceDefs.map(([key,label])=>{
    const resource=s.resources?.[key]||{},max=Math.max(0,Number(resource.max)||0);
    const current=Math.max(0,Number(resource.current)||0),pct=max>0?Math.min(100,100*current/max):0;
-   return '<div class="ae-ficha-pressure-meter ae-ficha-pressure-'+key+'">'+
-    '<span>'+label+'</span><strong>'+esc(current)+'<small>/ '+esc(max)+'</small></strong>'+
-    '<div role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="'+Math.max(max,current)+'" aria-valuenow="'+current+'" class="ae-ficha-pressure-track"><i style="width:'+pct.toFixed(2)+'%"></i></div></div>';
+   const inner='<span>'+label.charAt(0)+label.slice(1).toLowerCase()+'</span><strong>'+esc(current)+'<small>/ '+esc(max)+'</small></strong>'+
+    '<div role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="'+Math.max(max,current)+'" aria-valuenow="'+current+'" class="ae-ficha-pressure-track"><i style="width:'+pct.toFixed(2)+'%"></i></div>';
+   const cls='ae-ficha-pressure-meter ae-ficha-pressure-'+key+(max>0&&current<=0?' is-empty':'');
+   return ctx.canEdit?'<button type="button" class="'+cls+'" data-action="editResource:'+key+'" title="Alterar o valor atual">'+inner+'</button>':'<div class="'+cls+'">'+inner+'</div>';
   }).join('');
   return '<section class="ae-ficha-pressure-ribbon" aria-label="Recursos disponíveis">'+
    '<div class="ae-ficha-pressure-metres">'+meters+'</div>'+
-   '<button type="button" data-tab="skills" class="ae-ficha-pressure-roll" aria-label="Abrir perícias e rolar um teste">Rolar perícia <span aria-hidden="true">↗</span></button></section>';
+   (ctx.canEdit?'<div class="ae-ficha-quickbar">'+
+    '<button type="button" data-tab="skills" class="is-main">Rolar perícia</button>'+
+    (manual?'':'<button type="button" data-assist="damage">Sofri dano</button><button type="button" data-assist="rest">Descansar</button>')+
+   '</div>':'')+'</section>';
  }
  const dieMarkupCache=new Map();
  function numberDie(value,type='skill'){
@@ -178,37 +205,29 @@
     '<p class="ae-ficha-quick-empty">Use o pin ao lado de uma habilidade para deixá-la aqui.</p>')+
    '</section>';
  }
- function sessionControls(s,ctx){
-  if(!ctx?.canEdit)return '';
-  const enabled=s.automationEnabled!==false;
-  return '<section class="ae-ficha-session-controls" aria-label="Controles da ficha">'+
-   '<div class="ae-ficha-session-title"><span>CONTROLES DA FICHA</span><strong>'+ (enabled?'Automação ativa':'Modo manual')+'</strong></div>'+
-   '<div class="ae-ficha-session-buttons">'+
-    '<button type="button" class="ae-ficha-session-toggle'+(enabled?'':' is-off')+'" data-cbb-command="toggleAutomation" aria-pressed="'+(!enabled)+'">'+
-     (enabled?'DESATIVAR AUTOMAÇÃO':'REATIVAR AUTOMAÇÃO')+'</button>'+
-    (ctx.master?'<button type="button" class="ae-ficha-session-reset" data-cbb-command="reset">REINICIAR FICHA</button>':'')+
-   '</div></section>';
- }
  function v2Summary(s){
   const p=window.ARQUIVO_FICHA_SISTEMA?.plan(s);
   if(!p||p.legacy)return '';
-  const items=[['Nível',p.level],['XP',p.xp],['Grau',p.grade],['Vitalidade',p.vitalitySpent+' / '+p.vitalityTotal],
+  const items=[['Nível',p.level],['XP',p.xpNext===null?p.xp:p.xp+' / '+p.xpNext],['Grau',p.grade],['Vitalidade',p.vitalitySpent+' / '+p.vitalityTotal],
    ['Habilidades',p.slotUsed.abilities+' / '+p.slots.abilities],['Técnicas',p.slotUsed.techniques+' / '+p.slots.techniques]];
-  return '<section class="ae-v2-sheet-progress" aria-label="Progressão do personagem"><h2>Construção e progressão</h2><div>'+
+  return '<section class="ae-v2-sheet-progress" aria-label="Progressão do personagem"><h2>Progressão</h2><div>'+
    items.map(([label,value])=>'<span><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></span>').join('')+
-   '</div>'+(p.issues.length?'<p class="ae-v2-sheet-warning">Revisar: '+esc(p.issues.slice(0,2).join(' '))+'</p>':'')+'</section>';
+   '</div></section>';
  }
  function summary(s,ctx){
+  const auto=window.ARQUIVO_FICHA_AUTO,manual=s.automationEnabled===false;
   return '<div class="ae-ficha-summary">'+
-    '<div class="ae-ficha-summary-columns">'+attributes(s,ctx)+resources(s,ctx)+'</div>'+
-    sessionControls(s,ctx)+
-    '<button type="button" class="btn small ae-cbb-open" data-tab="mesa">ABRIR MESA DE COMBATE</button>'+
-    originMeters(s,ctx)+quickAccess(s,ctx)+snapshot(s)+
-    (window.ARQUIVO_FICHA_SISTEMA?.enabled(s)?v2Summary(s):'')+
+    (manual?(auto?.manualSummary(s,ctx)||''):
+     (auto?.crises(s,ctx)||'')+(auto?.checklist(s,ctx)||'')+attributes(s,ctx))+
+    (auto?.conditionPanel(s,ctx)||'')+
+    originMeters(s,ctx)+quickAccess(s,ctx)+
+    (!manual&&window.ARQUIVO_FICHA_SISTEMA?.enabled(s)?v2Summary(s):'')+
     (ctx.history?'<section class="ae-ficha-history">'+ctx.history+'</section>':'')+
+    (ctx.canEdit&&ctx.master&&!manual?'<p><button type="button" class="ae-ficha-session-reset" data-cbb-command="reset">Reiniciar ficha (mestre)</button></p>':'')+
    '</div>';
  }
  function skills(s,ctx){
+  if(s.automationEnabled===false&&window.ARQUIVO_FICHA_AUTO)return window.ARQUIVO_FICHA_AUTO.manualSkills(s,ctx);
   const groups=ctx.groups||{},all=[];
   for(const [group,names] of Object.entries(groups)){
    for(const name of names)all.push({group,name});
@@ -222,6 +241,7 @@
   return '<section class="ae-ficha-skills" aria-labelledby="aeFichaSkillsTitle">'+
    '<div class="ae-ficha-section-heading"><div class="ae-ficha-section-title"><h2 id="aeFichaSkillsTitle">Grupos & perícias</h2></div>'+
    (ctx.canEdit?api.btn('EDITAR DADOS','editSheetSection:skills','small'):'')+'</div>'+
+   '<p class="ae-hint">Cada teste usa o dado da perícia junto do dado do grupo. Toque em ROLAR e a ficha aplica condições e exposições sozinha.</p>'+
    '<div class="ae-ficha-skills-grid">'+columns.map((list,index)=>
     '<div class="ae-ficha-skills-col" aria-label="Coluna de perícias '+(index+1)+'">'+list.map(row).join('')+'</div>'
    ).join('')+'</div>'+(ctx.canEdit?(window.ARQUIVO_CBB_UI?.renderSkillQuick?.(s,ctx)||''):'')+'</section>';
@@ -319,22 +339,16 @@
     (ctx.canEdit?'<p>Use + Habilidade ou Do Armazém para adicionar um registro.</p>':'')+'</div>':'')+
    '</div>';
  }
- function guide(){
-  const volumes=window.ARQUIVO_LIVROS_ATUAIS||[];
-  const chapters=volumes.flatMap(b=>(b.chapters||[]).map(ch=>({...ch,book:b.id})));
-  return '<section class="ae-ficha-guide"><div class="ae-ficha-section-title"><h2>Índice dos livros</h2></div>'+ 
-   '<div class="ae-ficha-guide-grid">'+chapters.map(ch=>{
-    const sample=text(ch.text||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,2).join(' ').slice(0,155);
-    return '<button type="button" data-ficha-guide="'+esc(ch.id)+'" class="ae-ficha-guide-item">'+
-     '<strong>'+esc(ch.title)+'</strong><small>'+esc(sample)+'</small></button>';
-   }).join('')+'</div><button type="button" class="ae-ficha-guide-library" data-ficha-library>ABRIR LIVROS</button></section>';
- }
  function content(s,selected,ctx){
-  return selected==='summary'?summary(s,ctx):selected==='skills'?skills(s,ctx):
+  const manual=s.automationEnabled===false,auto=window.ARQUIVO_FICHA_AUTO;
+  const body=selected==='summary'?summary(s,ctx):selected==='skills'?skills(s,ctx):
    selected==='identification'?identification(s,ctx):
-   selected==='abilities'?abilities(s,ctx):selected==='mesa'?(window.ARQUIVO_CBB_UI?.render?.(s,ctx)||'<p>Mesa de combate indisponível.</p>'):selected==='guide'?guide():
+   selected==='abilities'?abilities(s,ctx):
+   selected==='mesa'?(manual&&auto?auto.manualTable(s,ctx):(auto?.crises(s,ctx)||'')+(window.ARQUIVO_CBB_UI?.render?.(s,ctx)||'<p>Mesa de combate indisponível.</p>')):
+   selected==='guide'?(window.ARQUIVO_FICHA_GUIA?.render(s)||'<p>Guia indisponível.</p>'):
    '<section class="ae-ficha-extras"><div class="ae-ficha-section-title"><h2>'+labels[selected]+'</h2></div>'+
     (ctx.body||'')+'</section>';
+  return subnav(selected)+body;
  }
  function switchTab(s,ctx={}){
   dieMarkupCache.clear();
@@ -342,10 +356,10 @@
   const panel=document.querySelector('#page .ae-ficha-v2');
   const body=panel?.querySelector('#sheetBody');
   if(!body)return false;
-  const previous=panel.querySelector('[data-tab].is-active');
-  if(previous?.dataset.tab===selected)return true;
+  if(body.dataset.current===selected)return true;
+  body.dataset.current=selected;
   for(const button of panel.querySelectorAll('.ae-ficha-navigation [data-tab]')){
-   const active=button.dataset.tab===selected;
+   const active=button.dataset.tab===(PARENT[selected]||selected);
    button.classList.toggle('is-active',active);
    button.setAttribute('aria-current',active?'page':'false');
   }
@@ -361,20 +375,20 @@
   dieMarkupCache.clear();
   const selected=Object.hasOwn(labels,ctx.tab)?ctx.tab:'summary';
   const body=content(s,selected,ctx);
-  const actions=api.btn('VOLTAR','backSheets','quiet')+
-    (ctx.canEdit?api.btn('EDITAR FICHA','editSheetForm','main'):'')+
+ const more=(ctx.canEdit?api.btn('IMAGEM','sheetImage','small'):'')+
     (ctx.master&&!s.masterOnly?api.btn(s.selfLinkEnabled?'AUTOVÍNCULO LIBERADO':'LIBERAR AUTOVÍNCULO','toggleSelfLink','small'):'')+
-    (ctx.canEdit?api.btn('IMAGEM','sheetImage','small'):'')+
+    ((ctx.links||ctx.canEdit)?api.btn('JOGADORES VINCULADOS · '+(ctx.links||0),'sheetLinks','small quiet'):'')+
     (ctx.master?api.btn('EDITAR JSON','editSheet','small'):'')+
     api.btn('IMPRIMIR ABA','printSheetTab','small')+
     api.btn('EXPORTAR','exportSheet','small');
-  return '<div class="sheet-personal ae-ficha-v2" style="'+esc(ctx.style||'')+'">'+
-    '<div class="ae-ficha-actions">'+actions+'</div>'+
-    ((ctx.links||ctx.canEdit)?'<div class="ae-ficha-links">'+api.btn('JOGADORES VINCULADOS · '+(ctx.links||0),'sheetLinks','small quiet')+'</div>':'')+
-    (ctx.paletteControls?'<div class="sheet-toolbar ae-ficha-palette">'+ctx.paletteControls+'</div>':'')+
-    header(s)+pressureRibbon(s,ctx)+
-    '<div class="ae-ficha-workspace"><div class="ae-ficha-body" id="sheetBody" aria-label="'+labels[selected]+'">'+
-     '<div class="ae-ficha-section-content">'+body+'</div></div>'+tabs(selected)+'</div>'+
+  return '<div class="sheet-personal ae-ficha-v2'+(s.automationEnabled===false?' is-manual':'')+'" style="'+esc(ctx.style||'')+'">'+
+    '<div class="ae-ficha-actions">'+api.btn('VOLTAR','backSheets','quiet')+
+     (ctx.canEdit?api.btn('EDITAR FICHA','editSheetForm','main'):'')+
+     '<details class="ae-ficha-more"><summary>Mais opções</summary><div>'+more+
+      (ctx.paletteControls?'<div class="sheet-toolbar ae-ficha-palette">'+ctx.paletteControls+'</div>':'')+'</div></details></div>'+
+    header(s)+modeSwitch(s,ctx)+pressureRibbon(s,ctx)+
+    '<div class="ae-ficha-workspace">'+tabs(selected)+'<div class="ae-ficha-body" id="sheetBody" data-current="'+selected+'" aria-label="'+labels[selected]+'">'+
+     '<div class="ae-ficha-section-content">'+body+'</div></div></div>'+
    '</div>';
  }
  function upgradeEditor(){
@@ -472,13 +486,6 @@
   }
   const step=event.target.closest?.('[data-ficha-step]');
   if(step){event.preventDefault();selectStep(step.dataset.fichaStep);return}
-  const library=event.target.closest?.('[data-ficha-library]');
-  if(library){event.preventDefault();api.setPage('library');return}
-  const guideBtn=event.target.closest?.('[data-ficha-guide]');
-  if(!guideBtn)return;
-  event.preventDefault();
-  const item=(api.db?.rules||[]).find(x=>x.id===guideBtn.dataset.fichaGuide);
-  if(item)api.modal(item.title||'Guia rápido','<div class="ae-ficha-guide-modal book-text ae-unified-rich">'+api.formatBook(item.text||'',item.title||'',{highlight:false})+'</div>');
  });
  window.ARQUIVO_FICHA_VISUAL=Object.freeze({render,switchTab,upgradeEditor});
 })();

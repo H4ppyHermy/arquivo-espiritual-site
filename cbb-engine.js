@@ -105,10 +105,17 @@
   // Reação aumenta apenas o dado de perícia do defensor em um passo; pode alcançar d14.
   const reaction=!!flags.reaction&&context==='defesa'&&!conditions.has('atordoado');
   if(reaction){conditionalSkill++;reasons.push({name:'Reação',steps:1,target:'pericia'})}
-  const submittedSkill=Math.floor(clamp(manualS+conditionalSkill,-5,5));
-  return {group,skill,baseGroup,baseSkill,autoFail,groupDie:stepDie(sheet,baseGroup,automaticGroup+manualG),
+  // Penalidades registradas pelos assistentes da ficha (Elos e Esgotamento): vão junto da rolagem.
+  let extraGroup=0,extraSkill=0;
+  for(const p of global.ARQUIVO_FICHA_AUTO?.penalties(sheet,group)||[]){
+   if(baseSkill===4){extraGroup+=p.steps;reasons.push({name:p.name,steps:p.steps,target:'grupo'});}
+   else{extraSkill+=p.steps;reasons.push({name:p.name,steps:p.steps,target:'pericia'});}
+  }
+  const submittedSkill=Math.floor(clamp(manualS+conditionalSkill+extraSkill,-5,5));
+  const submittedGroup=Math.floor(clamp(manualG+extraGroup,-5,5));
+  return {group,skill,baseGroup,baseSkill,autoFail,groupDie:stepDie(sheet,baseGroup,automaticGroup+submittedGroup),
    skillDie:autoFail?0:stepDie(sheet,baseSkill,automaticSkill+submittedSkill,{special:reaction}),
-   automaticGroup,automaticSkill,manualGroup:manualG,manualSkill:manualS,conditionalSkill,submittedSkill,reasons,
+   automaticGroup,automaticSkill,manualGroup:manualG,manualSkill:manualS,conditionalSkill,submittedSkill,submittedGroup,reasons,
    conditions,hasFear:conditions.has('amedrontado'),
    reactionBlocked:conditions.has('atordoado')&&context==='defesa',
    visionApplicable:conditions.has('cego')||conditions.has('ofuscado'),
