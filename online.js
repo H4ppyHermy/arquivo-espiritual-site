@@ -168,7 +168,7 @@ async function saveAppearance(sheetId,appearance){if(!state.enabled)throw Error(
  return state.pending;
 }
 async function moveAbility(args){
- if(!state.enabled||state.identity?.kind!=='master')throw Error('A organização exige uma chave de mestre conectada.');
+ if(!state.enabled||!['master','player'].includes(state.identity?.kind))throw Error('Entre com sua chave para organizar a ficha.');
  await state.pending.catch(()=>{});
  state.busyUntil=Date.now()+1800;
  const result=await rpc('ae_sheet_move_ability',args);
