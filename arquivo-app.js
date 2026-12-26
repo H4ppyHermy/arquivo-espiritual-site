@@ -615,7 +615,7 @@ function home(){
    </div>
   </section>
   <section class="ae-home-resume" aria-label="Continuar">
-   <div class="ae-home-resume-copy">${label}</div>
+   <div class="ae-home-resume-copy">${label}   ${recent&&!recent.redacted?'<div class="ae-home-vitals">'+[['vida','Vida'],['estabilidade','Estabilidade'],['alma','Alma']].map(([key,name])=>'<span><small>'+name+'</small><strong>'+esc(recent.resources?.[key]?.current??0)+'<i>/'+esc(recent.resources?.[key]?.max??0)+'</i></strong></span>').join('')+'</div>':''}</div>
    <div class="ae-home-resume-actions">${primary}${recent?'':'<button type="button" class="ae-home-key" data-action="access">Entrar com chave</button>'}</div>
   </section>
   <nav class="ae-home-links" aria-label="Acessos principais">
@@ -1319,7 +1319,7 @@ function sheets(onlyMaster=false){
   const open='<button type="button" class="sheet-entry ae-sheet-register" data-sheet="'+esc(s.id)+'" aria-label="Abrir ficha '+esc(s.name)+'">'+
    '<span class="ae-sheet-register-portrait">'+portrait+'</span>'+
    '<span class="ae-sheet-register-person"><strong>'+esc(s.name)+'</strong><span>Nível '+esc(s.level||1)+(s.className?' · '+esc(s.className):'')+'</span></span>'+
-   '<span class="ae-sheet-register-resources">'+sheetSummaryResource(s,'vida','Vida')+sheetSummaryResource(s,'estabilidade','Mental')+sheetSummaryResource(s,'alma','Alma')+'</span>'+
+   '<span class="ae-sheet-register-resources">'+sheetSummaryResource(s,'vida','Vida')+sheetSummaryResource(s,'estabilidade','Estabilidade')+sheetSummaryResource(s,'alma','Alma')+'</span>'+
    '<span class="ae-sheet-register-open">Abrir '+icon('arrow')+'</span></button>';
   const controls=sheetOrganizing?'<div class="ae-sheet-order-controls" aria-label="Organizar '+esc(s.name)+'">'+
    '<button type="button" data-action="sheetMove:'+ref+':-1" aria-label="Mover '+esc(s.name)+' para cima"'+(i===0?' disabled':'')+'>↑</button>'+

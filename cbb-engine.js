@@ -107,7 +107,7 @@
   if(reaction){conditionalSkill++;reasons.push({name:'Reação',steps:1,target:'pericia'})}
   // Penalidades registradas pelos assistentes da ficha (Elos e Esgotamento): vão junto da rolagem.
   let extraGroup=0,extraSkill=0;
-  for(const p of global.ARQUIVO_FICHA_AUTO?.penalties(sheet,group)||[]){
+  for(const p of global.ARQUIVO_FICHA_AUTO?.penalties(sheet,group,skill,context)||[]){
    if(baseSkill===4){extraGroup+=p.steps;reasons.push({name:p.name,steps:p.steps,target:'grupo'});}
    else{extraSkill+=p.steps;reasons.push({name:p.name,steps:p.steps,target:'pericia'});}
   }

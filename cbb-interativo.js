@@ -581,6 +581,7 @@
   }
   const response=await sync.cbbAction(args);
   if(!response?.ok)throw Error('O servidor não confirmou a ação.');
+  const own={proprio:s.abilityRuntime?.proprio,historia:s.abilityRuntime?.historia};
   for(const key of ['resources','combat','exposures','abilityRuntime','boss','pinnedAbilities',
    'automationEnabled','conditions','restCount','desgaste']){
     if(Object.hasOwn(response,key))s[key]=response[key];
@@ -588,6 +589,11 @@
   if(cmd==='contain'&&button?.closest?.('#dialogRoot'))api.closeModal?.();
   if(['phase','round','scene'].includes(cmd))lastAttacks.delete(s.id);
   if(cmd==='reset'){
+   let lost=false;
+   for(const [key,value] of Object.entries(own)){
+    if(value&&!s.abilityRuntime?.[key]){(s.abilityRuntime??={})[key]=value;lost=true}
+   }
+   if(lost)api.save();
    lastResults.delete(s.id);lastAttacks.delete(s.id);modeBySheet.delete(s.id);
    for(const key of resistanceByPhase.keys()){
     if(key.startsWith(s.id+':'))resistanceByPhase.delete(key);

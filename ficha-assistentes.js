@@ -32,10 +32,11 @@
   if(num(s.resources?.alma?.current)>=1)a.esgotamento=0;
   return a;
  }
- function penalties(sheet,group){
+ function penalties(sheet,group,skill,context){
   if(!sheet||manual(sheet))return [];
-  const a=sheet.abilityRuntime?.assist;if(!a)return [];
-  const out=[],sameScene=a.scene===sceneOf(sheet);
+  const own=global.ARQUIVO_FICHA_PROPRIO?.modifiers(sheet,group,skill,context)||[];
+  const a=sheet.abilityRuntime?.assist;if(!a)return own;
+  const out=[...own],sameScene=a.scene===sceneOf(sheet);
   if(group==='Espírito'&&sameScene&&num(a.elos)>=1)out.push({name:'Fissura (Elo rompido)',steps:-1});
   const tired={1:'Corpo',2:'Mente',3:'Espírito'}[a.esgotamento];
   if(tired===group&&num(sheet.resources?.alma?.current)<1)out.push({name:'Esgotamento',steps:-1});
@@ -156,7 +157,7 @@
    '<label>Atinge<select id="aeDmgRes">'+KEYS.map(k=>option(k,NAME[k],'vida')).join('')+'</select></label></div>'+
    '<div class="ae-assist-step"><p id="aeResHint"></p><div class="ae-assist-row"><label>Resistência<input type="number" id="aeRes" min="0" max="99" inputmode="numeric" value="0"></label>'+
    '<button type="button" data-assist="rollRes">Rolar resistência</button></div></div>'+
-   '<div class="ae-assist-row"><label>Proteção (só a melhor)<input type="number" id="aeProt" min="0" max="99" value="0"></label>'+
+   '<div class="ae-assist-row"><label>Proteção (só a melhor)<input type="number" id="aeProt" min="0" max="99" value="'+num(global.ARQUIVO_FICHA_PROPRIO?.protection(s))+'"></label>'+
    '<label>Blindagem gasta<input type="number" id="aeArmor" min="0" max="99" value="0"></label></div>'+
    '<label class="ae-assist-check"><input type="checkbox" id="aeP3"'+(pressed?' checked':'')+'> Estou Pressionado III (resistência e proteção pela metade)</label>'+
    '<output id="aeDmgOut" class="ae-assist-out"></output>'+
@@ -221,7 +222,7 @@
    '<label>Atividade<select id="aeRestAct">'+Object.entries(ACTIVITY).map(([v,t])=>option(v,t,'')).join('')+'</select></label></div>'+
    '<p id="aeRestInfo"></p><ul class="ae-assist-dice" id="aeRestDice"></ul>'+
    (ex.length?'<label id="aeRestExWrap">Exposição que o Descanso Breve reduz em um nível<select id="aeRestEx">'+ex.map(([k,n])=>option(k,n+' (nível '+num(s.exposures[k])+')')).join('')+'</select></label>':'')+
-   (conds.length?'<fieldset id="aeRestConds"><legend>Condições que o Descanso Completo encerra (desmarque as persistentes)</legend>'+conds.map((c,i)=>'<label class="ae-assist-check"><input type="checkbox" data-rest-cond="'+i+'" checked> '+E(c)+'</label>').join('')+'</fieldset>':'')+
+   (conds.length?'<fieldset id="aeRestConds"><legend>Condições que o Descanso Completo encerra (desmarque as persistentes)</legend>'+conds.map((c,i)=>'<label class="ae-assist-check"><input type="checkbox" data-rest-cond="'+i+'"'+(global.ARQUIVO_FICHA_PROPRIO?.keepOnRest(s,c)?'':' checked')+'> '+E(c)+'</label>').join('')+'</fieldset>':'')+
    '<button type="button" class="ae-assist-main" data-assist="applyRest">Rolar e recuperar</button>');
   restPreview();
  }
@@ -257,6 +258,7 @@
    s.restCount=num(s.restCount)+1;
    if(exposure)s.exposures[exposure]=Math.max(0,num(s.exposures[exposure])-1);
   }
+  global.ARQUIVO_FICHA_PROPRIO?.rest(s,kind);
   assist(s);persist(s);redraw();
   if(q('.ae-assist-body'))q('.ae-assist-body').innerHTML='<p>Descanso concluído.</p><ul class="ae-assist-dice">'+lines+'</ul><button type="button" class="ae-assist-main" data-assist="close">Fechar</button>';
  }
@@ -330,13 +332,15 @@
  function conditionPanel(s,ctx){
   const active=(s.conditions||[]);
   const all=CONDITIONS.flatMap(g=>g[1]);
-  const effect=name=>all.find(c=>c[0].toLocaleLowerCase('pt-BR')===String(name).toLocaleLowerCase('pt-BR'))?.[1]||'Efeito definido pela mesa.';
+  const own=global.ARQUIVO_FICHA_PROPRIO;
+  const known=name=>all.find(c=>c[0].toLocaleLowerCase('pt-BR')===String(name).toLocaleLowerCase('pt-BR'))?.[1];
+  const effect=name=>known(name)||(own?.effect(s,name)?own.describe(own.effect(s,name)):'');
   return '<section class="ae-conds" aria-labelledby="aeCondTitle"><h2 id="aeCondTitle">Condições</h2>'+
-   (active.length?'<ul class="ae-conds-active">'+active.map(c=>'<li><strong>'+E(c)+'</strong><span>'+E(effect(c))+'</span>'+
+   (active.length?'<ul class="ae-conds-active">'+active.map(c=>'<li><strong>'+E(c)+'</strong><span>'+(effect(c)?E(effect(c)):'Efeito definido pela mesa.'+(ctx.canEdit&&own?' <button type="button" class="ae-conds-define" data-own="new-effect" data-name="'+E(c)+'">Escrever o efeito</button>':''))+'</span>'+
      (ctx.canEdit?'<button type="button" data-assist="cond" data-arg="'+E(c)+'" aria-label="Remover '+E(c)+'">✕</button>':'')+'</li>').join('')+'</ul>':
      '<p class="ae-muted">Nenhuma condição ativa.</p>')+
    (ctx.canEdit?'<details class="ae-conds-pick" data-keep="conds"'+(keep.conds?' open':'')+'><summary>Marcar ou desmarcar condição</summary>'+CONDITIONS.map(([title,list])=>'<div><h3>'+title+'</h3>'+list.map(([name,text])=>
-     '<button type="button" data-assist="cond" data-arg="'+name+'" aria-pressed="'+has(s,name)+'" title="'+E(text)+'">'+name+'</button>').join('')+'</div>').join('')+'</details>':'')+
+     '<button type="button" data-assist="cond" data-arg="'+name+'" aria-pressed="'+has(s,name)+'" title="'+E(text)+'">'+name+'</button>').join('')+'</div>').join('')+(own?.pickGroup(s)||'')+'</details>':'')+
    '</section>';
  }
  function toggleCondition(name){

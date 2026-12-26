@@ -364,7 +364,7 @@ function render(){
  const node=root();if(!node)return;
  if(!sync()?.state?.enabled||!sync()?.state?.identity?.id){
   node.innerHTML='<section class="ae-live-placeholder"><span class="ae-live-eyebrow">SALA PRIVADA</span><h2>ENTRE COM SUA CHAVE</h2>'+
-   '<p>Somente mestre e jogadores autenticados podem entrar na sessão.</p></section>';return;
+   '<p>Somente mestre e jogadores autenticados podem entrar na sessão.</p><button type="button" class="btn main" data-action="access">Entrar com chave</button></section>';return;
  }
  if(!device()){
   node.innerHTML='<section class="ae-live-placeholder"><h2>TRANSMISSÃO INDISPONÍVEL</h2>'+

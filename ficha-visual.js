@@ -4,10 +4,10 @@
  'use strict';
  const api=window.ARQUIVO_INTERNAL;
  if(!api)return;
- const esc=api.esc,labels={summary:'Resumo',mesa:'Combate',skills:'Perícias',abilities:'Poderes',inventory:'Mochila',identification:'Personagem',guide:'Guia rápido',conditions:'Condições',bonds:'Vínculos',notes:'Anotações'};
+ const esc=api.esc,labels={summary:'Resumo',mesa:'Combate',skills:'Perícias',abilities:'Poderes',inventory:'Mochila',identification:'Personagem',guide:'Guia rápido',conditions:'Condições',historia:'História',bonds:'Vínculos',notes:'Anotações'};
  const MAIN=['summary','mesa','skills','abilities','inventory','identification','guide'];
- const PARENT={conditions:'mesa',bonds:'identification',notes:'identification'};
- const SUB={mesa:[['mesa','Mesa'],['conditions','Condições']],identification:[['identification','Raça e classe'],['bonds','Vínculos'],['notes','Anotações']]};
+ const PARENT={conditions:'mesa',historia:'identification',bonds:'identification',notes:'identification'};
+ const SUB={mesa:[['mesa','Mesa'],['conditions','Condições']],identification:[['identification','Raça e classe'],['historia','História'],['bonds','Vínculos'],['notes','Anotações']]};
  const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
  const symbols={
   summary:icon('<path d="M12 3c3.5 3 7 5.500 7 10a7 7 0 0 1-14 0c0-2.500 1.500-4.500 3-6 0 2 1 3 2 3.500C10 8 10.500 5.500 12 3Z"/>'),
@@ -200,7 +200,7 @@
      (m?presenter.resourceInfo(m):'')+
      '<div class="ae-ficha-quick-description sheet-rich">'+(m?(m.description?api.sheetRich(m.description):''):api.sheetRich(text(ab.description||'')))+'</div>'+
      (m?presenter.extrasPanel(m,body=>api.sheetRich(body)):'')+
-     (window.ARQUIVO_CBB_UI?.abilityActions?.(ab,index,ctx)||'')+'</article>';
+     (window.ARQUIVO_CBB_UI?.abilityActions?.(ab,index,ctx)||'')+(window.ARQUIVO_FICHA_PROPRIO?.cardExtras(s,ab,ctx)||'')+'</article>';
    }).join('')+'</div>':
     '<p class="ae-ficha-quick-empty">Use o pin ao lado de uma habilidade para deixá-la aqui.</p>')+
    '</section>';
@@ -220,6 +220,7 @@
     (manual?(auto?.manualSummary(s,ctx)||''):
      (auto?.crises(s,ctx)||'')+(auto?.checklist(s,ctx)||'')+attributes(s,ctx))+
     (auto?.conditionPanel(s,ctx)||'')+
+    (window.ARQUIVO_FICHA_PROPRIO?.panel(s,ctx)||'')+
     originMeters(s,ctx)+quickAccess(s,ctx)+
     (!manual&&window.ARQUIVO_FICHA_SISTEMA?.enabled(s)?v2Summary(s):'')+
     (ctx.history?'<section class="ae-ficha-history">'+ctx.history+'</section>':'')+
@@ -287,6 +288,7 @@
     (details?presentation.extrasPanel(details,body=>api.sheetRich(body)):'')+
     (ctx.canEdit?'<div class="ae-ficha-ability-tools">'+api.btn('EDITAR','editAbilityDirect:'+index,'small')+'</div>':'')+
     (window.ARQUIVO_CBB_UI?.abilityActions?.(ab,index,ctx)||'')+
+    (window.ARQUIVO_FICHA_PROPRIO?.cardExtras(api.db?.sheets?.find(x=>x.id===sheetId),ab,ctx)||'')+
    '</article>';
  }
  function abilities(s,ctx){
@@ -343,6 +345,7 @@
   const manual=s.automationEnabled===false,auto=window.ARQUIVO_FICHA_AUTO;
   const body=selected==='summary'?summary(s,ctx):selected==='skills'?skills(s,ctx):
    selected==='identification'?identification(s,ctx):
+   selected==='historia'?(window.ARQUIVO_FICHA_HISTORIA?.render(s,ctx)||'<p>História indisponível.</p>'):
    selected==='abilities'?abilities(s,ctx):
    selected==='mesa'?(manual&&auto?auto.manualTable(s,ctx):(auto?.crises(s,ctx)||'')+(window.ARQUIVO_CBB_UI?.render?.(s,ctx)||'<p>Mesa de combate indisponível.</p>')):
    selected==='guide'?(window.ARQUIVO_FICHA_GUIA?.render(s)||'<p>Guia indisponível.</p>'):
