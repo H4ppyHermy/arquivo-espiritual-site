@@ -35,7 +35,7 @@
  }
  function store(s){
   s.abilityRuntime??={};
-  const d=data(s);s.abilityRuntime.proprio={efeitos:d.efeitos,contadores:d.contadores};
+  const d=data(s);s.abilityRuntime.proprio={...s.abilityRuntime.proprio,efeitos:d.efeitos,contadores:d.contadores};
   return s.abilityRuntime.proprio;
  }
  const active=(s,name)=>(s?.conditions||[]).some(c=>low(c)===low(name));
@@ -69,6 +69,9 @@
 
  function commit(s){
   if(api.save()===false)return false;
+  if(s.abilityRuntime?.proprio)global.ARQUIVO_FICHA_SYNC?.send(s.id,'proprio',{...s.abilityRuntime.proprio,atualizado:0}).then(r=>{
+   if(r.reason==='missing'||r.reason==='error')api.toast('Só neste aparelho',global.ARQUIVO_FICHA_SYNC.notice(s.id)||r.message,true);
+  });
   const y=global.scrollY;api.render();global.scrollTo?.(0,y);
   return true;
  }

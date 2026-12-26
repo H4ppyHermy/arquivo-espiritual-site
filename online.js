@@ -9,6 +9,20 @@ const state={configured:ready,enabled:false,connecting:false,error:isSecret?'Cha
 function stripDoc(db){const c=JSON.parse(JSON.stringify(db));delete c.keys;delete c.keysChanged;return c}
 function assignments(db){return (db.keys||[]).filter(k=>k.kind==='player').map(k=>({id:k.id,sheetId:k.sheetId||''}))}
 function stateOnly(s){return {resources:Object.fromEntries(['vida','estabilidade','alma'].map(k=>[k,{current:s.resources[k].current}])),conditions:s.conditions||[],notes:s.notes||'',noteImages:s.noteImages||[],inventory:s.inventory||{items:[],currencies:[]},restCount:s.restCount||0,desgaste:s.desgaste||0,exposures:s.exposures||{},combat:s.combat||{},bonds:s.bonds||[],abilityRuntime:s.abilityRuntime||{}}}
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v??null);
+const CHECKED={conditions:'condições',notes:'anotações',inventory:'mochila',bonds:'vínculos',noteImages:'imagens das notas'};
+let pushSerial=0;
+/* Relê o servidor para confirmar que a alteração chegou; avisa se ficou só aqui. */
+async function confirmPlayerSave(sheetId,payload,serial){
+ await new Promise(resolve=>setTimeout(resolve,900));
+ if(serial!==pushSerial)return;
+ let saved;
+ try{saved=(await rpc('ae_read_document'))?.data?.sheets?.find(s=>s.id===sheetId)}catch(e){return}
+ if(serial!==pushSerial||!saved)return;
+ const empty=v=>v===undefined||v===''||(v&&typeof v==='object'&&!Object.values(v).some(x=>Array.isArray(x)?x.length:x));
+ const lost=Object.entries(CHECKED).filter(([k])=>!(empty(saved[k])&&empty(payload[k]))&&stable(saved[k])!==stable(payload[k])).map(([,name])=>name);
+ if(lost.length)window.dispatchEvent(new CustomEvent('arquivo-sync-error',{detail:'O servidor parece não ter guardado: '+lost.join(', ')+'. Confira em outro aparelho.'}));
+}
 async function rpc(fn,args={}){const {data,error}=await state.client.rpc(fn,args);if(error)throw Error(error.message||'Erro de conexão');return data}
 let docChannel=null,docNoticeTimer=null,rollChannel=null,rollIdentity=null;
 function rollConnectionStatus(status){
@@ -147,12 +161,13 @@ function push(db,role,sheetId){if(!state.enabled)return;
  const snapshot=isMaster?stripDoc(db):null;
  const links=isMaster?assignments(db):null;
  const sheet=isMaster?null:db.sheets.find(s=>s.id===sheetId);
- const payload=sheet?stateOnly(sheet):null;
+ const payload=sheet?JSON.parse(JSON.stringify(stateOnly(sheet))):null;
+ const serial=++pushSerial;
  state.pending=state.pending.catch(()=>{}).then(async()=>{
   state.saving=true;
   try{
    if(isMaster)state.revision=await rpc('ae_master_replace',{p_data:snapshot,p_assignments:links});
-   else if(role==='player' && payload)state.revision=await rpc('ae_player_update',{p_sheet_id:sheetId,p_state:payload});
+   else if(role==='player' && payload){state.revision=await rpc('ae_player_update',{p_sheet_id:sheetId,p_state:payload});void confirmPlayerSave(sheetId,payload,serial)}
   }catch(e){state.lastPushError=e.message;state.error=e.message;window.dispatchEvent(new CustomEvent('arquivo-sync-error',{detail:'Alteração NÃO sincronizada: '+e.message}));}
   finally{state.saving=false;state.busyUntil=Date.now()+800}
  });

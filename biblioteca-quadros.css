@@ -108,3 +108,11 @@
 #page .ae-lib-app{top:var(--ae-aviso,0)}
 #page #aed-folio .ae-lib-index{top:calc(var(--ae-aviso,0px) + var(--ae-topo,62px))}
 @media(max-width:680px){#page .ae-lib-app .ae-lib-modes{order:-1}}
+
+/* Títulos inteiros e texto de leitura mais compacto. */
+#page .ae-lib-app :is(h1,h2,h3){word-break:normal!important;overflow-wrap:normal!important;hyphens:manual!important}
+#page .ae-lib-app .sec h2.preso,#page .ae-lib-reader .sec.ae-lib-structured h2.preso{flex-wrap:nowrap!important;white-space:nowrap!important;max-width:100%;min-width:0}
+#page .ae-lib-app{font-size:16px}
+#page .ae-lib-app .sec .txt,#page .ae-lib-app .ae-lib-guide-article .txt{font-size:16px;line-height:1.7}
+#page .ae-lib-reader .sec.ae-lib-structured .txt p,#page .ae-lib-reader .ae-lib-preface-note .txt,#page .ae-lib-reader .ae-lib-table-example p{font-size:clamp(15px,1.1vw,16.5px);line-height:1.7}
+#page .ae-lib-reader .sec.ae-lib-structured .txt :is(li,dd,p){font-size:clamp(15px,1.1vw,16.5px)!important}

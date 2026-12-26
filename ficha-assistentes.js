@@ -60,6 +60,7 @@
  }
  function persist(s,full=false){
   if(api.save()===false)return false;
+  if(s.abilityRuntime?.assist)global.ARQUIVO_FICHA_SYNC?.send(s.id,'assist',s.abilityRuntime.assist);
   if(full){fullSheet=s.id;clearTimeout(fullTimer);fullTimer=setTimeout(pushFull,800)}
   return true;
  }

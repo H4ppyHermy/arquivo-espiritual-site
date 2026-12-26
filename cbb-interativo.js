@@ -594,6 +594,8 @@
     if(value&&!s.abilityRuntime?.[key]){(s.abilityRuntime??={})[key]=value;lost=true}
    }
    if(lost)api.save();
+   for(const part of ['proprio','historia'])if(own[part])global.ARQUIVO_FICHA_SYNC?.send(s.id,part,own[part]);
+   global.ARQUIVO_FICHA_SYNC?.send(s.id,'assist',{scene:'',mortes:0,emMorte:false,riscos:0,elos:0,esgotamento:0});
    lastResults.delete(s.id);lastAttacks.delete(s.id);modeBySheet.delete(s.id);
    for(const key of resistanceByPhase.keys()){
     if(key.startsWith(s.id+':'))resistanceByPhase.delete(key);

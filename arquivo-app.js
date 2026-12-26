@@ -257,7 +257,7 @@ function save(){
  if(onlineCacheTimer){clearTimeout(onlineCacheTimer);onlineCacheTimer=null}
  DATASTORE.save(db);
  if(window.ARQUIVO_SYNC?.state.enabled){
-  window.ARQUIVO_SYNC.push(db,role,currentSheet||db.sheets.find(s=>s.id===currentSheet)?.id||'');
+  window.ARQUIVO_SYNC.push(db,role,currentSheet||window.ARQUIVO_QUICK_SHEET?.activeId||'');
  }
  return true;
 }
@@ -2081,7 +2081,7 @@ function adjustOriginMeter(encoded,step){
  sheet.abilityRuntime??={};
  sheet.abilityRuntime.originMeters??={};
  sheet.abilityRuntime.originMeters[key]=next;
- save();render();
+ save();window.ARQUIVO_FICHA_SYNC?.send(sheet.id,'originMeters',sheet.abilityRuntime.originMeters);render();
 }
 function editResource(k){if(!sheetPermission()||!requirePlayer())return;const s=db.sheets.find(x=>x.id===currentSheet),r=s?.resources?.[k];if(!r)return;modal('VALOR X · '+k.toUpperCase(),`<p>Valor atual livre, inclusive decimal e acima do máximo da ficha. Valores excedentes ficam em cinza na barra.</p><div class="field"><label>Valor desejado (ex.: 27,5)<input type="text" inputmode="decimal" value="${esc(r.current)}" id="resValue" autocomplete="off"></label></div><p class="subtitle">Mínimo: 0. Máximo técnico: 100 milhões. Até 2 casas decimais.</p>`,[['SALVAR','setResource','main'],['Cancelar','closeModal']]);el('dialogRoot').dataset.resource=k}
 function setResource(){if(!sheetPermission())return;const k=el('dialogRoot').dataset.resource,raw=String(el('resValue')?.value||'').trim().replace(',','.');if(!/^\d+(?:\.\d{1,2})?$/.test(raw)){toast('Valor inválido','Use um número positivo com até duas casas decimais.',true);return}const value=Number(raw);if(!Number.isFinite(value)||value>100000000){toast('Valor inválido','Limite de 100 milhões.',true);return}closeModal();resourceSetCurrent(k,value)}
