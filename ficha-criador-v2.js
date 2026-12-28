@@ -65,6 +65,7 @@
      const score=Number(s.skills?.[k]??4);
      const options=[choice(0,'Ineficiência · grau 0',score)];
      for(let n=1;n<=caps;n++)options.push(choice(rules.SKILL_DIE[n],'d'+rules.SKILL_DIE[n]+' · grau '+n,score));
+     if(!custom&&!options.some(o=>o.includes('value="'+score+'"'))){options.push(choice(score,'d'+score+' · valor existente, requer revisão',score))}
      const customValue=s.creation.customSkills?.[k];
      return '<label>'+esc(k)+(custom?'<input type="number" step="1" min="0" max="9999" data-ficha-v2="customSkill.'+esc(k)+'" value="'+esc(customValue??score)+'" aria-label="Dado personalizado de '+esc(k)+'">'+
        (customValue!==undefined&&!([0,4,6,8,10,12,20].includes(Number(customValue)))?'<small>Registrado: d'+esc(customValue)+' · rolagem automática ainda usa d'+score+'.</small>':''):
