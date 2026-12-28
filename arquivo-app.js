@@ -1185,10 +1185,9 @@ function formatBook(source,chapterTitle='',options={}){
  function flushDefs(){
   if(!defs.length)return;
   html+='<dl class="ae-book-definitions">'+defs.map(([key,desc])=>{
-   const visual=reader?.marker?.(key,'definition')||{tone:'neutral',symbol:'·'};
+   const visual=reader?.marker?.(key,'definition')||{tone:'neutral'};
    return '<div class="ae-book-definition ae-book-definition--'+visual.tone+'">'+
     '<dt class="ae-def-'+libraryTermTone(key)+'">'+
-    '<span class="ae-book-def-symbol" aria-hidden="true">'+visual.symbol+'</span>'+
     '<span class="ae-book-def-label">'+inline(key)+'</span></dt>'+
     '<dd>'+inline(desc)+'</dd></div>';
   }).join('')+'</dl>';defs=[];
@@ -1221,7 +1220,6 @@ function formatBook(source,chapterTitle='',options={}){
    const anchor=headingPrefix&&reader?.headingId?' id="'+esc(reader.headingId(headingPrefix,headingIndex))+'"':'';
    headingIndex++;
    html+='<h'+level+' class="ae-book-heading ae-book-heading--'+visual.tone+'"'+anchor+'>'+
-    '<span class="ae-book-heading-symbol" aria-hidden="true">'+visual.symbol+'</span>'+
     '<span class="ae-book-heading-label">'+inline(title)+'</span></h'+level+'>';
    continue;
   }
@@ -1231,10 +1229,10 @@ function formatBook(source,chapterTitle='',options={}){
   const list=line.match(/^(\s*)([-*+]|[0-9]+[.)])\s+(.+)$/);
   if(list){flushPara();flushDefs();const type=/^\d/.test(list[2])?'ol':'ul';if(listType!==type){flushList();html+='<'+type+' class="book-readable-list">';listType=type}html+='<li>'+inline(list[3])+'</li>';continue}
   flushList();
-  const definition=line.match(/^([^—\n]{2,65})\s+—\s+(.{12,})$/)||
-   line.match(/^\*\*([^*:\n]{2,65})(?::\*\*|\*\*:)\s+(.{8,})$/)||
-   line.match(/^(Gatilho|Recurso|Custo|Consumo|Ativação|Efeito|Condição|Duração|Limite|Restrição|Requisito|Observação|Fase|Consequência|Exemplo):\s+(.{8,})$/i)||
-   line.match(/^(Nível\s+(?:I{1,3}|Ⅰ|Ⅱ|Ⅲ)):\s+(.{8,})$/i);
+  const definition=line.match(/^([^—\n]{2,65})\s+—\s+(.+)$/)||
+   line.match(/^\*\*([^*:\n]{2,65})(?::\*\*|\*\*:)\s+(.+)$/)||
+   line.match(/^(Gatilho|Uso|Dano|Alcance|Teste|Encantamento|Descrição|Recurso|Custo|Consumo|Ativação|Efeito|Condição|Duração|Limite|Restrição|Requisito|Observação|Fase|Consequência|Exemplo):\s+(.+)$/i)||
+   line.match(/^(Nível\s+(?:I{1,3}|Ⅰ|Ⅱ|Ⅲ)):\s+(.+)$/i);
   if(definition){flushPara();defs.push([definition[1].trim(),definition[2].trim()]);continue}
   flushDefs();paragraph.push(line);
  }

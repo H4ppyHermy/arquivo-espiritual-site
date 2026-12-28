@@ -10,7 +10,7 @@
  const existingNames=()=>new Set(((window.ARQUIVO_ORIGENS?.project(sheet())||sheet())?.abilities||[]).map(a=>fold(a.name)));
  const eligible=post=>{
   if(!post||typeof post.id!=='string'||!post.id||
-   !['Habilidades','Técnicas'].includes(post.category)||!post.title||
+   !window.ARQUIVO_CRIADOR?.isAbility(post.category)||!post.title||
    typeof post.content!=='string'||!post.content.trim()||
    (post.published===false&&!api.master()))return false;
   // Itens concedidos por raça/classe ficam somente em Identificação.
@@ -38,7 +38,7 @@
   const rawCost=String(post.cost||'').trim();
   const usage=declared||(cost===0&&!/ALMA/i.test(rawCost)?rawCost:'');
   return {name:String(post.title).trim().slice(0,100),
-   libraryType:post.category==='Técnicas'?'tecnica':'habilidade',
+   libraryType:window.ARQUIVO_CRIADOR?.kindOf(post.category)==='tecnica'?'tecnica':'habilidade',
    cost,usage:usage.slice(0,120),description:String(post.content||'').slice(0,20000)};
  }
  function snippet(post){
@@ -61,7 +61,7 @@
    '<input type="checkbox" data-export-ability="'+esc(id)+'"'+(checked?' checked':'')+
    (duplicate?' disabled':'')+' aria-label="Selecionar '+esc(post.title)+'">'+
    '<span class="ae-export-copy"><span class="ae-export-meta"><span>'+
-    (post.category==='Técnicas'?'TÉCNICA':'HABILIDADE')+'</span>'+
+    (window.ARQUIVO_CRIADOR?.kindOf(post.category)==='tecnica'?'TÉCNICA':'HABILIDADE')+'</span>'+
     (post.cost?'<span>'+esc(post.cost)+'</span>':'')+'</span>'+
    '<strong>'+esc(post.title)+'</strong>'+
    '<span class="ae-export-description">'+esc(snippet(post))+'</span>'+

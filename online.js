@@ -379,6 +379,15 @@ async function uploadSheetMedia(sheetId,file){
  if(error)throw Error('Envio não autorizado ou indisponível: '+error.message);
  return 'ae-media://'+path;
 }
+async function uploadWarehouseImage(blob){
+ if(!state.enabled||state.identity?.kind!=='master')throw Error('Entre com a chave de mestre.');
+ const ext={'image/gif':'gif','image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[blob?.type];
+ if(!ext||blob.size>600000)throw Error('Imagem inválida.');
+ const path=crypto.randomUUID()+'.'+ext;
+ const {error}=await state.client.storage.from('armazem').upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:'31536000'});
+ if(error)throw Error(error.message);
+ return state.client.storage.from('armazem').getPublicUrl(path).data.publicUrl;
+}
 async function mediaSignedUrl(ref){
  if(!state.enabled)throw Error('Sem conexão online.');
  const path=String(ref||'').replace(/^ae-media:\/\//,'');
@@ -391,5 +400,5 @@ async function mediaSignedUrl(ref){
  return data.signedUrl;
 }
 
-window.ARQUIVO_SYNC={state,init,refresh,login,logout,removeAccount,bootstrap,keys,createKey,changeKey,manageKey,push,stripDoc,saveOwnedSheet,playerDirectory,joinableSheets,selfLinkSheet,cbbCorrectTurn,sheetLink,saveAppearance,moveAbility,moveWarehousePost,saveCombos,rollFree,cbbRoll,cbbAction,liveCombatPhase,rollLatest,rollHistory,clearRolls,musicNow,musicSet,uploadMusic,listMusic,deleteMusic,uploadSheetMedia,mediaSignedUrl};
+window.ARQUIVO_SYNC={state,init,refresh,login,logout,removeAccount,bootstrap,keys,createKey,changeKey,manageKey,push,stripDoc,saveOwnedSheet,playerDirectory,joinableSheets,selfLinkSheet,cbbCorrectTurn,sheetLink,saveAppearance,moveAbility,moveWarehousePost,saveCombos,rollFree,cbbRoll,cbbAction,liveCombatPhase,rollLatest,rollHistory,clearRolls,musicNow,musicSet,uploadMusic,listMusic,deleteMusic,uploadSheetMedia,uploadWarehouseImage,mediaSignedUrl};
 })();

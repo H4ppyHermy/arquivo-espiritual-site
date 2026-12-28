@@ -28,7 +28,7 @@
   return raw;
  };
  const kindOf=(entry,isWarehouse)=>isWarehouse?
-  (entry?.category==='Técnicas'?'Técnica':'Habilidade'):
+  (window.ARQUIVO_CRIADOR?.kindOf(entry?.category)==='tecnica'?'Técnica':'Habilidade'):
   (entry?.libraryType==='tecnica'?'Técnica':'Habilidade');
  function compact(body,usage,pool){
   const original=String(body||'').trim(),limit=String(usage||'').trim();

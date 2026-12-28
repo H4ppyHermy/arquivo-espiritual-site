@@ -5,7 +5,9 @@
  'use strict';
  const api=window.ARQUIVO_INTERNAL;
  if(!api)return;
- const BASE_CATEGORIES=['Raças','Classes','Habilidades','Técnicas','Itens','Outros'];
+ const BASE_CATEGORIES=['Raças','Classes','Habilidades','Técnicas','Hadō','Bakudō','Itens','Outros'];
+ const PAGE=40;let limit=PAGE;
+ const tipos=()=>window.ARQUIVO_CRIADOR;
  let active='book1',selectedCategory='Todas',selectedTag='',search='',openedPost=null,statusFilter='all',bulkMode=false;
  const bulkSelected=new Set();
  const text=x=>String(x??'');
@@ -45,8 +47,9 @@
   const merged=new Map(defaults.filter(p=>p&&p.id&&!hidden.has(p.id)).map(p=>[p.id,p]));
   for(const post of custom)if(post.id)merged.set(post.id,post);
   const result=[...custom,...merged.values()].filter((p,i,arr)=>arr.findIndex(x=>x.id===p.id)===i&&!hidden.has(p.id)).map(alignLegacyPortaVoz);
-  const categories=Array.isArray(w?.categories)&&w.categories.length?w.categories.filter(x=>typeof x==='string'&&x.trim()).slice(0,25):BASE_CATEGORIES.slice();
-  for(const post of result)if(!categories.includes(post.category)&&categories.length<25)categories.push(post.category);
+  const categories=Array.isArray(w?.categories)&&w.categories.length?w.categories.filter(x=>typeof x==='string'&&x.trim()):BASE_CATEGORIES.slice();
+  for(const category of BASE_CATEGORIES)if(!categories.includes(category))categories.push(category);
+  for(const post of result)if(post.category&&!categories.includes(post.category))categories.push(post.category);
   return {categories,posts:result};
  }
  function writable(){
@@ -55,12 +58,11 @@
   if(!w||typeof w!=='object'||Array.isArray(w))w=api.db.site.warehouse={};
   if(!Array.isArray(w.categories)||!w.categories.length)w.categories=[...BASE_CATEGORIES];
   else for(const category of BASE_CATEGORIES)
-   if(!w.categories.includes(category)&&w.categories.length<25)w.categories.push(category);
+   if(!w.categories.includes(category))w.categories.push(category);
   if(!Array.isArray(w.posts))w.posts=[];
   if(!Array.isArray(w.hiddenPosts))w.hiddenPosts=[];
   return w;
  }
- function warehouseAllowsImage(){return true;}
  function isPublished(p){return p.published!==false||api.master()}
  function isVisibleStatus(p){return !api.master()||statusFilter==='all'||(statusFilter==='draft'?p.published===false:p.published!==false)}
  function safeImage(v){
@@ -100,14 +102,31 @@
    '" aria-pressed="'+(fold(selectedTag)===fold(tag))+'" data-warehouse-action="tag:'+encodeURIComponent(tag)+'">#'+esc(tag)+
    '<small>'+count+'</small></button>').join('')+'</div>':'<p class="ae-wh-tags-help">As tags das publicações aparecerão aqui.</p>')+'</div>';
  }
- function postDetail(post){
-  return '<div class="ae-wh-detail-text">'+
-   '<div class="ae-wh-detail-eyebrow">DESCRIÇÃO & FUNCIONAMENTO</div>'+
-   '<div class="book-text ae-library-reading ae-warehouse-reading">'+
-   (['Classes','Raças'].includes(post.category)&&window.ARQUIVO_CBB_PRESENTATION?.renderRuleSections?
-    window.ARQUIVO_CBB_PRESENTATION.renderRuleSections(post.content||'',body=>api.formatBook(body,post.title||'Registro')):
-    api.formatBook(post.category==='Itens'?(window.ARQUIVO_CBB_PRESENTATION?.standardizeItem?.(post.content||'')||post.content||''):(post.content||''),post.title||'Registro'))+
-   '</div></div>';
+ function bodyMarkup(post){
+  const format=body=>api.formatBook(body,post.title||'Registro'),content=post.content||'';
+  // Publicações salvas pelo criador aparecem exatamente como foram escritas.
+  if(post.literal)return format(content);
+  if(['Classes','Raças'].includes(post.category)&&window.ARQUIVO_CBB_PRESENTATION?.renderRuleSections)
+   return window.ARQUIVO_CBB_PRESENTATION.renderRuleSections(content,format);
+  return format(post.category==='Itens'?(window.ARQUIVO_CBB_PRESENTATION?.standardizeItem?.(content)||content):content);
+ }
+ function abilityBody(post){
+  const presenter=window.ARQUIVO_CBB_PRESENTATION,display=presenter?.model?.(post,{warehouse:true});
+  const format=body=>api.formatBook(body,post.title||'Registro'),source=text(post.content);
+  if(!display)return format(source);
+  const meta=presenter.meta(display,{warehouse:true})+presenter.dice(display);
+  if(post.literal)return meta+format(source);
+  let shown=text(display.description);
+  if(display.pool?.kind==='dano'){
+   // Evita repetir o dano que já aparece em destaque.
+   const roll=Number(display.pool.count)+'d'+Number(display.pool.faces);
+   const alone=new RegExp('^\\s*>?\\s*(?:\\*\\*)?Dano(?:\\*\\*)?\\s*:\\s*\\+?\\s*'+roll+'\\.?\\s*$','i');
+   shown=shown.split(/\r?\n/).filter(line=>!alone.test(line)).join('\n');
+  }
+  return meta+presenter.resourceInfo(display)+(shown.trim()?format(shown):'')+presenter.extrasPanel(display,format);
+ }
+ function previewMarkup(post){
+  return isAbilityPost(post)?abilityBody({...post,literal:true}):bodyMarkup({...post,literal:true});
  }
  function visible(){
   const terms=fold(search).split(/\s+/).filter(Boolean);
@@ -159,7 +178,7 @@
   return ' data-drag-warehouse-id="'+esc(post.id)+'" data-drop-warehouse-id="'+esc(post.id)+
    '" data-drop-warehouse-category="'+esc(post.category||'Outros')+'"';
  }
- function isAbilityPost(post){return post.category==='Habilidades'||post.category==='Técnicas'}
+ function isAbilityPost(post){return !!tipos()?.isAbility(post.category)}
  function selectionButton(post){
   if(!api.master()||!bulkMode)return '';
   const checked=bulkSelected.has(post.id);
@@ -218,7 +237,6 @@
      const previous=overrides.get(post.id)||post;
      overrides.set(post.id,{...previous,published:actionType==='publish'});
     }
-    if(overrides.size>300){api.toast('Limite do Armazém','Máximo de 300 publicações personalizadas.',true);return}
     w.posts=[...overrides.values()];
    }
    if(openedPost&&ids.has(openedPost)&&actionType==='delete')openedPost=null;
@@ -227,86 +245,45 @@
    api.toast('Armazém atualizado',target.length+' '+(target.length===1?'publicação atualizada':'publicações atualizadas')+'.');
   });
  }
- function abilityCard(post){
-  const id=text(post.id||''),title=text(post.title||'Sem título'),tags=visibleTags(post);
-  const presenter=window.ARQUIVO_CBB_PRESENTATION;
-  const display=presenter?.model?.(post,{warehouse:true});
-  const source=text(post.content||'Sem descrição cadastrada.');
-  const fallbackCost=text(post.cost||'').trim()||'NÃO INFORMADO';
-  const category=text(post.category)==='Técnicas'?'TÉCNICA':'HABILIDADE';
-  // Somente na visualização, eliminar a repetição exata do dano exibido em destaque.
-  // O registro original permanece intacto e pode ser consultado sem formatação.
-  function formattedDescription(value,pool){
-   const content=String(value||'');
-   if(pool?.kind!=='dano')return content;
-   const count=Number(pool.count),faces=Number(pool.faces);
-   if(!Number.isInteger(count)||!Number.isInteger(faces)||count<1||count>50||faces<2||faces>100)return content;
-   const roll=count+'d'+faces;
-   const alone=new RegExp('^\\s*>?\\s*(?:\\*\\*)?Dano(?:\\*\\*)?\\s*:\\s*\\+?\\s*'+roll+'\\.?\\s*$','i');
-   const inline=new RegExp('\\s*>\\s*(?:\\*\\*)?Dano(?:\\*\\*)?\\s*:\\s*\\+?\\s*'+roll+'\\b\\.?','gi');
-   return content.split(/\r?\n/).map(line=>alone.test(line)?'':line.replace(inline,'').replace(/\.{2,}$/,'.')).filter(line=>line.trim()).join('\n').trim();
-  }
-  const displayed=formattedDescription(display?display.description:source,display?.pool);
-  return '<article class="ae-warehouse-post ae-wh-ability-post" id="warehousePost-'+esc(id)+'"'+dragPostAttrs(post)+'>'+
-   selectionButton(post)+'<div class="ae-wh-ability-main">'+
-    '<div class="ae-wh-ability-header"><h3 class="ae-wh-ability-title">'+esc(title)+'</h3></div>'+
-    (display?presenter.meta(display,{warehouse:true}):
-     '<div class="ae-ficha-ability-meta ae-unified-ability-meta"><span>'+category+'</span>'+
-     '<strong class="ae-ability-cost">'+esc(fallbackCost)+'</strong>'+
-     '<span class="ae-ability-phase">Fase: Conforme efeito</span></div>')+
-    (display?presenter.dice(display):'')+
-    (display?presenter.resourceInfo(display):'')+
-    '<div class="book-text ae-library-reading ae-wh-ability-description">'+(displayed?api.formatBook(displayed,title):'')+'</div>'+
-    (display?presenter.extrasPanel(display,body=>api.formatBook(body,title)):'')+
-    '<details class="ae-wh-unformatted"><summary>Ver sem formatação</summary><pre>'+esc(source)+'</pre></details>'+
-   '</div>'+
-   (tags.length?'<div class="ae-warehouse-tags ae-wh-ability-tags" aria-label="Tags">'+tags.map(tag=>
-    '<button type="button" class="'+(tagIsHidden(post,tag)?'is-hidden-tag':'')+'" data-warehouse-action="tag:'+encodeURIComponent(tag)+'" title="'+(tagIsHidden(post,tag)?'Tag oculta para jogadores: ':'Filtrar por ')+esc(tag)+'">#'+esc(tag)+(tagIsHidden(post,tag)?'<small> · SÓ MESTRE</small>':'')+'</button>').join('')+'</div>':'')+
-   (post.published===false&&api.master()?'<p class="ae-warehouse-draft">RASCUNHO · OCULTO PARA JOGADORES</p>':'')+
-   (api.master()?'<div class="ae-warehouse-actions ae-wh-ability-actions">'+
-    action('EDITAR','edit:'+encodeURIComponent(id))+dragPostButton(post)+
-    '<button type="button" class="btn small ae-wh-move" data-warehouse-action="move:'+encodeURIComponent(id)+':-1" aria-label="Mover '+esc(title)+' para cima" title="Mover para cima">↑</button>'+
-    '<button type="button" class="btn small ae-wh-move" data-warehouse-action="move:'+encodeURIComponent(id)+':1" aria-label="Mover '+esc(title)+' para baixo" title="Mover para baixo">↓</button></div>':'')+'</article>';
- } function cards(){
+ function tagButtons(post){
+  const tags=visibleTags(post);
+  return tags.length?'<div class="ae-warehouse-tags wh-tags" aria-label="Tags">'+tags.map(tag=>
+   '<button type="button" class="'+(tagIsHidden(post,tag)?'is-hidden-tag':'')+'" data-warehouse-action="tag:'+encodeURIComponent(tag)+'" title="'+(tagIsHidden(post,tag)?'Tag oculta para jogadores':'Filtrar por '+esc(tag))+'">'+esc(tag)+(tagIsHidden(post,tag)?' <small>(só mestre)</small>':'')+'</button>').join('')+'</div>':'';
+ }
+ function record(p){
+  const id=text(p.id||''),ability=isAbilityPost(p),opened=ability||openedPost===id,photo=safeImage(p.image);
+  const summary=text(p.summary).trim(),cost=text(p.cost).trim(),title=p.title||'Sem título';
+  const shape=['1x1','3x4'].includes(p.imageShape)?' data-shape="'+p.imageShape+'"':'';
+  const move=(dir,arrow,name)=>'<button type="button" class="btn small" data-warehouse-action="move:'+encodeURIComponent(id)+':'+dir+'" aria-label="Mover '+esc(title)+' para '+name+'" title="Mover para '+name+'">'+arrow+'</button>';
+  return '<article class="ae-warehouse-post ae-wh-record'+(opened?' is-open':'')+'" id="warehousePost-'+esc(id)+'"'+dragPostAttrs(p)+'>'+
+   selectionButton(p)+
+   '<header class="wh-head">'+
+    (photo?'<figure class="wh-pic"'+shape+'><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(photo)+'" alt="'+esc(title)+'"></figure>':'')+
+    '<div><h3>'+esc(title)+'</h3><p class="wh-meta">'+esc(p.category||'Outros')+(cost&&!ability?', '+esc(cost):'')+'</p>'+tagButtons(p)+'</div></header>'+
+   '<div class="wh-body">'+
+    (summary&&!ability?'<p class="wh-summary">'+esc(summary)+'</p>':'')+
+    (p.published===false&&api.master()?'<p class="ae-warehouse-draft">Rascunho, oculto para jogadores</p>':'')+
+    '<section id="warehouseBody-'+esc(id)+'" class="book-text ae-library-reading wh-text" aria-label="Detalhes de '+esc(title)+'"'+(opened?'':' hidden')+'>'+
+     (opened?(ability?abilityBody(p):bodyMarkup(p)):'')+'</section>'+
+    '<div class="wh-actions">'+
+     (ability?'':'<button type="button" class="btn small" data-warehouse-action="open:'+encodeURIComponent(id)+'" aria-expanded="'+opened+'" aria-controls="warehouseBody-'+esc(id)+'">'+(opened?'Recolher':'Ler completo')+'</button>')+
+     (api.master()?action('Editar','edit:'+encodeURIComponent(id))+dragPostButton(p)+move(-1,'↑','cima')+move(1,'↓','baixo'):'')+
+    '</div></div></article>';
+ }
+ function cards(){
   const found=visible();
   if(!found.length){
    const empty=!search.trim()&&selectedCategory==='Todas'&&!selectedTag;
    return '<div class="ae-warehouse-empty" role="status"><strong>'+
     (empty?'O Armazém ainda não possui publicações.':'Nenhuma publicação encontrada.')+'</strong><p>'+
-    (empty&&api.master()?'Crie a primeira publicação e organize o acervo.':'Experimente outra tag, categoria ou pesquisa.')+'</p>'+
-    (empty&&api.master()?action('+ NOVA PUBLICAÇÃO','edit:new','main'):'')+
-    (!empty?action('LIMPAR FILTROS','clear-filters','small'):'')+'</div>';
+    (empty&&api.master()?'Crie a primeira publicação.':'Experimente outra tag, categoria ou pesquisa.')+'</p>'+
+    (empty&&api.master()?action('Nova publicação','edit:new','main'):'')+
+    (!empty?action('Limpar filtros','clear-filters','small'):'')+'</div>';
   }
-  return found.map((p,index)=>{
-   const id=text(p.id||''),opened=openedPost===id,photo=safeImage(p.image);
-   const summary=text(p.summary).trim(),cost=text(p.cost).trim(),tags=visibleTags(p);
-   const category=text(p.category||'Outros');
-   if(isAbilityPost(p))return abilityCard(p);
-   const abbr=({Classes:'CL',Itens:'IT'})[category]||'AR';
-   return '<article class="ae-warehouse-post'+(opened?' is-open':'')+'" id="warehousePost-'+esc(id)+'"'+dragPostAttrs(p)+'>'+
-    selectionButton(p)+'<div class="ae-wh-post-accent" aria-hidden="true"></div>'+
-    '<div class="ae-wh-post-heading"><div class="ae-wh-post-id">'+
-    '<span class="ae-wh-kind">'+esc(category)+'</span></div>'+
-    (cost?'<span class="ae-warehouse-cost">'+esc(cost)+'</span>':'')+'</div>'+
-    '<div class="ae-wh-post-showcase">'+
-    (photo?'<figure class="ae-warehouse-image"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(photo)+'" alt="'+esc(p.title||'Imagem da publicação')+'"></figure>':
-    '<div class="ae-wh-emblem" aria-hidden="true"><span>'+abbr+'</span><small>魂</small></div>')+
-    '<div class="ae-wh-post-copy"><span class="ae-wh-file-label">ARQUIVO ESPIRITUAL / '+esc(category.toLocaleUpperCase('pt-BR'))+'</span>'+
-    '<h3>'+esc(p.title||'Sem título')+'</h3>'+
-    (summary?'<p class="ae-warehouse-summary">'+esc(summary)+'</p>':'<p class="ae-warehouse-summary ae-wh-summary-muted">Abra para consultar a descrição completa.</p>')+
-    '</div></div>'+
-    (tags.length?'<div class="ae-warehouse-tags" aria-label="Tags">'+tags.map(tag=>
-    '<button type="button" class="'+(tagIsHidden(p,tag)?'is-hidden-tag':'')+'" data-warehouse-action="tag:'+encodeURIComponent(tag)+'" title="'+(tagIsHidden(p,tag)?'Tag oculta para jogadores: ':'Filtrar por ')+esc(tag)+'">#'+esc(tag)+(tagIsHidden(p,tag)?'<small> · SÓ MESTRE</small>':'')+'</button>').join('')+'</div>':'')+
-    (p.published===false&&api.master()?'<p class="ae-warehouse-draft">RASCUNHO · OCULTO PARA JOGADORES</p>':'')+
-    '<div class="ae-warehouse-actions"><button type="button" class="btn small ae-wh-read-btn" data-warehouse-action="open:'+encodeURIComponent(id)+
-    '" aria-expanded="'+opened+'" aria-controls="warehouseBody-'+esc(id)+'">'+(opened?'RECOLHER REGISTRO':'CONSULTAR REGISTRO')+
-    '<span aria-hidden="true">'+(opened?'−':'+')+'</span></button>'+
-    (api.master()?action('EDITAR','edit:'+encodeURIComponent(id))+dragPostButton(p)+
-     '<button type="button" class="btn small ae-wh-move" data-warehouse-action="move:'+encodeURIComponent(id)+':-1" aria-label="Mover '+esc(p.title)+' para cima" title="Mover para cima">↑</button>'+
-     '<button type="button" class="btn small ae-wh-move" data-warehouse-action="move:'+encodeURIComponent(id)+':1" aria-label="Mover '+esc(p.title)+' para baixo" title="Mover para baixo">↓</button>':'')+'</div>'+
-    '<section id="warehouseBody-'+esc(id)+'" class="ae-wh-expanded" aria-label="Detalhes de '+esc(p.title||'Publicação')+'"'+(opened?'':' hidden')+'>'+
-    (opened?postDetail(p):'')+'</section></article>';
-  }).join('');
+  // A publicação aberta continua na lista mesmo que esteja além do primeiro lote.
+  const open=found.findIndex(p=>p.id===openedPost);if(open>=limit)limit=open+1;
+  return found.slice(0,limit).map(record).join('')+
+   (found.length>limit?'<div class="wh-more">'+action('Mostrar mais ('+(found.length-limit)+')','more')+'</div>':'');
  }
  function warehousePage(){
   const count=visible().length,w=warehouse();
@@ -351,143 +328,124 @@
   let id='';try{id=raw==='new'?'':decodeURIComponent(raw)}catch{return}
   const w=warehouse(),found=w.posts.find(p=>p.id===id);
   if(id&&!found)return;
-  const p=found||{title:'',category:w.categories[0],summary:'',content:'',image:'',cost:'',tags:'',published:true};
-  const single=isAbilityPost(p),technique=p.category==='Técnicas';
+  const start=selectedCategory!=='Todas'?selectedCategory:'Habilidades';
+  const p=found||{title:'',category:start,summary:'',content:'',image:'',cost:'',tags:'',published:true};
+  const grants=window.ARQUIVO_ORIGENS?.requirements?.(p)||p.grants||{};
+  const option=(value,label,current)=>'<option value="'+value+'"'+(current===value?' selected':'')+'>'+label+'</option>';
   api.modal(id?'EDITAR PUBLICAÇÃO':'NOVA PUBLICAÇÃO',
-   '<div class="ae-warehouse-editor ae-wh-simple-editor">'+
-    '<div class="ae-wh-editor-intro"><span>EDIÇÃO DO ACERVO</span><strong>'+ (id?'Atualize os detalhes do registro':'Crie um novo registro')+'</strong>'+
-    '<p>Preencha a identidade, a descrição e os detalhes opcionais da publicação.</p></div>'+
-    '<section class="ae-wh-editor-section" aria-label="Informações principais"><div class="ae-wh-editor-section-title"><span>01</span><strong>IDENTIDADE</strong></div>'+
-    '<label>Nome da publicação<input id="warehouseTitleInput" maxlength="100" required autofocus value="'+esc(p.title||'')+'" placeholder="Ex.: Especialista em Hohō"></label>'+
-    '<div class="ae-warehouse-editor-row"><label>Categoria<select id="warehouseCategoryInput">'+w.categories.map(c=>
-     '<option value="'+esc(c)+'"'+(p.category===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></label>'+
-    '<label>Visibilidade<select id="warehouseVisibilityInput"><option value="published"'+(p.published===false?'':' selected')+'>Publicado para jogadores</option>'+
-    '<option value="draft"'+(p.published===false?' selected':'')+'>Rascunho do mestre</option></select></label></div>'+
-    '<label id="warehouseSummaryField"'+(single?' hidden':'')+'><span id="warehouseSummaryLabel">'+(single?'Resumo (não utilizado nas habilidades)':'Resumo para o cartão')+'</span>'+
-     '<input id="warehouseSummaryInput" maxlength="280" value="'+esc(p.summary||'')+'" placeholder="'+
-     (single?'A descrição já aparece inteira no cartão':'O que esta publicação faz?')+'"></label>'+
-    '<div class="ae-wh-editor-grants" id="warehouseGrantFields"'+(single?'':' hidden')+'>'+
-     '<strong>CONCESSÃO AUTOMÁTICA</strong><p>Indique quais raças ou classes recebem esta habilidade automaticamente. Separe múltiplos nomes por vírgula.</p>'+
-     '<div class="ae-wh-editor-grants-grid"><label>Raças contempladas<input id="warehouseGrantRaces" maxlength="300" value="'+
-      esc((window.ARQUIVO_ORIGENS?.requirements?.(p).race||p.grants?.race||[]).join(', '))+'" placeholder="Ex.: Arrancar"></label>'+
-     '<label>Classes contempladas<input id="warehouseGrantClasses" maxlength="300" value="'+
-      esc((window.ARQUIVO_ORIGENS?.requirements?.(p).class||p.grants?.class||[]).join(', '))+'" placeholder="Ex.: Coração de Aço"></label></div></div>'+
-    '<div class="ae-wh-editor-tags"><label>Tags <span class="ae-wh-field-helper">Separe por vírgulas · máximo de 8</span>'+
-     '<input id="warehouseTagsInput" maxlength="220" value="'+esc(p.tags||'')+'" placeholder="Ex.: Mobilidade, Defesa, Hohō"></label>'+
-    '<div id="warehouseTagPreview" class="ae-wh-editor-tag-preview">'+parseTags(p.tags).map(t=>
-     '<button type="button" data-warehouse-editor="toggle-tag:'+encodeURIComponent(t)+'">#'+esc(t)+
-     ' <small>'+(tagIsHidden(p,t)?'OCULTA':'VISÍVEL')+'</small></button>').join('')+'</div>'+
-    '<p class="ae-wh-tag-visibility-help">Clique em uma tag para alternar entre visível e oculta aos jogadores.</p>'+
-    editorTagSuggestions(p.tags)+'</div></section>'+
-    '<section class="ae-wh-editor-section" aria-label="Descrição"><div class="ae-wh-editor-section-title"><span>02</span><strong>DESCRIÇÃO</strong></div>'+
-    '<div class="ae-warehouse-compose" aria-label="Editor da publicação">'+
-     '<div class="ae-warehouse-compose-heading"><strong id="warehouseContentHeading">'+
-      (single?(technique?'DESCRIÇÃO DA TÉCNICA':'DESCRIÇÃO DA HABILIDADE'):'CONTEÚDO DA PUBLICAÇÃO')+
-      '</strong><small>Escrita e pré-visualização</small></div>'+
-     '<div class="ae-warehouse-editor-toolbar" role="toolbar" aria-label="Formatar publicação">'+
-     '<button type="button" data-warehouse-editor="format:bold" title="Negrito (Ctrl+B)"><b>B</b></button>'+
-     '<button type="button" data-warehouse-editor="format:italic" title="Itálico (Ctrl+I)"><em>I</em></button>'+
-     '<button type="button" data-warehouse-editor="format:heading">TÍTULO</button>'+
-     '<button type="button" data-warehouse-editor="format:list">LISTA</button>'+
-     '<button type="button" data-warehouse-editor="format:quote">CITAÇÃO</button>'+
-     '<label>COR <input id="warehouseEditorColor" type="color" value="#39D6F4" aria-label="Cor do trecho selecionado"></label>'+
-     '<button type="button" data-warehouse-editor="format:color">COLORIR</button></div>'+
-     '<div class="ae-warehouse-compose-templates"><label>MODELO<select id="warehouseEditorTemplate">'+
-      '<option value="ability">Habilidade / técnica</option><option value="class">Classe</option>'+
-      '<option value="item">Item</option><option value="rule">Regra / mecânica</option></select></label>'+
-     '<button type="button" class="btn small" data-warehouse-editor="insert-template">INSERIR MODELO</button>'+
-     '<label>DADO<select id="warehouseEditorDie">'+[4,6,8,10,12,14,16,18,20].map(n=>
-       '<option value="'+n+'">d'+n+'</option>').join('')+'</select></label>'+
-     '<button type="button" class="btn small" data-warehouse-editor="insert-die">INSERIR DADO</button>'+
-     '<label>TIPO<select id="warehouseEditorResourceKind" aria-label="Tipo de representação"><option value="barra">Barra</option><option value="marca">Marca</option><option value="contador">Contador</option><option value="sequencia">Sequência</option></select></label>'+
-      '<label>MARCAS<input id="warehouseEditorBarFilled" type="number" min="0" max="20" step="1" value="1" aria-label="Marcas preenchidas"></label>'+
-     '<label>DE<input id="warehouseEditorBarTotal" type="number" min="1" max="20" step="1" value="3" aria-label="Total de marcas"></label>'+
-     '<button type="button" class="btn small" data-warehouse-editor="insert-bar" title="Insere barra, marca, contador ou sequência visual no texto">INSERIR RECURSO</button></div>'+
-     '<div class="ae-warehouse-compose-grid"><div class="ae-warehouse-compose-source">'+
-     '<label for="warehouseContentInput"><span id="warehouseContentLabel">'+
-      (single?(technique?'Descrição da técnica':'Descrição da habilidade'):'Texto completo')+'</span>'+
-      '<textarea id="warehouseContentInput" rows="14" maxlength="20000" spellcheck="false" aria-describedby="warehouseEditorHint" placeholder="'+
-      (single?'Descreva apenas como funciona a '+(technique?'técnica':'habilidade')+'. Custo e fase têm campos próprios.':
-       '## Descrição\n\nExplique o funcionamento da publicação.')+'">'+esc(p.content||'')+'</textarea></label>'+
-     '<p id="warehouseEditorHint" class="ae-cat-help">Selecione o texto para aplicar formatação. Ctrl+B e Ctrl+I também funcionam.</p></div>'+
-     '<div class="ae-warehouse-compose-preview"><strong id="warehousePreviewHeading">'+
-      (single?(technique?'EFEITO DA TÉCNICA':'EFEITO DA HABILIDADE'):'COMO SERÁ EXIBIDO')+'</strong>'+
-     '<div class="book-text ae-library-reading" id="aeWarehouseEditorPreview" aria-live="polite">'+api.formatBook(p.content||'')+'</div></div></div>'+
-     '<p class="ae-warehouse-editor-status" id="warehouseEditorStats" role="status">'+text(p.content||'').length+' caracteres · '+
-      text(p.content||'').trim().split(/\s+/).filter(Boolean).length+' palavras</p></div></section>'+
-    '<details id="warehouseAdvancedSection" class="ae-wh-editor-advanced"'+((single||p.cost||p.image)?' open':'')+'><summary><span class="ae-wh-adv-number">03</span>'+
-     '<span><strong>DETALHES ADICIONAIS</strong><small id="warehouseAdvancedHint">'+
-      (single?'Custo e fase':'Opcional · custo e imagem')+'</small></span>'+
-     '<span class="ae-wh-advanced-chevron" aria-hidden="true">⌄</span></summary>'+
-     '<div class="ae-wh-editor-advanced-body"><label>Custo ou referência<input id="warehouseCostInput" maxlength="45" value="'+esc(p.cost||'')+'" placeholder="Ex.: 2 ALMA · Sem custo"></label>'+
-     '<label id="warehousePhaseField"'+(single?'':' hidden')+'>Fase de utilização<select id="warehousePhaseInput">'+
-      '<option value=""'+(!p.phase?' selected':'')+'>Automática (conforme descrição)</option>'+
-      [['preparacao','Preparação'],['distancia','Distância'],['duelo','Duelo'],['desfecho','Desfecho']].map(([id,name])=>
-       '<option value="'+id+'"'+(p.phase===id?' selected':'')+'>'+name+'</option>').join('')+
-      '</select></label>'+
-     '<p id="warehousePhaseHelp" class="ae-wh-editor-phase-hint"'+(single?'':' hidden')+'>Selecione a fase quando ela for fixa. Efeitos condicionais podem continuar automáticos.</p>'+
-     '<div class="ae-warehouse-image-field" id="warehouseImageField"'+(single?' hidden':'')+'>'+
-      '<div class="ae-wh-image-editor"><div class="ae-wh-image-thumbnail" id="warehouseImagePreview" aria-live="polite">'+
-       (safeImage(p.image)?'<img src="'+esc(safeImage(p.image))+'" alt="Miniatura atual" loading="lazy">':'<span>CL</span>')+
-       '</div><div class="ae-wh-image-fields"><label>Foto ou GIF para o quadrado pequeno'+
-       '<input id="warehouseImageFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp"></label>'+
-       '<p>GIF animado até 200 KB; fotos serão reduzidas para a miniatura.</p>'+
-       '<label>Ou cole uma URL HTTPS<input id="warehouseImageInput" type="url" maxlength="1200" value="'+esc(/^https:\/\//.test(p.image||'')?p.image:'')+
-       '" placeholder="https://.../imagem.gif"></label>'+
-       '<button type="button" class="btn small" data-warehouse-editor="remove-image">REMOVER ILUSTRAÇÃO</button>'+
-       '</div></div></div>'+
-     '</div></details></div>',
+   '<div class="ae-warehouse-editor wh-maker">'+
+   '<div class="wh-types" role="group" aria-label="O que você vai criar">'+w.categories.map(c=>
+     '<button type="button" data-wh-type="'+esc(c)+'" aria-pressed="'+(c===p.category)+'">'+esc(c)+'</button>').join('')+
+     '<button type="button" class="wh-new-type" data-warehouse-action="new-type">Nova categoria</button></div>'+
+   '<div class="wh-new" id="whNewType" hidden><label>Nome<input id="whNewName" maxlength="30" placeholder="Ex.: Zanpakutō"></label>'+
+     '<label>Funciona como<select id="whNewKind">'+Object.entries(tipos().KINDS).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select></label>'+
+     '<button type="button" class="btn small" data-warehouse-action="add-type">Criar</button></div>'+
+   '<select id="warehouseCategoryInput" hidden>'+w.categories.map(c=>option(esc(c),esc(c),esc(p.category))).join('')+'</select>'+
+   '<div class="wh-cols"><div class="wh-form">'+
+    '<label>Nome<input id="warehouseTitleInput" maxlength="100" required autofocus value="'+esc(p.title||'')+'"></label>'+
+    '<div class="wh-row"><label>Custo<input id="warehouseCostInput" maxlength="45" value="'+esc(p.cost||'')+'" placeholder="Ex.: 2 ALMA"></label>'+
+     '<label>Visibilidade<select id="warehouseVisibilityInput">'+option('published','Publicado',p.published===false?'draft':'published')+option('draft','Rascunho',p.published===false?'draft':'published')+'</select></label>'+
+     '<label id="warehousePhaseField">Fase<select id="warehousePhaseInput">'+option('','Automática',p.phase||'')+
+      [['preparacao','Preparação'],['distancia','Distância'],['duelo','Duelo'],['desfecho','Desfecho']].map(([v,n])=>option(v,n,p.phase||'')).join('')+'</select></label></div>'+
+    '<div class="wh-modes" role="group" aria-label="Como escrever"><button type="button" data-wh-mode="fields">Preencher campos</button><button type="button" data-wh-mode="free">Texto livre</button></div>'+
+    '<p class="wh-note" id="whModeNote" role="status"></p>'+
+    '<div id="whFields"></div>'+
+    '<div id="whFree" hidden><div class="ae-warehouse-editor-toolbar" role="toolbar" aria-label="Formatar">'+
+      [['h1','Título'],['heading','Subtítulo'],['h3','Seção menor'],['bold','Negrito'],['italic','Itálico'],['field','Campo'],['list','Lista'],['table','Tabela'],['quote','Citação']].map(([k,n])=>
+       '<button type="button" data-warehouse-editor="format:'+k+'">'+n+'</button>').join('')+
+      '<label>Cor <input id="warehouseEditorColor" type="color" value="#FF6B6B"></label><button type="button" data-warehouse-editor="format:color">Colorir</button></div>'+
+     '<label>Texto<textarea id="warehouseContentInput" rows="16" maxlength="60000">'+esc(p.content||'')+'</textarea></label></div>'+
+    '<details class="wh-block"><summary>Dados e recursos no texto</summary><div class="wh-inserts">'+
+     '<label>Dado<select id="warehouseEditorDie">'+[4,6,8,10,12,14,16,18,20].map(n=>'<option value="'+n+'">d'+n+'</option>').join('')+'</select></label>'+
+     '<button type="button" class="btn small" data-warehouse-editor="insert-die">Inserir dado</button>'+
+     '<label>Recurso<select id="warehouseEditorResourceKind"><option value="barra">Barra</option><option value="marca">Marca</option><option value="contador">Contador</option><option value="sequencia">Sequência</option></select></label>'+
+     '<label>Preenchidas<input id="warehouseEditorBarFilled" type="number" min="0" max="20" value="1"></label>'+
+     '<label>De<input id="warehouseEditorBarTotal" type="number" min="1" max="20" value="3"></label>'+
+     '<button type="button" class="btn small" data-warehouse-editor="insert-bar">Inserir recurso</button></div>'+
+     '<p class="wh-note">Entra no texto livre, onde estiver o cursor.</p></details>'+
+    '<fieldset class="wh-block"><legend>Imagem</legend><div class="wh-image"><div class="wh-pic" id="warehouseImagePreview" aria-live="polite"></div><div>'+
+     '<label>Proporção<select id="warehouseShapeInput">'+option('1x1','Quadrada (1:1)',p.imageShape||'1x1')+option('3x4','Retrato (3:4)',p.imageShape||'1x1')+'</select></label>'+
+     '<label>Arquivo<input id="warehouseImageFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp"></label>'+
+     '<label>Enquadramento<input id="warehouseImageFocus" type="range" min="0" max="100" value="50"></label>'+
+     '<label>Ou um endereço HTTPS<input id="warehouseImageInput" type="url" maxlength="1200" value="'+esc(/^https:\/\//.test(p.image||'')?p.image:'')+'"></label>'+
+     '<button type="button" class="btn small" data-warehouse-editor="remove-image">Remover imagem</button></div></div></fieldset>'+
+    '<label id="warehouseSummaryField">Resumo que aparece na lista<input id="warehouseSummaryInput" maxlength="280" value="'+esc(p.summary||'')+'"></label>'+
+    '<div id="warehouseGrantFields" class="wh-row"><label>Raças que recebem<input id="warehouseGrantRaces" maxlength="300" value="'+esc((grants.race||[]).join(', '))+'"></label>'+
+     '<label>Classes que recebem<input id="warehouseGrantClasses" maxlength="300" value="'+esc((grants.class||[]).join(', '))+'"></label></div>'+
+    '<label>Tags, separadas por vírgula<input id="warehouseTagsInput" maxlength="220" value="'+esc(p.tags||'')+'"></label>'+
+    '<div id="warehouseTagPreview" class="ae-wh-editor-tag-preview"></div>'+editorTagSuggestions(p.tags)+
+   '</div><div class="wh-preview"><p class="wh-note">Prévia</p><div class="book-text ae-library-reading wh-text" id="aeWarehouseEditorPreview" aria-live="polite"></div>'+
+     '<p class="wh-note" id="warehouseEditorStats" role="status"></p></div></div></div>',
    [['SALVAR PUBLICAÇÃO','warehouse-save','main'],...(found?[['EXCLUIR','warehouse-delete','danger']]:[]),['CANCELAR','closeModal','small']]);
-  document.getElementById('dialogRoot').dataset.warehouseId=id;
+  const root=document.getElementById('dialogRoot');
+  root.dataset.warehouseId=id;
+  root.querySelector('.dialog')?.classList.add('wh-dialog');
   window.ARQUIVO_EDITOR_ARMAZEM?.beginEdit?.(p);
-  /* Os botões do modal são criados pelo aplicativo; redirecionamento no capturador abaixo. */
+  tipos().begin(p.category);
  }
- function savePost(){
+ function newType(){
+  const box=document.getElementById('whNewType');if(!box)return;
+  box.hidden=!box.hidden;if(!box.hidden)document.getElementById('whNewName').focus();
+ }
+ function addType(){
   if(!api.master())return;
-  const id=document.getElementById('dialogRoot').dataset.warehouseId||'',w=writable();
+  const name=text(document.getElementById('whNewName')?.value).trim().replace(/\s+/g,' ');
+  const kind=document.getElementById('whNewKind')?.value;
+  if(!name||name.length>30||/["<>&]/.test(name)||fold(name)==='todas'||warehouse().categories.some(c=>fold(c)===fold(name))){
+   api.toast('Nome inválido','Use um nome novo, com até 30 caracteres.',true);return;
+  }
+  const w=writable();w.categories.push(name);(w.categoryKinds??={})[name]=kind;api.save();
+  const select=document.getElementById('warehouseCategoryInput');
+  select.add(new Option(name,name));
+  const button=document.createElement('button');button.type='button';button.dataset.whType=name;button.textContent=name;
+  document.querySelector('.wh-new-type').before(button);
+  document.getElementById('whNewType').hidden=true;
+  button.click();
+ }
+ let saving=false;
+ async function savePost(){
+  if(!api.master()||saving)return;
+  const root=document.getElementById('dialogRoot'),id=root.dataset.warehouseId||'';
   const get=id=>text(document.getElementById(id)?.value).trim();
   const title=get('warehouseTitleInput'),content=get('warehouseContentInput'),category=get('warehouseCategoryInput');
-  const previous=w.posts.find(p=>p.id===id),defaultPost=warehouse().posts.find(p=>p.id===id);
-  const selectedImage=isAbilityPost({category})?'':window.ARQUIVO_EDITOR_ARMAZEM?.imageValue?.();
-  const image=selectedImage===undefined?(get('warehouseImageInput')||text(previous?.image??defaultPost?.image??'')):selectedImage;
-  if(image===null){api.toast('Imagem em processamento','Conclua a seleção da miniatura antes de salvar.',true);return}
+  const tags=parseTags(get('warehouseTagsInput')),joinedTags=tags.join(', ');
+  let image=window.ARQUIVO_EDITOR_ARMAZEM?.imageValue?.();
+  if(image===null){api.toast('Imagem em processamento','Aguarde um instante e salve de novo.',true);return}
   if(!title||title.length>100){api.toast('Título obrigatório','Informe até 100 caracteres.',true);return}
-  if(!content){api.toast('Conteúdo obrigatório','Escreva o conteúdo da publicação.',true);return}
-  if(!w.categories.includes(category)){api.toast('Categoria inválida','Selecione uma categoria ativa.',true);return}
-  if(image&&!safeImage(image)){api.toast('Imagem inválida','Use uma URL HTTPS ou uma foto/GIF de tamanho reduzido.',true);return}
-  if(!id&&w.posts.length>=300){api.toast('Limite do Armazém','Máximo de 300 publicações.',true);return}
-  if(id&&!previous&&!defaultPost)return;
-  const tags=parseTags(get('warehouseTagsInput'));
-  const joinedTags=tags.join(', ');
-  const hiddenTags=window.ARQUIVO_EDITOR_ARMAZEM?.readHiddenTags?.(tags)||
-   (Array.isArray(previous?.hiddenTags)?previous.hiddenTags:[]).filter(x=>tags.some(t=>fold(t)===fold(x)));
+  if(!content){api.toast('Conteúdo obrigatório','Preencha ao menos um campo.',true);return}
+  if(!warehouse().categories.includes(category)){api.toast('Categoria inválida','Selecione uma categoria.',true);return}
   if(joinedTags.length>200){api.toast('Tags extensas','Reduza os nomes ou o número de tags.',true);return}
-  const newPhase=get('warehousePhaseInput');
-  if(isAbilityPost({category})&&!['','preparacao','distancia','duelo','desfecho'].includes(newPhase)){
-   api.toast('Fase inválida','Selecione uma das fases oficiais.',true);return;
+  const newPhase=get('warehousePhaseInput'),shape=get('warehouseShapeInput'),summary=get('warehouseSummaryInput').slice(0,280);
+  const cost=get('warehouseCostInput').slice(0,45),published=get('warehouseVisibilityInput')!=='draft';
+  const hidden=window.ARQUIVO_EDITOR_ARMAZEM?.readHiddenTags?.(tags);
+  const parseGrants=value=>value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,15);
+  const grants={race:parseGrants(get('warehouseGrantRaces')),class:parseGrants(get('warehouseGrantClasses'))};
+  if(image&&!safeImage(image)){api.toast('Imagem inválida','Use um endereço HTTPS ou um arquivo menor.',true);return}
+  if(image&&image.startsWith('data:')){
+   saving=true;
+   try{image=await window.ARQUIVO_EDITOR_ARMAZEM.publishImage(image)}finally{saving=false}
+   // O formulário pode ter sido fechado durante o envio.
+   if(!document.getElementById('warehouseTitleInput')||(root.dataset.warehouseId||'')!==id)return;
   }
-  const selectedVisibility=document.getElementById('warehouseVisibilityInput')?.value;
-  const published=selectedVisibility?selectedVisibility==='published':!!document.getElementById('warehousePublishedInput')?.checked;
+  const w=writable(),previous=w.posts.find(p=>p.id===id),defaultPost=warehouse().posts.find(p=>p.id===id);
+  if(id&&!previous&&!defaultPost)return;
   let entry={...(defaultPost||{}),...(previous||{}),id:previous?.id||defaultPost?.id||api.uid(),title,category,
-   summary:get('warehouseSummaryInput').slice(0,280),image,cost:get('warehouseCostInput').slice(0,45),
-   tags:joinedTags,hiddenTags,content:content.slice(0,20000),published};
-  if(isAbilityPost(entry)){
-   entry.phase=newPhase;
-   entry.content=window.ARQUIVO_CBB_PRESENTATION?.standardize?.(entry.content)||entry.content;
-   const parseGrants=value=>value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,15);
-   entry.grants={race:parseGrants(get('warehouseGrantRaces')),class:parseGrants(get('warehouseGrantClasses'))};
-  }else{delete entry.grants;delete entry.phase;
-   if(['Classes','Raças'].includes(entry.category))entry.content=window.ARQUIVO_CBB_PRESENTATION?.standardizeRuleSections?.(entry.content)||entry.content;
-   if(entry.category==='Itens')entry.content=window.ARQUIVO_CBB_PRESENTATION?.standardizeItem?.(entry.content)||entry.content;
-  }
+   summary,image:image||'',imageShape:shape,cost,tags:joinedTags,
+   hiddenTags:hidden||(previous?.hiddenTags||[]).filter(x=>tags.some(t=>fold(t)===fold(x))),
+   content:content.slice(0,60000),published,literal:true};
+  if(isAbilityPost(entry)){entry.phase=newPhase;entry.grants=grants}
+  else{delete entry.grants;delete entry.phase}
   entry=alignLegacyPortaVoz(entry);
-  // Não levar o esquema aposentado do HUD para publicações editadas.
   delete entry.bars;
-  if(previous){Object.assign(previous,entry);delete previous.bars}
+  // Recursos de classe já publicados continuam valendo se o texto não mudou.
+  const oldBars=(previous||defaultPost)?.bars;
+  if(oldBars&&(previous||defaultPost).content===entry.content)entry.bars=oldBars;
+  if(previous){Object.assign(previous,entry);if(!entry.bars)delete previous.bars}
   else w.posts.unshift(entry);
   w.hiddenPosts=w.hiddenPosts.filter(key=>key!==entry.id);
   openedPost=entry.id;selectedCategory='Todas';selectedTag='';search='';
-  api.save();api.closeModal();api.render();api.toast('Publicação salva',title);
+  if(api.save()===false)return;
+  api.closeModal();api.render();api.toast('Publicação salva',title);
  }
  function removePost(){
   if(!api.master())return;
@@ -512,14 +470,14 @@
   if(!api.master())return;
   api.modal('CATEGORIAS DO ARMAZÉM','<div class="ae-warehouse-editor">'+
    '<p class="subtitle">Uma categoria por linha. Para excluir uma categoria, primeiro reclassifique suas publicações.</p>'+
-   '<label>Categorias<textarea id="warehouseCategoriesInput" rows="9" maxlength="1000">'+esc(warehouse().categories.join('\n'))+'</textarea></label></div>',
+   '<label>Categorias<textarea id="warehouseCategoriesInput" rows="12">'+esc(warehouse().categories.join('\n'))+'</textarea></label></div>',
    [['SALVAR CATEGORIAS','warehouse-save-categories','main'],['CANCELAR','closeModal','small']]);
  }
  function saveCategories(){
   if(!api.master())return;
   const items=text(document.getElementById('warehouseCategoriesInput')?.value).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  if(!items.length||items.length>25||items.some(x=>x.length>30)){
-   api.toast('Categorias inválidas','De 1 a 25 categorias, com até 30 caracteres cada.',true);return;
+  if(!items.length||items.some(x=>x.length>30||/["<>&]/.test(x))){
+   api.toast('Categorias inválidas','Até 30 caracteres cada, sem aspas ou sinais de código.',true);return;
   }
   if(new Set(items.map(s=>s.toLocaleLowerCase('pt-BR'))).size!==items.length||items.some(x=>x.toLocaleLowerCase('pt-BR')==='todas')){
    api.toast('Nome duplicado','Não repita nomes nem use "Todas".',true);return;
@@ -557,6 +515,10 @@
   if(type==='bulk-publish'||type==='bulk-draft'||type==='bulk-delete'){
    runBulk(type.slice(5));return;
   }
+  if(type==='more'){limit+=PAGE;refresh();return}
+  if(type==='new-type'){newType();return}
+  if(type==='add-type'){addType();return}
+  if(['tag','category','clear-filters','status'].includes(type))limit=PAGE;
   if(type==='edit')edit(parts.join(':'));
   if(type==='save')savePost();
   if(type==='delete')removePost();
@@ -598,16 +560,12 @@
   }
  },true);
  document.addEventListener('input',event=>{
-  if(event.target.id==='warehouseSearch'){search=event.target.value;refresh()}
+  if(event.target.id==='warehouseSearch'){search=event.target.value;limit=PAGE;openedPost=null;refresh()}
  });
  document.addEventListener('change',event=>{
   if(event.target.id==='warehouseCategorySelect'){
    selectedCategory=event.target.value;openedPost=null;refresh();
   }
-  if(event.target.id==='warehouseCategoryInput'){
-   const field=document.getElementById('warehouseImageField');
-   if(field)field.hidden=!warehouseAllowsImage(event.target.value);
-  }
  });
- window.ARQUIVO_SECOES={get active(){return active},set active(value){if(['book1','book2','warehouse'].includes(value))active=value},shelf,warehousePage,select,warehouse,getPost:id=>posts().find(p=>p.id===id),refresh,parseTags};
+ window.ARQUIVO_SECOES={get active(){return active},set active(value){if(['book1','book2','warehouse'].includes(value))active=value},shelf,warehousePage,select,warehouse,getPost:id=>posts().find(p=>p.id===id),refresh,parseTags,previewMarkup};
 })();

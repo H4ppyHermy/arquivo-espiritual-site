@@ -25,7 +25,7 @@
  function requirements(post){
   const grants=post.grants&&typeof post.grants==='object'?post.grants:{};
   const race=values(grants.race),kind=values(grants.class);
-  if(!Object.hasOwn(grants,'race')&&(post.category==='Habilidades'||post.category==='Técnicas')){
+  if(!Object.hasOwn(grants,'race')&&window.ARQUIVO_CRIADOR?.isAbility(post.category)){
    const tags=values(post.tags),racial=tags.some(t=>fold(t)==='racial');
    if(racial)for(const tag of tags){
     if(['racial','livre','habilidade','tecnica'].includes(fold(tag)))continue;
@@ -73,7 +73,7 @@
   const raceName=text(sheet?.race).trim(),className=text(sheet?.className).trim();
   const race=catalog.find(p=>p.category==='Raças'&&fold(p.title)===fold(raceName));
   const kind=catalog.find(p=>p.category==='Classes'&&fold(p.title)===fold(className));
-  const traits=catalog.filter(p=>p.category==='Habilidades'||p.category==='Técnicas');
+  const traits=catalog.filter(p=>window.ARQUIVO_CRIADOR?.isAbility(p.category));
   return {
    race:raceName?{title:raceName,content:text(race?.content).trim(),
     traits:traits.filter(p=>requirements(p).race.some(x=>fold(x)===fold(raceName)))}:null,

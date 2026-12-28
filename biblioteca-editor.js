@@ -9,7 +9,7 @@
  function beginEdit(post={}){
   editActive=true;
   hiddenDraft=new Set((Array.isArray(post.hiddenTags)?post.hiddenTags:[]).map(fold));
-  imageDraft=String(post.image||'');
+  imageDraft=String(post.image||'');source=null;
   imageBusy=false;
   updateTagPreview();updateImagePreview();updateCategoryForm();editorUpdatePreview();
  }
@@ -26,9 +26,9 @@
  function updateImagePreview(){
   const target=document.getElementById('warehouseImagePreview');if(!target)return;
   const src=imageValue()||'';
-  const valid=/^https:\/\/[^\s"'<>]+$/i.test(src)||
-    /^data:image\/(?:gif|png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(src);
-  target.innerHTML=valid?'<img alt="Miniatura selecionada" src="'+api.esc(src)+'">':'<span>CL</span>';
+  const valid=/^https:\/\/[^\s"'<>]+$/i.test(src)||/^data:image\/(?:gif|png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(src);
+  target.dataset.shape=document.getElementById('warehouseShapeInput')?.value||'1x1';
+  target.innerHTML=valid?'<img alt="Imagem escolhida" src="'+api.esc(src)+'">':'<span>Sem imagem</span>';
  }
  function toggleTag(raw){
   let name='';try{name=decodeURIComponent(raw)}catch{return}
@@ -39,49 +39,60 @@
   else hiddenDraft.add(key);
   updateTagPreview();
  }
- async function readImageFile(file){
-  if(!file)return;
-  if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type))throw Error('Use JPG, PNG, WebP ou GIF.');
-  if(!file.size||file.size>8*1024*1024)throw Error('O arquivo precisa ter até 8 MB.');
-  if(file.type==='image/gif'&&file.size>200000)throw Error('Para preservar a animação, escolha um GIF de até 200 KB.');
-  const raw=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();
-   reader.onload=()=>resolve(String(reader.result||''));
-   reader.onerror=()=>reject(Error('Falha ao ler a imagem.'));
-   reader.readAsDataURL(file);
-  });
-  if(file.type==='image/gif')return raw;
-  const img=new Image();
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Imagem inválida.'));img.src=raw});
-  if(!img.naturalWidth||!img.naturalHeight)throw Error('A imagem não possui dimensões válidas.');
-  const scale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
-  const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Processamento de imagem indisponível.');
-  ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  let result=canvas.toDataURL('image/webp',.74);
-  if(!result.startsWith('data:image/webp'))result=canvas.toDataURL('image/jpeg',.72);
-  return result;
+ let source=null;
+ /* Recorta em 1:1 ou 3:4 e reduz. GIF fica inteiro para manter a animação. */
+ function crop(){
+  if(!source)return;
+  const [w,h]=(document.getElementById('warehouseShapeInput')?.value==='3x4')?[420,560]:[420,420];
+  const focus=Number(document.getElementById('warehouseImageFocus')?.value??50)/100;
+  const scale=Math.max(w/source.naturalWidth,h/source.naturalHeight),sw=w/scale,sh=h/scale;
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  ctx.drawImage(source,(source.naturalWidth-sw)*focus,(source.naturalHeight-sh)*focus,sw,sh,0,0,w,h);
+  let result=canvas.toDataURL('image/webp',.8);
+  if(!result.startsWith('data:image/webp'))result=canvas.toDataURL('image/jpeg',.8);
+  imageDraft=result;updateImagePreview();
  }
+ const read=(blob)=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result||''));
+  reader.onerror=()=>reject(Error('Falha ao ler a imagem.'));
+  reader.readAsDataURL(blob);
+ });
  async function setPhotoFile(file){
-  if(!file)return;
-  if(imageBusy)return;
+  if(!file||imageBusy)return;
   imageBusy=true;
-  const previous=imageDraft;
   try{
-   const data=await readImageFile(file);
-   if(data.length>340000)throw Error('A miniatura excede o limite. Escolha uma imagem menor.');
-   imageDraft=data;
-   const input=document.getElementById('warehouseImageInput');if(input)input.value='';
-   api.toast('Miniatura selecionada','Foto ou GIF será incluído ao salvar a publicação.');
-  }catch(error){
-   imageDraft=previous;
-   api.toast('Falha na miniatura',error.message,true);
-  }finally{imageBusy=false;updateImagePreview()}
+   if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type))throw Error('Use JPG, PNG, WebP ou GIF.');
+   if(!file.size||file.size>8*1024*1024)throw Error('O arquivo precisa ter até 8 MB.');
+   if(file.type==='image/gif'&&file.size>200000)throw Error('Para manter a animação, use um GIF de até 200 KB.');
+   const raw=await read(file),input=document.getElementById('warehouseImageInput');
+   const img=new Image();
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Imagem inválida.'));img.src=raw});
+   if(input)input.value='';
+   // Sugere a proporção pela própria foto.
+   const shape=document.getElementById('warehouseShapeInput');
+   if(shape)shape.value=img.naturalHeight>img.naturalWidth*1.15?'3x4':'1x1';
+   imageBusy=false;
+   if(file.type==='image/gif'){source=null;imageDraft=raw;updateImagePreview()}
+   else{source=img;crop()}
+  }catch(error){api.toast('Falha na imagem',error.message,true)}
+  finally{imageBusy=false}
+ }
+ /* Envia ao armazenamento do site; sem ele, a imagem segue junto do registro. */
+ async function publishImage(data){
+  const upload=window.ARQUIVO_SYNC?.uploadWarehouseImage;
+  if(!upload||!window.ARQUIVO_SYNC.state.enabled)return data;
+  try{return await upload(fetchData(data))}
+  catch(error){api.toast('Imagem salva junto do registro','Para não pesar o site, rode o arquivo sql/ae_armazem_imagens.sql no Supabase.',true);return data}
+ }
+ function fetchData(data){
+  const [head,body]=data.split(','),bytes=atob(body),out=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++)out[i]=bytes.charCodeAt(i);
+  return new Blob([out],{type:head.slice(5,head.indexOf(';'))});
  }
  function removeImage(){
-  imageDraft='';
+  imageDraft='';source=null;
   const input=document.getElementById('warehouseImageInput');if(input)input.value='';
   const file=document.getElementById('warehouseImageFile');if(file)file.value='';
   updateImagePreview();
@@ -89,59 +100,21 @@
 
  function updateCategoryForm(){
   const category=document.getElementById('warehouseCategoryInput')?.value||'';
-  const single=category==='Habilidades'||category==='Técnicas',technique=category==='Técnicas';
-  const field=document.getElementById('warehouseImageField');
-  if(field)field.hidden=single;
-  const grants=document.getElementById('warehouseGrantFields');
-  if(grants)grants.hidden=!single;
-  for(const id of ['warehousePhaseField','warehousePhaseHelp']){
-   const node=document.getElementById(id);if(node)node.hidden=!single;
+  const single=!!window.ARQUIVO_CRIADOR?.isAbility(category);
+  for(const [id,show] of [['warehouseGrantFields',single],['warehousePhaseField',single],['warehouseSummaryField',!single]]){
+   const node=document.getElementById(id);if(node)node.hidden=!show;
   }
-  const summaryField=document.getElementById('warehouseSummaryField');
-  if(summaryField)summaryField.hidden=single;
-  const advanced=document.getElementById('warehouseAdvancedSection');
-  if(advanced&&single)advanced.open=true;
-  const change=(id,value)=>{const element=document.getElementById(id);if(element)element.textContent=value};
-  change('warehouseSummaryLabel',single?'Resumo (não utilizado nas habilidades)':'Resumo para o cartão');
-  change('warehouseContentHeading',single?(technique?'DESCRIÇÃO DA TÉCNICA':'DESCRIÇÃO DA HABILIDADE'):'CONTEÚDO DA PUBLICAÇÃO');
-  change('warehouseContentLabel',single?(technique?'Descrição da técnica':'Descrição da habilidade'):'Texto completo');
-  change('warehousePreviewHeading',single?(technique?'EFEITO DA TÉCNICA':'EFEITO DA HABILIDADE'):'COMO SERÁ EXIBIDO');
-  change('warehouseAdvancedHint',single?'Custo e fase':'Opcional · custo e imagem');
-  const summary=document.getElementById('warehouseSummaryInput');
-  if(summary)summary.placeholder=single?'A descrição já aparece inteira no cartão':'O que esta publicação faz?';
-  const area=document.getElementById('warehouseContentInput');
-  if(area)area.placeholder=single?
-   'Descreva apenas como funciona a '+(technique?'técnica':'habilidade')+'. Custo e fase têm campos próprios.':
-   '## Descrição\n\nExplique o funcionamento da publicação.';
  }
-
  function editorUpdatePreview(){
   const area=document.getElementById('warehouseContentInput');if(!area)return;
   const preview=document.getElementById('aeWarehouseEditorPreview');
-  // A prévia compartilha a tipografia semântica da biblioteca publicada.
-  if(preview)preview.classList.add('ae-library-reading');
-  const category=document.getElementById('warehouseCategoryInput')?.value;
-  const present=window.ARQUIVO_CBB_PRESENTATION;
-  if(preview){
-   if(present&&['Habilidades','Técnicas'].includes(category)){
-    const entry={content:area.value||'',category,
-     cost:document.getElementById('warehouseCostInput')?.value||'',
-     phase:document.getElementById('warehousePhaseInput')?.value||''};
-    const model=present.model(entry,{warehouse:true});
-    preview.innerHTML='<div class="ae-wh-preview-ability">'+present.meta(model,{warehouse:true})+
-     present.dice(model)+present.resourceInfo(model)+api.formatBook(model.description)+
-     present.extrasPanel(model,part=>api.formatBook(part))+'</div>';
-   }else{
-    if(present?.renderRuleSections&&['Classes','Raças'].includes(category)){
-     preview.innerHTML=present.renderRuleSections(area.value||'',part=>api.formatBook(part));
-    }else{
-     const body=category==='Itens'?present?.standardizeItem?.(area.value||''):(area.value||'');
-     preview.innerHTML=api.formatBook(body||area.value||'');
-    }
-   }
-  }
+  if(preview)preview.innerHTML=area.value.trim()?window.ARQUIVO_SECOES.previewMarkup({
+   title:document.getElementById('warehouseTitleInput')?.value||'',content:area.value,
+   category:document.getElementById('warehouseCategoryInput')?.value,
+   cost:document.getElementById('warehouseCostInput')?.value||'',
+   phase:document.getElementById('warehousePhaseInput')?.value||''}):'<p class="wh-note">O que você escrever aparece aqui.</p>';
   const stats=document.getElementById('warehouseEditorStats');
-  if(stats)stats.textContent=area.value.length+' caracteres · '+area.value.trim().split(/\s+/).filter(Boolean).length+' palavras';
+  if(stats)stats.textContent=area.value.trim().split(/\s+/).filter(Boolean).length+' palavras';
  }
  function editorInsert(text,placeholder=''){
   const area=document.getElementById('warehouseContentInput');if(!area)return;
@@ -159,6 +132,10 @@
   if(style==='bold'){before='**';after='**'}
   else if(style==='italic'){before='*';after='*'}
   else if(style==='heading'){before='\n## ';body=selected||'Novo título'}
+  else if(style==='h1'){before='\n# ';body=selected||'Título'}
+  else if(style==='h3'){before='\n### ';body=selected||'Seção menor'}
+  else if(style==='field'){before='\n**';body=selected||'Nome do campo';after=':** '}
+  else if(style==='table'){before='\n';body=selected||'| Corpo | Mente |\n| 1 | 2 |';after='\n'}
   else if(style==='list'){before='\n- ';body=selected||'Novo item'}
   else if(style==='quote'){before='\n> ';body=selected||'Exemplo'}
   else if(style==='color'){
@@ -252,6 +229,8 @@
  document.addEventListener('change',event=>{
   if(event.target?.id==='warehouseCategoryInput'){updateCategoryForm();editorUpdatePreview()}
   if(event.target?.id==='warehousePhaseInput')editorUpdatePreview();
+  if(event.target?.id==='warehouseShapeInput'){crop();updateImagePreview()}
+  if(event.target?.id==='warehouseImageFocus')crop();
   if(event.target?.id==='warehouseImageFile')setPhotoFile(event.target.files?.[0]);
   if(event.target?.id==='warehouseEditorResourceKind'&&['marca','sequencia'].includes(event.target.value)){
    const total=document.getElementById('warehouseEditorBarTotal');
@@ -261,5 +240,5 @@
    if(filled&&Number(filled.value)>max)filled.value=String(max);
   }
  });
- window.ARQUIVO_EDITOR_ARMAZEM={refresh:editorUpdatePreview,beginEdit,readHiddenTags,imageValue};
+ window.ARQUIVO_EDITOR_ARMAZEM={refresh:editorUpdatePreview,beginEdit,readHiddenTags,imageValue,publishImage};
 })();
