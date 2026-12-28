@@ -55,7 +55,8 @@
   s.baseGroups??={Corpo:2,Mente:2,Espírito:2};s.groupGains??={3:'',5:'',7:''};
   s.vitality??={vida:0,estabilidade:0,alma:0};s.adjustments??={vida:0,estabilidade:0,alma:0};
   s.specialSkills??={};s.specialGroups??={};s.objectives??='';s.links??='';s.masteryNotes??='';
-  s.invalidCustom??=false;s.customSkills??={};s.customNotes??='';
+  s.invalidCustom??=(NAMES.some(g=>num(s.baseGroups?.[g],2)>3)||Object.values(sheet.skills||{}).some(v=>num(v)===20));
+  s.customSkills??={};s.customNotes??='';
   sheet.xp=bounded(sheet.xp??0,0,9999);
   sheet.level=bounded(sheet.level||1,1,7);
   sheet.groups??={};sheet.skills??={};sheet.resources??={};
@@ -206,7 +207,13 @@
   const c=sheet.creation;
   const [kind,key]=String(field||'').split('.');
   if(kind==='base'&&NAMES.includes(key))c.baseGroups[key]=bounded(value,1,3);
-  else if(kind==='invalidCustom'){if(value===false&&c.customSkills&&Object.keys(c.customSkills).length)return false;c.invalidCustom=!!value;if(!master)c.approvedExceptional=false;}
+  else if(kind==='invalidCustom'){if(value===false){
+    const hasCustom=Object.keys(c.customSkills||{}).length>0||!!String(c.customNotes||'').trim()||
+     NAMES.some(g=>num(c.baseGroups?.[g],2)>3)||
+     NAMES.flatMap(g=>GROUPS[g]).some(k=>{const face=num(sheet.skills?.[k],4),rank=face===20?6:SKILL_DIE.indexOf(face);return rank<0||rank>skillMax(sheet.level||1)})||
+     ['vida','estabilidade','alma'].reduce((total,k)=>total+num(c.vitality?.[k]),0)>vitalityTotal(sheet.level||1);
+    if(hasCustom)return false;
+   }c.invalidCustom=!!value;if(!master)c.approvedExceptional=false;}
   else if(kind==='customBase'&&NAMES.includes(key)&&c.invalidCustom)c.baseGroups[key]=bounded(value,1,9999);
   else if(kind==='customSkill'&&groupOf(key)&&c.invalidCustom){
    if(String(value).trim()===''){delete c.customSkills[key];return true}
