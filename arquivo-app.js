@@ -2590,7 +2590,7 @@ function applyGroup(){
  toast('Distribuição de perícias','Use os Pontos de Perícia do Livro II; não é permitido copiar o dado do Grupo para todas as perícias.',true);
 }
 function addTechnique(){
- if(!canEditDraftAbilities()||slotsFull('tecnica'))return;
+ if(!canEditDraftAbilities())return;
  const technique={name:'Nova técnica',libraryType:'tecnica',cost:1,description:'',usage:''};
  // Fichas anteriores ao Livro II não têm orçamento de Potência: a técnica é preenchida à mão.
  if(window.ARQUIVO_FICHA_SISTEMA?.enabled(editorDraft))technique.technique={damagePoints:0,damageStyle:'fixed',properties:[],group:'Espírito',skill:'Manipulação',phase:'duelo',target:''};
@@ -2607,15 +2607,7 @@ function convertSheetV2(){
  });
 }
 // Avisa sobre a falta de vaga antes de o jogador preencher tudo e perder na hora de salvar.
-function slotsFull(type){
- const rules=window.ARQUIVO_FICHA_SISTEMA;
- if(!rules?.enabled(editorDraft)||editorDraft.automationEnabled===false||editorDraft.creation.approvedExceptional)return false;
- const plan=rules.plan(editorDraft),key=type==='tecnica'?'techniques':'abilities';
- if(plan.slotUsed[key]<plan.slots[key])return false;
- toast('Sem vagas',(type==='tecnica'?'Técnicas':'Habilidades')+': '+plan.slotUsed[key]+' de '+plan.slots[key]+' vagas ocupadas neste nível. Remova um registro ou peça liberação ao mestre.',true);
- return true;
-}
-function addAbility(){if(!canEditDraftAbilities()||slotsFull('habilidade'))return;editorDraft.abilities.push({name:'Nova habilidade',libraryType:'habilidade',cost:0,description:'',usage:''});if(editorScope==='abilities')editorAbilityOnly=editorDraft.abilities.length-1;drawSheetForm()}
+function addAbility(){if(!canEditDraftAbilities())return;editorDraft.abilities.push({name:'Nova habilidade',libraryType:'habilidade',cost:0,description:'',usage:''});if(editorScope==='abilities')editorAbilityOnly=editorDraft.abilities.length-1;drawSheetForm()}
 function removeAbility(i){if(!canEditDraftAbilities()||!Number.isInteger(i)||i<0||i>=editorDraft.abilities.length)return;editorDraft.abilities.splice(i,1);editorAbilityOnly=null;drawSheetForm()}
 function moveAbility(i,d){if(!canEditDraftAbilities()||!Number.isInteger(i)||i<0||i>=editorDraft.abilities.length||![-1,1].includes(d))return;const j=i+d;if(j<0||j>=editorDraft.abilities.length)return;[editorDraft.abilities[i],editorDraft.abilities[j]]=[editorDraft.abilities[j],editorDraft.abilities[i]];drawSheetForm()}
 function cancelSheetForm(){confirmSite('DESCARTAR ALTERAÇÕES','Sair sem salvar a ficha?',()=>{editorDraft=null;closeModal()})}
@@ -2639,8 +2631,7 @@ async function saveSheetForm(){
   for(const k of ['vida','estabilidade','alma'])raw.resources[k].current=old?old.resources[k].current:raw.resources[k].max;
   if(window.ARQUIVO_FICHA_SISTEMA?.enabled(raw)&&raw.automationEnabled!==false){
    const evaluation=window.ARQUIVO_FICHA_SISTEMA.validate(raw);
-   if(!evaluation.valid)throw Error('Criação segundo o Livro II: '+evaluation.issues.join(' '));
-   window.ARQUIVO_FICHA_SISTEMA.sync(raw,old);
+   window.ARQUIVO_FICHA_SISTEMA.sync(raw,old,{allowInvalid:!evaluation.valid});
   }
   let sheet=validateSheet(raw,1);
   if(!master()){
@@ -2676,7 +2667,9 @@ async function saveSheetForm(){
   else if(st?.state.enabled)await st.refresh(true);
   else DATASTORE.save(db);
   pendingSheetImage=null;pendingAbilityImages=new WeakMap();editorDraft=null;editorScope='all';editorAbilityOnly=null;
-  closeModal();page='sheets';currentSheet=sheet.id;render();toast('Ficha salva',sheet.name);
+  closeModal();page='sheets';currentSheet=sheet.id;render();
+  const reviewed=window.ARQUIVO_FICHA_SISTEMA?.enabled(sheet)?window.ARQUIVO_FICHA_SISTEMA.validate(sheet):null;
+  toast(reviewed&&!reviewed.valid?'Ficha salva · pendente de revisão':'Ficha salva',sheet.name);
  }catch(e){const node=el('sheetFormError');if(node)node.textContent=e.message;toast('Ficha não concluída',e.message,true)}
  finally{sheetFormSaving=false}
 }

@@ -210,7 +210,8 @@
   if(!p||p.legacy)return '';
   const items=[['Nível',p.level],['XP',p.xpNext===null?p.xp:p.xp+' / '+p.xpNext],['Grau',p.grade],['Vitalidade',p.vitalitySpent+' / '+p.vitalityTotal],
    ['Habilidades',p.slotUsed.abilities+' / '+p.slots.abilities],['Técnicas',p.slotUsed.techniques+' / '+p.slots.techniques]];
-  return '<section class="ae-v2-sheet-progress" aria-label="Progressão do personagem"><h2>Progressão</h2><div>'+
+  return '<section class="ae-v2-sheet-progress" aria-label="Progressão do personagem"><h2>Progressão</h2>'+(
+    p.issues.length?'<p class="ae-v2-issues" role="status"><strong>Pendente de revisão do mestre</strong> · '+esc(p.issues.length)+' '+(p.issues.length===1?'limite excedido':'limites excedidos')+'</p>':'')+'<div>'+
    items.map(([label,value])=>'<span><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></span>').join('')+
    '</div></section>';
  }

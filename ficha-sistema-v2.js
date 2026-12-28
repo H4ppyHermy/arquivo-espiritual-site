@@ -12,7 +12,7 @@
  const NAMES=Object.keys(GROUPS);
  const XP=Object.freeze([0,4,10,18,28,40,54]);
  const GROUP_DIE=Object.freeze([0,4,6,8,10,12]);
- const SKILL_DIE=Object.freeze([0,4,6,8,10,12]);
+ const SKILL_DIE=Object.freeze([0,4,6,8,10,12,20]);
  const PROGRESS_LEVELS=Object.freeze([3,5,7]);
  const POWER_LIMIT=Object.freeze([3,5,7,9]);
  const DAMAGE=Object.freeze({
@@ -59,7 +59,7 @@
   sheet.level=bounded(sheet.level||1,1,7);
   sheet.groups??={};sheet.skills??={};sheet.resources??={};
   for(const g of NAMES){
-   const initialGroup=bounded(s.baseGroups[g]??2,1,3);
+   const initialGroup=bounded(s.baseGroups[g]??2,1,5);
    s.baseGroups[g]=initialGroup;
    const gained=PROGRESS_LEVELS.filter(n=>sheet.level>=n&&s.groupGains[n]===g).length;
    const extra=bounded(s.specialGroups[g]??0,0,5);
@@ -75,7 +75,7 @@
   const groups={},perGroup={},issues=[],spent={},inefficiencies={},base=c.baseGroups||{},gains=c.groupGains||{};
   const extraG=c.specialGroups||{},cap=skillMax(lv),vital=c.vitality||{};
   const baseSum=NAMES.reduce((n,g)=>n+num(base[g],2),0);
-  if(baseSum!==6)issues.push('A criação requer exatamente seis Pontos de Grupo iniciais.');
+  if(baseSum!==6&&!c.approvedExceptional)issues.push('A criação requer exatamente seis Pontos de Grupo iniciais.');
   if(sheet.level!==levelFromXP(sheet.xp??0)&&!c.approvedExceptional)issues.push('O nível deve corresponder à Experiência acumulada.');
   let distributed=0;
   for(const level of PROGRESS_LEVELS){
@@ -85,9 +85,10 @@
   }
   let freeUsed=0;
   for(const g of NAMES){
-   const initialPoints=bounded(base[g]??2,1,3),levels=PROGRESS_LEVELS.filter(n=>lv>=n&&gains[n]===g).length;
+   const initialPoints=bounded(base[g]??2,1,5),levels=PROGRESS_LEVELS.filter(n=>lv>=n&&gains[n]===g).length;
    const actual=initialPoints+levels+bounded(extraG[g]||0,0,5);
    groups[g]={points:actual,die:die(actual),base:initialPoints,gained:levels};
+   if(initialPoints>3&&!c.approvedExceptional)issues.push(g+': começa com mais de três Pontos de Grupo (requer autorização).');
    if(actual>5)issues.push(g+': mais de cinco Pontos de Grupo convencionais.');
    let spentG=0,ineff=0;
    const parts=[];
@@ -108,9 +109,9 @@
    spent[g]=spentG;inefficiencies[g]=ineff;
   }
   const freeBudget=2*(lv-1);
-  if(freeUsed>freeBudget)issues.push('Pontos de Perícia livres excedidos em '+(freeUsed-freeBudget)+'.');
+  if(freeUsed>freeBudget&&!c.approvedExceptional)issues.push('Pontos de Perícia livres excedidos em '+(freeUsed-freeBudget)+'.');
   const totalVital=vitalityTotal(lv),invested=['vida','estabilidade','alma'].reduce((n,k)=>n+bounded(vital[k]||0,0,99),0);
-  if(invested>totalVital)issues.push('Pontos de Vitalidade excedidos em '+(invested-totalVital)+'.');
+  if(invested>totalVital&&!c.approvedExceptional)issues.push('Pontos de Vitalidade excedidos em '+(invested-totalVital)+'.');
   const maxima={
    vida:9+2*groups.Corpo.points+6*(lv-1)+3*bounded(vital.vida||0,0,99)+num(c.adjustments?.vida||0),
    estabilidade:9+2*groups.Mente.points+6*(lv-1)+3*bounded(vital.estabilidade||0,0,99)+num(c.adjustments?.estabilidade||0),
@@ -142,12 +143,12 @@
   return {spent,limit,remaining:Math.max(0,limit-spent),cost:Math.max(1,Math.ceil(spent/2)),
    damage:damage?(style==='dice'?pool.dice:'+'+pool.fixed):'',properties:props,errors,valid:errors.length===0};
  }
- function sync(sheet,previous=null){
+ function sync(sheet,previous=null,options={}){
   if(!enabled(sheet))return sheet;
   prepare(sheet);
   if(sheet.automationEnabled===false)return sheet;
   const p=plan(sheet);
-  if(!p.valid)throw Error(p.issues.join(' '));
+  if(!p.valid&&!options.allowInvalid)throw Error(p.issues.join(' '));
   for(const key of ['vida','estabilidade','alma']){
    const oldMax=num(previous?.resources?.[key]?.max,p.maxima[key]);
    const before=sheet.resources?.[key]||{};
@@ -189,7 +190,7 @@
   // A redistribuição de nível e perícias acima dos limites depende de aprovação explícita.
   for(const g of NAMES)for(const skill of GROUPS[g]){
    if(!SKILL_DIE.includes(Number(next.skills?.[skill])))next.skills[skill]=4;
-   if(skillGrade(next.skills[skill])>skillMax(next.level))next.skills[skill]=SKILL_DIE[skillMax(next.level)];
+   // Valores acima do limite são preservados para revisão, nunca reduzidos silenciosamente.
   }
   prepare(next);return next;
  }
@@ -198,7 +199,7 @@
   if(!enabled(sheet))return false;
   const c=sheet.creation;
   const [kind,key]=String(field||'').split('.');
-  if(kind==='base'&&NAMES.includes(key))c.baseGroups[key]=bounded(value,1,3);
+  if(kind==='base'&&NAMES.includes(key))c.baseGroups[key]=bounded(value,1,5);
   else if(kind==='gain'&&PROGRESS_LEVELS.includes(Number(key))){if(value&&!NAMES.includes(value))return false;c.groupGains[key]=value}
   else if(kind==='skill'&&groupOf(key)){
    if(!SKILL_DIE.includes(userNum(value)))return false;
@@ -222,6 +223,7 @@
    }else if(['group','skill','phase','target'].includes(prop))ab.technique[prop]=String(value||'');
    else return false;
   }else return false;
+  if(!master&&c.approvedExceptional&&['base','gain','skill','vital','tech'].includes(kind))c.approvedExceptional=false;
   prepare(sheet);return true;
  }
  function validate(sheet){const p=plan(sheet);return p.legacy?{valid:true,issues:[],legacy:true}:p}

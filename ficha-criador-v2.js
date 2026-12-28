@@ -45,14 +45,14 @@
   const selectors=rules.NAMES.map(g=>{
    const base=c.baseGroups[g],current=p.groups[g];
    return '<label class="ae-v2-group"><span>'+esc(g)+'</span><select data-ficha-v2="base.'+esc(g)+'">'+
-    [1,2,3].map(n=>choice(n,n+' ponto'+(n===1?'':'s')+' · d'+rules.die(n),base)).join('')+'</select><small>Total atual: '+current.points+' pontos · d'+current.die+'</small></label>';
+    [1,2,3,4,5].map(n=>choice(n,n+' ponto'+(n===1?'':'s')+' · d'+rules.die(n)+(n>3?' · revisão do mestre':''),base)).join('')+'</select><small>Total atual: '+current.points+' pontos · d'+current.die+'</small></label>';
   }).join('');
   const gains=rules.PROGRESS_LEVELS.filter(n=>p.level>=n).map(lv=>'<label>Grupo recebido no nível '+lv+
     '<select data-ficha-v2="gain.'+lv+'">'+choice('','Escolha o grupo',c.groupGains[lv]||'')+rules.NAMES.map(g=>choice(g,g,c.groupGains[lv])).join('')+'</select></label>').join('');
   const special=p.level>1?'<p class="ae-v2-small">Os aumentos obtidos nos níveis III, V e VII acrescentam um ponto de Grupo e dois pontos de Perícia vinculados ao grupo escolhido.</p>':'';
   return sec('groups','Grupos','<div class="ae-v2-fields ae-v2-groups">'+selectors+'</div>'+
     (gains?'<div class="ae-v2-fields">'+gains+'</div>':'')+special,
-    'Seis pontos na criação: um a três por grupo. A progressão permite chegar até cinco.');
+    'Seis pontos na criação: um a três por grupo normalmente. Você pode escolher um valor superior e enviar a ficha para revisão do mestre.');
  }
  function skillsEditor(s,p){
   const caps=p.legacy?3:rules.skillMax(p.level);
@@ -62,15 +62,15 @@
     budget.inefficiencies+'/'+budget.maxIneff+' Ineficiências</span></header><div class="ae-v2-skill-grid">'+GR[g].map(k=>{
      const score=Number(s.skills?.[k]??4);
      const options=[choice(0,'Ineficiência · grau 0',score)];
-     for(let n=1;n<=caps;n++)options.push(choice(rules.SKILL_DIE[n],'d'+rules.SKILL_DIE[n]+' · grau '+n,score));
+     for(let n=1;n<rules.SKILL_DIE.length;n++)options.push(choice(rules.SKILL_DIE[n],'d'+rules.SKILL_DIE[n]+' · grau '+n+(n>caps?' · revisão do mestre':''),score));
      return '<label>'+esc(k)+'<select data-ficha-v2="skill.'+esc(k)+'">'+options.join('')+'</select></label>';
     }).join('')+'</div></div>';
   }).join('');
   return sec('skills','Perícias','<div class="ae-v2-skills">'+groups+'</div>',
-    'Cada perícia começa em d4. Um avanço custa um ponto. Ineficiência concede um ponto extra no próprio grupo e provoca falha automática.');
+    'Escolha de Ineficiência (grau 0) até d20 (grau 6). Os graus acima do limite do nível e os pontos excedidos ficam pendentes de revisão do mestre.');
  }
  function resourceEditor(s,p,context){
-  const vitality='<div class="ae-v2-fields">'+ks.map(k=>number('vital.'+k,label(k)+' · Pontos de Vitalidade',s.creation.vitality[k],0,p.vitalityTotal)).join('')+'</div>';
+  const vitality='<div class="ae-v2-fields">'+ks.map(k=>number('vital.'+k,label(k)+' · Pontos de Vitalidade',s.creation.vitality[k],0,99)).join('')+'</div>';
   const maxima='<div class="ae-v2-metrics">'+ks.map(k=>readOnly(label(k)+' máxima',p.maxima[k])).join('')+'</div>';
   const bonuses=context.master?'<details class="ae-v2-advanced"><summary>Ajustes excepcionais autorizados pelo mestre</summary><p>Use apenas para efeitos expressamente definidos pela raça, classe ou história.</p><div class="ae-v2-fields">'+
     ks.map(k=>number('bonus.'+k,'Ajuste de '+label(k),s.creation.adjustments[k],-500,500)).join('')+
@@ -149,12 +149,12 @@
   const ids=['identity','groups','skills','resources','abilities','conditions','notes'];
   const chosen=scope==='all'?ids:scope==='skills'?['groups','skills']:scope==='notes'?['notes']:scope==='identity'?['identity']:scope==='resources'?['resources']:scope==='abilities'?['abilities']:scope==='conditions'?['conditions']:ids;
   const visible=sections.filter((_,i)=>chosen.includes(ids[i])).join('');
-  const issue=p.issues.length?'<div class="ae-v2-issues" role="alert"><strong>Revisar antes de salvar</strong><ul>'+p.issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="ae-v2-ok">Distribuição válida. Pontos não utilizados continuam disponíveis.</p>';
+  const issue=p.issues.length?'<div class="ae-v2-issues" role="alert"><strong>Fora dos limites · pendente de revisão</strong><p>Você pode salvar a ficha com estes valores. A validação excepcional depende do mestre.</p><ul>'+p.issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="ae-v2-ok">Distribuição válida. Pontos não utilizados continuam disponíveis.</p>';
   return '<div class="sheet-form ae-v2-editor"><div class="sheet-edit-scroll ae-v2-editor-content">'+
    '<header class="ae-v2-editor-heading"><span>CRIAÇÃO · LIVRO II</span><h2>Personagem</h2><p>Preencha, distribua pontos e revise os limites. Nenhum valor do sistema precisa ser calculado manualmente.</p></header>'+visible+
    '<div class="ae-v2-feedback" id="aeV2Feedback">'+issue+'</div><p id="sheetFormError" role="status" class="warning"></p></div>'+ 
    '<aside class="sheet-preview ae-v2-preview" id="aeV2Preview"><div class="ae-v2-preview-head"><strong>'+esc(s.name||'Novo personagem')+'</strong><span>Nível '+p.level+' · Grau '+p.grade+'</span></div>'+ 
-    progressSummary(s,p)+'<div class="ae-v2-metrics">'+['vida','estabilidade','alma'].map(k=>readOnly(label(k)+' máx.',p.maxima[k])).join('')+'</div></aside></div>';
+    (p.issues.length?'<p class="ae-v2-issues" role="status">Pendente de revisão do mestre</p>':'')+progressSummary(s,p)+'<div class="ae-v2-metrics">'+['vida','estabilidade','alma'].map(k=>readOnly(label(k)+' máx.',p.maxima[k])).join('')+'</div></aside></div>';
  }
  function update(s,field,value,ctx={}){
   if(field==='level')return false;
