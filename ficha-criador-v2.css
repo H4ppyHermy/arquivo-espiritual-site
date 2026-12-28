@@ -97,3 +97,18 @@
 #dialogRoot .dialog.ae-v2-dialog>.modal-exit{position:absolute;top:14px;right:16px;left:auto;width:auto;margin:0;float:none;z-index:2}
 #dialogRoot .dialog.ae-v2-dialog .ae-v2-preview{align-self:stretch}
 @media(max-width:760px){#dialogRoot .dialog.ae-v2-dialog .ae-v2-preview{align-self:auto}}
+
+/* Criação excepcional: visível, separada das opções regulamentares e alinhada à paleta. */
+#dialogRoot .ae-v2-review{display:flex;flex-direction:column;gap:10px;padding:14px 18px;margin:0 0 16px;background:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-panel));border:1px solid color-mix(in srgb,var(--theme-accent) 45%,var(--theme-text) 15%);color:var(--theme-text)}
+#dialogRoot .ae-v2-review>strong{font-size:13px;font-weight:850;letter-spacing:.07em;color:var(--theme-text)}
+#dialogRoot .ae-v2-review>p{font-size:13px;line-height:1.6;margin:0;max-width:72ch;color:var(--theme-text)}
+#dialogRoot .ae-v2-review>label:not(.ae-v2-check){display:grid;gap:7px;font-size:13px;color:var(--theme-text)}
+#dialogRoot .ae-v2-review textarea{min-height:92px;width:100%;max-width:100%;box-sizing:border-box;resize:vertical;background:var(--theme-bg);color:var(--theme-text);border:1px solid color-mix(in srgb,var(--theme-text) 28%,transparent);padding:10px;border-radius:4px}
+#dialogRoot .ae-v2-review input:focus-visible,#dialogRoot .ae-v2-review textarea:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+#dialogRoot .ae-v2-review input:disabled{opacity:.6;cursor:not-allowed}
+.ae-ficha-invalid-banner,.ae-ficha-approved-banner{max-width:52ch;padding:7px 11px;margin:12px 0;color:var(--theme-text);border-left:3px solid var(--theme-accent);background:color-mix(in srgb,var(--theme-accent) 14%,var(--theme-panel));font-size:13px;font-weight:750;line-height:1.4}
+.ae-ficha-approved-banner{border-left-color:var(--theme-cold)}
+.ae-ficha-custom-values{padding:12px;margin-top:10px;color:var(--theme-text);border-top:1px solid color-mix(in srgb,var(--theme-text) 22%,transparent)}
+.ae-ficha-custom-values h3{font-size:14px;margin:0 0 6px;color:var(--theme-text)}
+.ae-ficha-custom-values p{margin:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere;color:var(--theme-text)}
+.ae-ficha-custom-values small{font-size:12px;color:var(--theme-text);opacity:.8}

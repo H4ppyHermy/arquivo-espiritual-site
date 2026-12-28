@@ -26,8 +26,8 @@
   const classes=[...new Set([...(context.classes||[]),s.className].filter(Boolean))];
   const basic='<div class="ae-v2-fields">'+
     '<label>Nome do personagem<input type="text" maxlength="140" required data-edit="name" value="'+esc(s.name)+'"></label>'+
-    '<label>Raça<select data-edit="race">'+choice('','Escolher raça',s.race)+races.map(x=>choice(x,x,s.race)).join('')+'</select></label>'+
-    '<label>Classe<select data-edit="className">'+choice('','Escolher classe',s.className)+classes.map(x=>choice(x,x,s.className)).join('')+'</select></label>'+
+    (s.creation.invalidCustom?'<label>Raça personalizada<input type="text" maxlength="40" data-edit="race" placeholder="Raça do personagem" value="'+esc(s.race||'')+'"></label>':'<label>Raça<select data-edit="race">'+choice('','Escolher raça',s.race)+races.map(x=>choice(x,x,s.race)).join('')+'</select></label>')+
+    (s.creation.invalidCustom?'<label>Classe personalizada<input type="text" maxlength="100" data-edit="className" placeholder="Classe do personagem" value="'+esc(s.className||'')+'"></label>':'<label>Classe<select data-edit="className">'+choice('','Escolher classe',s.className)+classes.map(x=>choice(x,x,s.className)).join('')+'</select></label>')+
     (context.master?number('xp','Experiência (XP)',s.xp||0,0,9999):readOnly('Experiência (XP) · atribuída pelo mestre',s.xp||0))+
     readOnly('Nível I–VII (por XP)',s.level||1)+
     '</div><div class="ae-v2-fields"><label>Imagem / GIF (até 15 MB)<input type="file" id="formImage" accept="image/gif,image/png,image/jpeg,image/webp"></label>'+
@@ -44,33 +44,38 @@
   const c=s.creation;
   const selectors=rules.NAMES.map(g=>{
    const base=c.baseGroups[g],current=p.groups[g];
-   return '<label class="ae-v2-group"><span>'+esc(g)+'</span><select data-ficha-v2="base.'+esc(g)+'">'+
-    [1,2,3,4,5].map(n=>choice(n,n+' ponto'+(n===1?'':'s')+' · d'+rules.die(n)+(n>3?' · revisão do mestre':''),base)).join('')+'</select><small>Total atual: '+current.points+' pontos · d'+current.die+'</small></label>';
+   return '<label class="ae-v2-group"><span>'+esc(g)+'</span>'+
+    (c.invalidCustom?'<input type="number" step="1" min="1" max="9999" data-ficha-v2="customBase.'+esc(g)+'" value="'+esc(base)+'">':'<select data-ficha-v2="base.'+esc(g)+'">'+
+    [1,2,3].map(n=>choice(n,n+' ponto'+(n===1?'':'s')+' · d'+rules.die(n),base)).join('')+'</select>')+
+    '<small>'+current.points+' pontos · dado automático d'+current.die+(c.invalidCustom?' (máximo do motor)':'')+'</small></label>';
   }).join('');
   const gains=rules.PROGRESS_LEVELS.filter(n=>p.level>=n).map(lv=>'<label>Grupo recebido no nível '+lv+
     '<select data-ficha-v2="gain.'+lv+'">'+choice('','Escolha o grupo',c.groupGains[lv]||'')+rules.NAMES.map(g=>choice(g,g,c.groupGains[lv])).join('')+'</select></label>').join('');
   const special=p.level>1?'<p class="ae-v2-small">Os aumentos obtidos nos níveis III, V e VII acrescentam um ponto de Grupo e dois pontos de Perícia vinculados ao grupo escolhido.</p>':'';
   return sec('groups','Grupos','<div class="ae-v2-fields ae-v2-groups">'+selectors+'</div>'+
     (gains?'<div class="ae-v2-fields">'+gains+'</div>':'')+special,
-    'Seis pontos na criação: um a três por grupo normalmente. Você pode escolher um valor superior e enviar a ficha para revisão do mestre.');
+    'Seis pontos na criação: um a três por grupo. A progressão permite chegar até cinco.');
  }
  function skillsEditor(s,p){
-  const caps=p.legacy?3:rules.skillMax(p.level);
+  const caps=p.legacy?3:rules.skillMax(p.level),custom=!!s.creation.invalidCustom;
   const groups=rules.NAMES.map(g=>{
    const budget=p.perGroup[g];
    return '<div class="ae-v2-skill-group"><header><h4>'+esc(g)+'</h4><span>'+budget.used+' pontos investidos · '+
     budget.inefficiencies+'/'+budget.maxIneff+' Ineficiências</span></header><div class="ae-v2-skill-grid">'+GR[g].map(k=>{
      const score=Number(s.skills?.[k]??4);
      const options=[choice(0,'Ineficiência · grau 0',score)];
-     for(let n=1;n<rules.SKILL_DIE.length;n++)options.push(choice(rules.SKILL_DIE[n],'d'+rules.SKILL_DIE[n]+' · grau '+n+(n>caps?' · revisão do mestre':''),score));
-     return '<label>'+esc(k)+'<select data-ficha-v2="skill.'+esc(k)+'">'+options.join('')+'</select></label>';
+     for(let n=1;n<=caps;n++)options.push(choice(rules.SKILL_DIE[n],'d'+rules.SKILL_DIE[n]+' · grau '+n,score));
+     const customValue=s.creation.customSkills?.[k];
+     return '<label>'+esc(k)+(custom?'<input type="number" step="1" min="0" max="9999" data-ficha-v2="customSkill.'+esc(k)+'" value="'+esc(customValue??score)+'" aria-label="Dado personalizado de '+esc(k)+'">'+
+       (customValue!==undefined&&!([0,4,6,8,10,12,20].includes(Number(customValue)))?'<small>Registrado: d'+esc(customValue)+' · rolagem automática ainda usa d'+score+'.</small>':''):
+       '<select data-ficha-v2="skill.'+esc(k)+'">'+options.join('')+'</select>')+'</label>';
     }).join('')+'</div></div>';
   }).join('');
   return sec('skills','Perícias','<div class="ae-v2-skills">'+groups+'</div>',
-    'Escolha de Ineficiência (grau 0) até d20 (grau 6). Os graus acima do limite do nível e os pontos excedidos ficam pendentes de revisão do mestre.');
+    'No modo normal, os graus disponíveis respeitam o nível. No modo customizado é possível registrar qualquer valor inteiro entre 0 e 9999; dados fora do sistema são apenas registros até adaptação das automações.');
  }
  function resourceEditor(s,p,context){
-  const vitality='<div class="ae-v2-fields">'+ks.map(k=>number('vital.'+k,label(k)+' · Pontos de Vitalidade',s.creation.vitality[k],0,99)).join('')+'</div>';
+  const vitality='<div class="ae-v2-fields">'+ks.map(k=>number('vital.'+k,label(k)+' · Pontos de Vitalidade',s.creation.vitality[k],0,s.creation.invalidCustom?9999:p.vitalityTotal)).join('')+'</div>';
   const maxima='<div class="ae-v2-metrics">'+ks.map(k=>readOnly(label(k)+' máxima',p.maxima[k])).join('')+'</div>';
   const bonuses=context.master?'<details class="ae-v2-advanced"><summary>Ajustes excepcionais autorizados pelo mestre</summary><p>Use apenas para efeitos expressamente definidos pela raça, classe ou história.</p><div class="ae-v2-fields">'+
     ks.map(k=>number('bonus.'+k,'Ajuste de '+label(k),s.creation.adjustments[k],-500,500)).join('')+
@@ -149,12 +154,17 @@
   const ids=['identity','groups','skills','resources','abilities','conditions','notes'];
   const chosen=scope==='all'?ids:scope==='skills'?['groups','skills']:scope==='notes'?['notes']:scope==='identity'?['identity']:scope==='resources'?['resources']:scope==='abilities'?['abilities']:scope==='conditions'?['conditions']:ids;
   const visible=sections.filter((_,i)=>chosen.includes(ids[i])).join('');
-  const issue=p.issues.length?'<div class="ae-v2-issues" role="alert"><strong>Fora dos limites · pendente de revisão</strong><p>Você pode salvar a ficha com estes valores. A validação excepcional depende do mestre.</p><ul>'+p.issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="ae-v2-ok">Distribuição válida. Pontos não utilizados continuam disponíveis.</p>';
+  const issue=p.issues.length?'<div class="ae-v2-issues" role="alert"><strong>Revisar os limites</strong><p>'+(s.creation.invalidCustom?'Você pode concluir esta ficha como inválida. O mestre poderá validar excepcionalmente.':'Ative Ficha inválida/customizada, no topo, para salvar valores fora das regras.')+'</p><ul>'+p.issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="ae-v2-ok">Distribuição válida. Pontos não utilizados continuam disponíveis.</p>';
+  const review='<section class="ae-v2-review"><strong>'+(rules.pending(s)?'FICHA INVÁLIDA':s.creation.approvedExceptional?'EXCEÇÃO VALIDADA':'FICHA REGULAR')+'</strong>'+
+   '<label class="ae-v2-check"><input type="checkbox" data-ficha-v2="invalidCustom"'+(s.creation.invalidCustom?' checked':'')+(s.id&&!ctx.master&&s.creation.invalidCustom?' disabled':'')+'> Ficha inválida / customizada</label>'+
+   (ctx.master?'<label class="ae-v2-check"><input type="checkbox" data-ficha-v2="exception"'+(s.creation.approvedExceptional?' checked':'')+'> Validar e retirar a marca de inválida (mestre)</label>':'')+
+   '<p>Ative somente para construir fora dos limites do Livro II. As opções normais continuam limitadas pelo nível; uma ficha inválida pode ser salva, mas só o mestre pode validá-la.</p>'+
+   (s.creation.invalidCustom?'<label>Campos adicionais personalizados (um por linha)<textarea rows="3" data-ficha-v2="customNotes" placeholder="Ex.: Forma desperta: 5\nPoder extra: 20">'+esc(s.creation.customNotes||'')+'</textarea></label>':'')+'</section>';
   return '<div class="sheet-form ae-v2-editor"><div class="sheet-edit-scroll ae-v2-editor-content">'+
-   '<header class="ae-v2-editor-heading"><span>CRIAÇÃO · LIVRO II</span><h2>Personagem</h2><p>Preencha, distribua pontos e revise os limites. Nenhum valor do sistema precisa ser calculado manualmente.</p></header>'+visible+
+   '<header class="ae-v2-editor-heading"><span>CRIAÇÃO · LIVRO II</span><h2>Personagem</h2><p>Preencha, distribua pontos e revise os limites.</p></header>'+review+visible+
    '<div class="ae-v2-feedback" id="aeV2Feedback">'+issue+'</div><p id="sheetFormError" role="status" class="warning"></p></div>'+ 
    '<aside class="sheet-preview ae-v2-preview" id="aeV2Preview"><div class="ae-v2-preview-head"><strong>'+esc(s.name||'Novo personagem')+'</strong><span>Nível '+p.level+' · Grau '+p.grade+'</span></div>'+ 
-    (p.issues.length?'<p class="ae-v2-issues" role="status">Pendente de revisão do mestre</p>':'')+progressSummary(s,p)+'<div class="ae-v2-metrics">'+['vida','estabilidade','alma'].map(k=>readOnly(label(k)+' máx.',p.maxima[k])).join('')+'</div></aside></div>';
+    (rules.pending(s)?'<p class="ae-v2-issues" role="status">FICHA INVÁLIDA · aguarda o mestre</p>':s.creation.approvedExceptional?'<p class="ae-v2-ok">Exceção validada pelo mestre</p>':'')+progressSummary(s,p)+'<div class="ae-v2-metrics">'+['vida','estabilidade','alma'].map(k=>readOnly(label(k)+' máx.',p.maxima[k])).join('')+'</div></aside></div>';
  }
  function update(s,field,value,ctx={}){
   if(field==='level')return false;

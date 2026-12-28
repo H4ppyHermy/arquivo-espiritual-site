@@ -12,7 +12,7 @@
  const NAMES=Object.keys(GROUPS);
  const XP=Object.freeze([0,4,10,18,28,40,54]);
  const GROUP_DIE=Object.freeze([0,4,6,8,10,12]);
- const SKILL_DIE=Object.freeze([0,4,6,8,10,12,20]);
+ const SKILL_DIE=Object.freeze([0,4,6,8,10,12]);
  const PROGRESS_LEVELS=Object.freeze([3,5,7]);
  const POWER_LIMIT=Object.freeze([3,5,7,9]);
  const DAMAGE=Object.freeze({
@@ -45,7 +45,7 @@
  function initial(){
   return {ruleset:'livros-1-2',baseGroups:{Corpo:2,Mente:2,Espírito:2},groupGains:{3:'',5:'',7:''},
    vitality:{vida:0,estabilidade:0,alma:0},adjustments:{vida:0,estabilidade:0,alma:0},
-   specialSkills:{},specialGroups:{},notes:'',approvedExceptional:false};
+   specialSkills:{},specialGroups:{},notes:'',approvedExceptional:false,invalidCustom:false,customSkills:{},customNotes:''};
  }
  function prepare(sheet){
   if(!sheet||typeof sheet!=='object')throw Error('Ficha inválida.');
@@ -55,11 +55,12 @@
   s.baseGroups??={Corpo:2,Mente:2,Espírito:2};s.groupGains??={3:'',5:'',7:''};
   s.vitality??={vida:0,estabilidade:0,alma:0};s.adjustments??={vida:0,estabilidade:0,alma:0};
   s.specialSkills??={};s.specialGroups??={};s.objectives??='';s.links??='';s.masteryNotes??='';
+  s.invalidCustom??=false;s.customSkills??={};s.customNotes??='';
   sheet.xp=bounded(sheet.xp??0,0,9999);
   sheet.level=bounded(sheet.level||1,1,7);
   sheet.groups??={};sheet.skills??={};sheet.resources??={};
   for(const g of NAMES){
-   const initialGroup=bounded(s.baseGroups[g]??2,1,5);
+   const initialGroup=bounded(s.baseGroups[g]??2,1,s.invalidCustom?9999:3);
    s.baseGroups[g]=initialGroup;
    const gained=PROGRESS_LEVELS.filter(n=>sheet.level>=n&&s.groupGains[n]===g).length;
    const extra=bounded(s.specialGroups[g]??0,0,5);
@@ -85,23 +86,24 @@
   }
   let freeUsed=0;
   for(const g of NAMES){
-   const initialPoints=bounded(base[g]??2,1,5),levels=PROGRESS_LEVELS.filter(n=>lv>=n&&gains[n]===g).length;
+   const initialPoints=bounded(base[g]??2,1,c.invalidCustom?9999:3),levels=PROGRESS_LEVELS.filter(n=>lv>=n&&gains[n]===g).length;
    const actual=initialPoints+levels+bounded(extraG[g]||0,0,5);
    groups[g]={points:actual,die:die(actual),base:initialPoints,gained:levels};
-   if(initialPoints>3&&!c.approvedExceptional)issues.push(g+': começa com mais de três Pontos de Grupo (requer autorização).');
-   if(actual>5)issues.push(g+': mais de cinco Pontos de Grupo convencionais.');
+   if(initialPoints>3&&!c.approvedExceptional)issues.push(g+': mais de três Pontos de Grupo iniciais.');
+   if(actual>5&&!c.approvedExceptional)issues.push(g+': mais de cinco Pontos de Grupo convencionais.');
    let spentG=0,ineff=0;
    const parts=[];
    for(const skill of GROUPS[g]){
-    const face=num(sheet.skills?.[skill],4),rank=SKILL_DIE.indexOf(face);
+    const face=num(sheet.skills?.[skill],4),rank=face===20?6:SKILL_DIE.indexOf(face);
     if(rank<0){issues.push(skill+': dado inválido.');continue}
+    if(face===20&&!c.invalidCustom&&!c.approvedExceptional)issues.push(skill+': d20 exige modo customizado.');
     if(rank===0)ineff++;
     else if(rank>cap&&!c.approvedExceptional)issues.push(skill+': excede o limite de perícia do nível.');
     spentG+=Math.max(0,rank-1);
     parts.push({skill,face,rank,inefficient:rank===0});
    }
    const maximumIneff=Math.min(2,Math.ceil(actual/2));
-   if(ineff>maximumIneff)issues.push(g+': Ineficiências acima do limite ('+maximumIneff+').');
+   if(ineff>maximumIneff&&!c.approvedExceptional)issues.push(g+': Ineficiências acima do limite ('+maximumIneff+').');
    const bound=initialPoints*2+levels*2+ineff;
    const free=Math.max(0,spentG-bound);freeUsed+=free;
    perGroup[g]={baseBudget:initialPoints*2,progressBudget:levels*2,ineffRefund:ineff,available:bound,
@@ -110,12 +112,12 @@
   }
   const freeBudget=2*(lv-1);
   if(freeUsed>freeBudget&&!c.approvedExceptional)issues.push('Pontos de Perícia livres excedidos em '+(freeUsed-freeBudget)+'.');
-  const totalVital=vitalityTotal(lv),invested=['vida','estabilidade','alma'].reduce((n,k)=>n+bounded(vital[k]||0,0,99),0);
+  const totalVital=vitalityTotal(lv),invested=['vida','estabilidade','alma'].reduce((n,k)=>n+bounded(vital[k]||0,0,c.invalidCustom?9999:99),0);
   if(invested>totalVital&&!c.approvedExceptional)issues.push('Pontos de Vitalidade excedidos em '+(invested-totalVital)+'.');
   const maxima={
-   vida:9+2*groups.Corpo.points+6*(lv-1)+3*bounded(vital.vida||0,0,99)+num(c.adjustments?.vida||0),
-   estabilidade:9+2*groups.Mente.points+6*(lv-1)+3*bounded(vital.estabilidade||0,0,99)+num(c.adjustments?.estabilidade||0),
-   alma:2+groups.Espírito.points+2*(lv-1)+bounded(vital.alma||0,0,99)+num(c.adjustments?.alma||0)
+   vida:9+2*groups.Corpo.points+6*(lv-1)+3*bounded(vital.vida||0,0,c.invalidCustom?9999:99)+num(c.adjustments?.vida||0),
+   estabilidade:9+2*groups.Mente.points+6*(lv-1)+3*bounded(vital.estabilidade||0,0,c.invalidCustom?9999:99)+num(c.adjustments?.estabilidade||0),
+   alma:2+groups.Espírito.points+2*(lv-1)+bounded(vital.alma||0,0,c.invalidCustom?9999:99)+num(c.adjustments?.alma||0)
   };
   for(const k of Object.keys(maxima))if(maxima[k]<0)issues.push('Ajuste de '+k+' negativo demais.');
   const reserved=slots(lv),abilities=(sheet.abilities||[]).filter(a=>!a?.origin?.auto);
@@ -124,6 +126,10 @@
   for(const ab of abilities.filter(a=>a.libraryType==='tecnica'&&a.technique)){
    const result=technique(ab.technique,lv);
    if(!result.valid&&!c.approvedExceptional)issues.push('Técnica '+(ab.name||'sem nome')+': '+result.errors.join(' '));
+  }
+  if(c.invalidCustom&&!c.approvedExceptional)issues.push('Ficha inválida/customizada: aguarda validação do mestre.');
+  if(!c.approvedExceptional)for(const [skill,face] of Object.entries(c.customSkills||{})){
+   if(groupOf(skill)&&Number.isInteger(Number(face)))issues.push(skill+': dado personalizado d'+face+' registrado para revisão.');
   }
   return {legacy:false,level:lv,levelFromXP:levelFromXP(sheet.xp),xp:sheet.xp||0,xpNext:XP[lv]??null,
    grade:grade(lv),maxPower:POWER_LIMIT[grade(lv)-1],groupTotal:6+PROGRESS_LEVELS.filter(n=>lv>=n).length,
@@ -143,12 +149,12 @@
   return {spent,limit,remaining:Math.max(0,limit-spent),cost:Math.max(1,Math.ceil(spent/2)),
    damage:damage?(style==='dice'?pool.dice:'+'+pool.fixed):'',properties:props,errors,valid:errors.length===0};
  }
- function sync(sheet,previous=null,options={}){
+ function sync(sheet,previous=null,opts={}){
   if(!enabled(sheet))return sheet;
   prepare(sheet);
   if(sheet.automationEnabled===false)return sheet;
   const p=plan(sheet);
-  if(!p.valid&&!options.allowInvalid)throw Error(p.issues.join(' '));
+  if(!p.valid&&!opts.allowInvalid)throw Error(p.issues.join(' '));
   for(const key of ['vida','estabilidade','alma']){
    const oldMax=num(previous?.resources?.[key]?.max,p.maxima[key]);
    const before=sheet.resources?.[key]||{};
@@ -190,7 +196,7 @@
   // A redistribuição de nível e perícias acima dos limites depende de aprovação explícita.
   for(const g of NAMES)for(const skill of GROUPS[g]){
    if(!SKILL_DIE.includes(Number(next.skills?.[skill])))next.skills[skill]=4;
-   // Valores acima do limite são preservados para revisão, nunca reduzidos silenciosamente.
+   if(skillGrade(next.skills[skill])>skillMax(next.level))next.skills[skill]=SKILL_DIE[skillMax(next.level)];
   }
   prepare(next);return next;
  }
@@ -199,12 +205,24 @@
   if(!enabled(sheet))return false;
   const c=sheet.creation;
   const [kind,key]=String(field||'').split('.');
-  if(kind==='base'&&NAMES.includes(key))c.baseGroups[key]=bounded(value,1,5);
+  if(kind==='base'&&NAMES.includes(key))c.baseGroups[key]=bounded(value,1,3);
+  else if(kind==='invalidCustom'){if(value===false&&c.customSkills&&Object.keys(c.customSkills).length)return false;c.invalidCustom=!!value;if(!master)c.approvedExceptional=false;}
+  else if(kind==='customBase'&&NAMES.includes(key)&&c.invalidCustom)c.baseGroups[key]=bounded(value,1,9999);
+  else if(kind==='customSkill'&&groupOf(key)&&c.invalidCustom){
+   if(String(value).trim()===''){delete c.customSkills[key];return true}
+   if(!Number.isInteger(Number(value))||Number(value)<0||Number(value)>9999)return false;
+   c.customSkills[key]=Number(value);
+   // Somente dados conhecidos entram nas rolagens automáticas; os demais são registrados à parte.
+   const custom=Number(value);
+   if([0,4,6,8,10,12,20].includes(custom))sheet.skills[key]=custom;
+   else if(sheet.skills[key]===20||![0,4,6,8,10,12].includes(Number(sheet.skills?.[key])))sheet.skills[key]=4;
+  }
+  else if(kind==='customNotes'&&c.invalidCustom)c.customNotes=String(value||'').slice(0,5000);
   else if(kind==='gain'&&PROGRESS_LEVELS.includes(Number(key))){if(value&&!NAMES.includes(value))return false;c.groupGains[key]=value}
   else if(kind==='skill'&&groupOf(key)){
    if(!SKILL_DIE.includes(userNum(value)))return false;
    sheet.skills[key]=userNum(value);
-  }else if(kind==='vital'&&['vida','estabilidade','alma'].includes(key))c.vitality[key]=bounded(value,0,99);
+  }else if(kind==='vital'&&['vida','estabilidade','alma'].includes(key))c.vitality[key]=bounded(value,0,c.invalidCustom?9999:99);
   else if(kind==='bonus'&&master&&['vida','estabilidade','alma'].includes(key))c.adjustments[key]=bounded(value,-500,500);
   else if(kind==='specialGroup'&&master&&NAMES.includes(key))c.specialGroups[key]=bounded(value,0,5);
   else if(kind==='xp'&&master){sheet.xp=bounded(value,0,9999);sheet.level=levelFromXP(sheet.xp);}
@@ -223,11 +241,12 @@
    }else if(['group','skill','phase','target'].includes(prop))ab.technique[prop]=String(value||'');
    else return false;
   }else return false;
-  if(!master&&c.approvedExceptional&&['base','gain','skill','vital','tech'].includes(kind))c.approvedExceptional=false;
+  if(!master&&c.approvedExceptional&&['base','gain','skill','vital','tech','customBase','customSkill','customNotes'].includes(kind))c.approvedExceptional=false;
   prepare(sheet);return true;
  }
  function validate(sheet){const p=plan(sheet);return p.legacy?{valid:true,issues:[],legacy:true}:p}
+ function pending(sheet){if(!enabled(sheet))return false;return !sheet.creation.approvedExceptional&&(!plan(sheet).valid||!!sheet.creation.invalidCustom)}
  global.ARQUIVO_FICHA_SISTEMA=Object.freeze({GROUPS,NAMES,XP,GROUP_DIE,SKILL_DIE,PROGRESS_LEVELS,
   POWER_LIMIT,DAMAGE,TECH_PROPERTIES,die,points,grade,levelFromXP,skillTotal,vitalityTotal,slots,skillMax,
-  groupOf,enabled,initial,prepare,newSheet,plan,technique,convert,sync,update,validate,escape});
+  groupOf,enabled,initial,prepare,newSheet,plan,technique,convert,sync,update,validate,pending,escape});
 })(window);
