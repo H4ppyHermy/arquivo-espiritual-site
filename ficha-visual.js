@@ -48,9 +48,11 @@
  function header(s){
   const art=portrait(s.image||s.portrait||s.avatar||'');
   const name=esc(s.name||'Personagem'),race=String(s.race||'').trim(),kind=String(s.className||'').trim(),level=esc(s.level||1);
+  const pending=window.ARQUIVO_FICHA_SISTEMA?.pending?.(s),approved=!!s.creation?.approvedExceptional;
   return '<header class="ae-ficha-hero'+(art?' has-portrait':'')+'">'+
    '<div class="ae-ficha-hero-copy">'+
     '<h1>'+name+'</h1>'+
+    (pending?'<p class="ae-ficha-invalid-banner" role="status">FICHA INVÁLIDA · pendente de validação do mestre</p>':approved?'<p class="ae-ficha-approved-banner">Exceção validada pelo mestre</p>':'')+
     '<div class="ae-ficha-hero-tags">'+(race?'<span class="ae-ficha-race">'+esc(race)+'</span>':'')+
     (kind?'<span class="ae-ficha-class">'+esc(kind)+'</span>':'')+
     '<span class="ae-ficha-level">NÍVEL '+level+'</span></div>'+
@@ -210,10 +212,12 @@
   if(!p||p.legacy)return '';
   const items=[['Nível',p.level],['XP',p.xpNext===null?p.xp:p.xp+' / '+p.xpNext],['Grau',p.grade],['Vitalidade',p.vitalitySpent+' / '+p.vitalityTotal],
    ['Habilidades',p.slotUsed.abilities+' / '+p.slots.abilities],['Técnicas',p.slotUsed.techniques+' / '+p.slots.techniques]];
-  return '<section class="ae-v2-sheet-progress" aria-label="Progressão do personagem"><h2>Progressão</h2>'+(
-    p.issues.length?'<p class="ae-v2-issues" role="status"><strong>Pendente de revisão do mestre</strong> · '+esc(p.issues.length)+' '+(p.issues.length===1?'limite excedido':'limites excedidos')+'</p>':'')+'<div>'+
+  const custom=Object.entries(s.creation?.customSkills||{}).filter(([k,v])=>window.ARQUIVO_FICHA_SISTEMA?.groupOf(k)&&Number.isInteger(Number(v)));
+  const extra=String(s.creation?.customNotes||'').trim();
+  return '<section class="ae-v2-sheet-progress" aria-label="Progressão do personagem"><h2>Progressão</h2><div>'+
    items.map(([label,value])=>'<span><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></span>').join('')+
-   '</div></section>';
+   '</div>'+(custom.length?'<div class="ae-ficha-custom-values"><h3>Perícias personalizadas</h3><p>'+custom.map(([k,v])=>esc(k)+': d'+esc(v)).join(' · ')+'</p><small>Dados fora do sistema não substituem as rolagens automáticas.</small></div>':'')+
+   (extra?'<div class="ae-ficha-custom-values"><h3>Outros valores personalizados</h3><p>'+esc(extra).replace(/\n/g,' · ')+'</p></div>':'')+'</section>';
  }
  function summary(s,ctx){
   const auto=window.ARQUIVO_FICHA_AUTO,manual=s.automationEnabled===false;
@@ -388,6 +392,7 @@
   return '<div class="sheet-personal ae-ficha-v2'+(s.automationEnabled===false?' is-manual':'')+'" style="'+esc(ctx.style||'')+'">'+
     '<div class="ae-ficha-actions">'+api.btn('VOLTAR','backSheets','quiet')+
      (ctx.canEdit?api.btn('EDITAR FICHA','editSheetForm','main'):'')+
+     (ctx.master&&window.ARQUIVO_FICHA_SISTEMA?.pending?.(s)?api.btn('VALIDAR FICHA','approveInvalidSheet','small'):'')+
      '<details class="ae-ficha-more"><summary>Mais opções</summary><div>'+more+
       (ctx.paletteControls?'<div class="sheet-toolbar ae-ficha-palette">'+ctx.paletteControls+'</div>':'')+'</div></details></div>'+
     header(s)+modeSwitch(s,ctx)+pressureRibbon(s,ctx)+
