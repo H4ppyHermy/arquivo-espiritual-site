@@ -288,7 +288,7 @@
  function warehousePage(){
   const count=visible().length,w=warehouse();
   return '<div class="ae-lib-warehouse-actions">'+
-    (api.master()?action('NOVA PUBLICAÇÃO','edit:new','main')+action('ORGANIZAR PUBLICAÇÕES','bulk-mode','small'):'')+
+    (api.master()?action('NOVA PUBLICAÇÃO','edit:new','main')+action('ORGANIZAR PUBLICAÇÕES','bulk-mode','small')+action('IMPORTAR PACOTE','import-pack','small'):'')+
    '</div><div class="ae-warehouse-studio" aria-label="Catálogo do Armazém">'+
     '<div class="ae-warehouse-controls">'+
      '<div class="ae-warehouse-search" role="search">'+
@@ -323,6 +323,36 @@
     '<small>Digite as tags separadas por vírgulas.</small>')+'</div></div>';
  }
 
+ // Acrescenta ou atualiza publicações a partir de um arquivo; não toca em fichas nem chaves.
+ function importPack(){
+  if(!api.master())return;
+  const input=document.createElement('input');input.type='file';input.accept='application/json,.json';
+  input.onchange=async()=>{
+   let list;
+   try{list=JSON.parse(await input.files[0].text()).posts}catch{list=null}
+   const ok=p=>p&&typeof p.id==='string'&&p.id&&typeof p.title==='string'&&p.title.trim()&&p.title.length<=100&&
+    typeof p.category==='string'&&p.category.trim()&&p.category.length<=30&&!/["<>&]/.test(p.category)&&typeof p.content==='string'&&p.content.length<=60000;
+   if(!Array.isArray(list)||!list.length||!list.every(ok)){api.toast('Arquivo não reconhecido','Escolha o pacote do Armazém (.json).',true);return}
+   const known=new Set(posts().map(p=>p.id)),fresh=list.filter(p=>!known.has(p.id)).length;
+   api.confirmSite('IMPORTAR PACOTE',fresh+' novas (entram como rascunho) e '+(list.length-fresh)+' que substituem o texto, a categoria, o custo e as tags das atuais. Imagens e visibilidade continuam como estão.',()=>{
+    if(!api.master())return;
+    const current=new Map(posts().map(p=>[p.id,p])),w=writable();
+    for(const item of list){
+     const index=w.posts.findIndex(p=>p.id===item.id),base=index>=0?w.posts[index]:current.get(item.id);
+     const entry={...(base||{image:'',summary:''}),id:item.id,title:item.title,category:item.category,content:item.content,
+      cost:text(item.cost).slice(0,45),tags:text(item.tags).slice(0,200),literal:true,
+      published:base?base.published!==false:false};
+     if(item.grants&&!base?.grants)entry.grants=item.grants;
+     delete entry.bars;delete entry.damage;
+     if(index>=0)w.posts[index]=entry;else w.posts.push(entry);
+     w.hiddenPosts=w.hiddenPosts.filter(id=>id!==item.id);
+     if(!w.categories.includes(item.category))w.categories.push(item.category);
+    }
+    api.save();refresh();api.toast('Pacote importado',list.length+' publicações no Armazém.');
+   });
+  };
+  input.click();
+ }
  const RACE_RULES=[['move','Pontos que trocam de grupo'],['overCap','Perícias acima do limite'],['skill','Pontos de perícia extras'],['vitality','Vitalidade extra'],['abilities','Vagas de habilidade extras'],['techniques','Vagas de técnica extras'],['resist','Passos na resistência']];
  function edit(raw){
   if(!api.master())return;
@@ -524,6 +554,7 @@
    runBulk(type.slice(5));return;
   }
   if(type==='more'){limit+=PAGE;refresh();return}
+  if(type==='import-pack'){importPack();return}
   if(type==='new-type'){newType();return}
   if(type==='add-type'){addType();return}
   if(['tag','category','clear-filters','status'].includes(type))limit=PAGE;
