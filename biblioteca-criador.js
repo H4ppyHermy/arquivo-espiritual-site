@@ -85,11 +85,14 @@
   const select=$('warehouseCategoryInput');if(!select||!state)return;
   select.value=name;
   state.model=model(name);
+  raceFields(name);
   document.querySelectorAll('[data-wh-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.whType===name)));
   setMode(state.mode);
   select.dispatchEvent(new Event('change',{bubbles:true}));
  }
+ function raceFields(category){const box=$('warehouseRaceRules');if(box)box.hidden=kindOf(category)!=='raca'}
  function begin(category){
+  raceFields(category);
   state={model:model(category),data:{desc:'',fields:{},extra:[]},mode:'fields'};
   setMode('fields');
  }

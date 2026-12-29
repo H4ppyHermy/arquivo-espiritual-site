@@ -2547,6 +2547,7 @@ function abilityGroupDelete(id){
 function drawSheetForm(){
  const s=editorDraft;
  if(window.ARQUIVO_FICHA_SISTEMA?.enabled(s)&&window.ARQUIVO_FICHA_CRIADOR){
+  window.ARQUIVO_ORIGENS?.applyRace(s,db.sheets.find(x=>x.id===s.id));window.ARQUIVO_FICHA_SISTEMA.prepare(s);
   const html=window.ARQUIVO_FICHA_CRIADOR.render(s,{master:master(),canEdit:canEditDraftAbilities(),scope:editorScope,
    abilityOnly:editorAbilityOnly,keys:db.keys,races:window.ARQUIVO_ORIGENS?.races(),classes:window.ARQUIVO_ORIGENS?.classes()});
   modal('CRIADOR DE PERSONAGEM',html,[['SALVAR','saveSheetForm','main'],['CANCELAR','cancelSheetForm']],
@@ -2578,7 +2579,7 @@ function updateDraft(target){
   if((field==='race'||field==='className')&&!master()&&editorDraft.creation?.approvedExceptional)editorDraft.creation.approvedExceptional=false;
   if(field==='race'||field==='className'){
    const changed=window.ARQUIVO_ORIGENS?.reconcile(editorDraft);
-   if(changed){drawSheetForm();modalDirty=true;return}
+   if(changed||field==='race'){drawSheetForm();modalDirty=true;return}
   }
  }
  if(target.dataset.ability){

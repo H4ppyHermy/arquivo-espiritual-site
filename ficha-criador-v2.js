@@ -40,29 +40,45 @@
   return sec('identity','Identidade',basic+privacy,
     'Personagens começam no nível I. XP é acumulativa; o mestre reconhece o avanço de nível.');
  }
+ function raceNote(s,p){
+  const r=rules.raceOf(s),out=[];
+  if(r.groups)out.push('<label class="ae-v2-check"><input type="checkbox" data-ficha-v2="raceGroups"'+(s.creation.useRaceGroups?' checked':'')+'> Usar os pontos da raça: '+rules.NAMES.map(g=>g+' '+r.groups[g]).join(', ')+'</label>');
+  const list=[];
+  if(r.move)list.push('até '+r.move+' pontos de perícia podem passar de um grupo para outro'+(p.moved?' ('+p.moved+' em uso)':''));
+  if(r.overCap)list.push(r.overCap===1?'uma perícia passa um grau acima do limite':r.overCap+' perícias passam um grau acima do limite');
+  if(r.skill)list.push(r.skill+' pontos de perícia extras');
+  if(r.vitality)list.push(r.vitality+' pontos de Vitalidade extras');
+  if(r.abilities)list.push(r.abilities+' vagas de Habilidade extras');
+  if(r.techniques)list.push(r.techniques+' vagas de Técnica extras');
+  if(r.resist)list.push('resistências com '+(r.resist>0?'+':'−')+Math.abs(r.resist)+' passo');
+  if(list.length)out.push('<p class="ae-v2-small">'+esc(s.race)+': '+esc(list.join('; '))+'.</p>');
+  return out.join('');
+ }
  function groupEditor(s,p){
-  const c=s.creation;
+  const c=s.creation,fixed=rules.raceGroups(s);
   const selectors=rules.NAMES.map(g=>{
    const base=c.baseGroups[g],current=p.groups[g];
    return '<label class="ae-v2-group"><span>'+esc(g)+'</span>'+
-    (c.invalidCustom?'<input type="number" step="1" min="1" max="9999" data-ficha-v2="customBase.'+esc(g)+'" value="'+esc(base)+'">':'<select data-ficha-v2="base.'+esc(g)+'">'+
-    [1,2,3].map(n=>choice(n,n+' ponto'+(n===1?'':'s')+' · d'+rules.die(n),base)).join('')+'</select>')+
+    (c.invalidCustom?'<input type="number" step="1" min="1" max="9999" data-ficha-v2="customBase.'+esc(g)+'" value="'+esc(base)+'">':'<select data-ficha-v2="base.'+esc(g)+'"'+(fixed?' disabled':'')+'>'+
+    (fixed?[fixed[g]]:[1,2,3]).map(n=>choice(n,n+' ponto'+(n===1?'':'s')+' · d'+rules.die(n),base)).join('')+'</select>')+
     '<small>'+current.points+' pontos · dado automático d'+current.die+(c.invalidCustom?' (máximo do motor)':'')+'</small></label>';
   }).join('');
   const gains=rules.PROGRESS_LEVELS.filter(n=>p.level>=n).map(lv=>'<label>Grupo recebido no nível '+lv+
     '<select data-ficha-v2="gain.'+lv+'">'+choice('','Escolha o grupo',c.groupGains[lv]||'')+rules.NAMES.map(g=>choice(g,g,c.groupGains[lv])).join('')+'</select></label>').join('');
   const special=p.level>1?'<p class="ae-v2-small">Os aumentos obtidos nos níveis III, V e VII acrescentam um ponto de Grupo e dois pontos de Perícia vinculados ao grupo escolhido.</p>':'';
-  return sec('groups','Grupos','<div class="ae-v2-fields ae-v2-groups">'+selectors+'</div>'+
+  return sec('groups','Grupos',raceNote(s,p)+'<div class="ae-v2-fields ae-v2-groups">'+selectors+'</div>'+
     (gains?'<div class="ae-v2-fields">'+gains+'</div>':'')+special,
-    'Seis pontos na criação: um a três por grupo. A progressão permite chegar até cinco.');
+    fixed?'A distribuição inicial vem da raça. A progressão permite chegar até cinco.':'Seis pontos na criação: um a três por grupo. A progressão permite chegar até cinco.');
  }
  function skillsEditor(s,p){
-  const caps=p.legacy?3:rules.skillMax(p.level),custom=!!s.creation.invalidCustom;
+  const custom=!!s.creation.invalidCustom;
+  const over=Number(rules.raceOf(s).overCap||0),all=rules.NAMES.flatMap(g=>GR[g]);
+  const picks=Array.from({length:over},(_,i)=>'<label>Perícia acima do limite<select data-ficha-v2="raceSkill.'+i+'">'+choice('','Escolher perícia',s.creation.raceSkills?.[i]||'')+all.map(k=>choice(k,k,s.creation.raceSkills?.[i])).join('')+'</select></label>').join('');
   const groups=rules.NAMES.map(g=>{
    const budget=p.perGroup[g];
    return '<div class="ae-v2-skill-group"><header><h4>'+esc(g)+'</h4><span>'+budget.used+' pontos investidos · '+
     budget.inefficiencies+'/'+budget.maxIneff+' Ineficiências</span></header><div class="ae-v2-skill-grid">'+GR[g].map(k=>{
-     const score=Number(s.skills?.[k]??4);
+     const score=Number(s.skills?.[k]??4),caps=rules.capFor(s,k,p.level);
      const options=[choice(0,'Ineficiência · grau 0',score)];
      for(let n=1;n<=caps;n++)options.push(choice(rules.SKILL_DIE[n],'d'+rules.SKILL_DIE[n]+' · grau '+n,score));
      if(!custom&&!options.some(o=>o.includes('value="'+score+'"'))){options.push(choice(score,'d'+score+' · valor existente, requer revisão',score))}
@@ -72,7 +88,7 @@
        '<select data-ficha-v2="skill.'+esc(k)+'">'+options.join('')+'</select>')+'</label>';
     }).join('')+'</div></div>';
   }).join('');
-  return sec('skills','Perícias','<div class="ae-v2-skills">'+groups+'</div>',
+  return sec('skills','Perícias',(picks?'<div class="ae-v2-fields">'+picks+'</div>':'')+'<div class="ae-v2-skills">'+groups+'</div>',
     'No modo normal, os graus disponíveis respeitam o nível. No modo customizado é possível registrar qualquer valor inteiro entre 0 e 9999; dados fora do sistema são apenas registros até adaptação das automações.');
  }
  function resourceEditor(s,p,context){

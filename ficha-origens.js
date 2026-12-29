@@ -141,7 +141,58 @@
   reconcile(copy);
   return copy;
  }
+ /* Regras de raça usadas pelo criador: lidas do texto, com os números do Armazém por cima. */
+ const WORDS={um:1,uma:1,dois:2,duas:2,'três':3,quatro:4,cinco:5,seis:6};
+ const RULE_KEYS=['move','overCap','skill','vitality','abilities','techniques','resist'];
+ function parseRules(content){
+  const body=text(content).replace(/\*\*/g,''),out={},groups={};
+  for(const g of ['Corpo','Mente','Espírito']){
+   const m=new RegExp('^\\s*'+g+'\\s*[—–-]\\s*[^\\n]*?(\\d+)\\s*pontos?','im').exec(body);
+   if(m)groups[g]=Math.min(5,Math.max(1,Number(m[1])));
+  }
+  if(Object.keys(groups).length===3)out.groups=groups;
+  const count=m=>m?WORDS[m[1].toLocaleLowerCase('pt-BR')]||Number(m[1])||0:0;
+  const move=count(/redistribuir[^.\n]*?até\s+([a-zê]+|\d+)\s+pontos?\s+de\s+perícia/i.exec(body));
+  if(move)out.move=move;
+  const over=count(/(uma|duas|\d+)\s+perícias?[^.\n]*?ultrapassar/i.exec(body));
+  if(over)out.overCap=over;
+  const resist=/resistências?[^.\n]*?(redução|aumento)[^.\n]*?passo/i.exec(body);
+  if(resist)out.resist=resist[1].toLowerCase()==='redução'?-1:1;
+  return out;
+ }
+ function raceRules(name){
+  const post=posts().find(p=>p.category==='Raças'&&fold(p.title)===fold(name));
+  if(!post)return null;
+  const out=parseRules(post.content);
+  for(const key of RULE_KEYS){
+   const n=post.rules?.[key];
+   if(Number.isInteger(n))out[key]=Math.max(key==='resist'?-5:0,Math.min(key==='resist'?5:20,n));
+  }
+  return out;
+ }
+ // Atualiza o rascunho da ficha com as regras da raça escolhida.
+ function applyRace(sheet,saved){
+  const c=sheet?.creation;
+  if(c?.ruleset!=='livros-1-2')return;
+  const name=text(sheet.race).trim(),rules=name?raceRules(name):null;
+  const changed=c.raceName===undefined?!saved||saved.race!==sheet.race:c.raceName!==sheet.race;
+  c.raceName=text(sheet.race);
+  if(changed){c.useRaceGroups=true;c.raceSkills=[]}
+  if(!rules){
+   // Catálogo ainda não carregado: mantém o que a ficha já registrou.
+   if(changed&&c.race){
+    delete c.race;
+    if(Object.values(c.baseGroups||{}).reduce((a,b)=>a+Number(b),0)!==6)c.baseGroups={Corpo:2,Mente:2,Espírito:2};
+   }
+   return;
+  }
+  const had=c.race?.groups;
+  c.race={name:text(sheet.race),...rules};
+  if(!rules.groups&&changed&&had)c.baseGroups={Corpo:2,Mente:2,Espírito:2};
+ }
+
  window.ARQUIVO_ORIGENS=Object.freeze({
+  parseRules,raceRules,applyRace,
   races,classes,requirements,coreFeatures,identity,meters,reconcile,project,costNumber
  });
 })();

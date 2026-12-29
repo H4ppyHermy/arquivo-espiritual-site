@@ -342,7 +342,7 @@
        (last?'('+(last.complete?enc(last.rt):enc(last.ra))+')':'(nenhum)')+'</label>'+
      '<label>RA manual (sem ataque verificado)<input type="number" data-cbb-field="manualRa" min="0" max="100" value="0"></label>'+
      '<div data-cbb-resist-controls'+(selectedMode==='resistencia'?'':' hidden')+'>'+
-      stepper('resistSteps','PASSOS DA RESISTÊNCIA',0,disabled)+
+      stepper('resistSteps','PASSOS DA RESISTÊNCIA',window.ARQUIVO_ORIGENS?.raceRules?.(s.race)?.resist||0,disabled)+
       '<div class="ae-cbb-pool-hint" data-cbb-resist-status aria-live="polite"></div></div>'+
      '<button class="btn main ae-cbb-action" type="button" data-cbb-command="pool"'+lock+'>ROLAR DADOS</button>'+
      ''+
