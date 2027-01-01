@@ -293,21 +293,14 @@ async function rollFree(count,faces,hidden=false,colors=[]){
   return withDiscordRoll(rpc('ae_roll_custom',{p_count:count,p_faces:faces,p_colors:Array.isArray(colors)?colors:[]}));
  return withDiscordRoll(rpc('ae_roll_free_colored',{p_count:count,p_faces:faces,p_hidden:hidden,p_colors:Array.isArray(colors)?colors:[]}));
 }
-// O gatilho da mesa pode ajustar os dados gravados; RT, RA e RB seguem o registro.
-function rollSummary(args,result){
- if(args?.p_kind!=='teste'||!Array.isArray(result?.dice))return result;
- const values=result.dice.filter(d=>!d.canceled).map(d=>Number(d.effective??d.value)).filter(v=>v);
- const failed=result.special==='FALHA CRÍTICA';
- return {...result,rt:result.total,ra:failed||!values.length?1:Math.max(...values),rb:failed||!values.length?1:Math.min(...values)};
-}
 const deskGet=()=>rpc('ae_desk_get'),deskSet=(key,value)=>rpc('ae_desk_set',{p_key:key,p_value:value});
-const forceSet=(sheetId,mode)=>rpc('ae_force_set',{p_sheet_id:sheetId,p_mode:mode}),forceList=()=>rpc('ae_force_list'),forceCancel=id=>rpc('ae_force_cancel',{p_id:id});
+const rollExpression=(terms,label,colors=[])=>withDiscordRoll(rpc('ae_roll_expression',{p_terms:terms,p_label:label,p_colors:colors}));
 async function cbbRoll(args){
  if(!state.enabled||!state.identity?.id)throw Error('Entre com a chave do personagem para rolar.');
  // A rolagem verificada nunca pode ultrapassar uma condição ou item ainda pendente de sincronização.
  await state.pending.catch(()=>{});
  if(state.lastPushError)throw Error('A última alteração da ficha não foi sincronizada: '+state.lastPushError);
- return withDiscordRoll(rpc('ae_cbb_roll',args).then(result=>rollSummary(args,result)));
+ return withDiscordRoll(rpc('ae_cbb_roll',args));
 }
 async function cbbAction(args){
  if(!state.enabled||!state.identity?.id)throw Error('Entre com uma chave para agir.');
@@ -409,5 +402,5 @@ async function mediaSignedUrl(ref){
  return data.signedUrl;
 }
 
-window.ARQUIVO_SYNC={deskGet,deskSet,forceSet,forceList,forceCancel,state,init,refresh,login,logout,removeAccount,bootstrap,keys,createKey,changeKey,manageKey,push,stripDoc,saveOwnedSheet,playerDirectory,joinableSheets,selfLinkSheet,cbbCorrectTurn,sheetLink,saveAppearance,moveAbility,moveWarehousePost,saveCombos,rollFree,cbbRoll,cbbAction,liveCombatPhase,rollLatest,rollHistory,clearRolls,musicNow,musicSet,uploadMusic,listMusic,deleteMusic,uploadSheetMedia,uploadWarehouseImage,mediaSignedUrl};
+window.ARQUIVO_SYNC={deskGet,deskSet,rollExpression,state,init,refresh,login,logout,removeAccount,bootstrap,keys,createKey,changeKey,manageKey,push,stripDoc,saveOwnedSheet,playerDirectory,joinableSheets,selfLinkSheet,cbbCorrectTurn,sheetLink,saveAppearance,moveAbility,moveWarehousePost,saveCombos,rollFree,cbbRoll,cbbAction,liveCombatPhase,rollLatest,rollHistory,clearRolls,musicNow,musicSet,uploadMusic,listMusic,deleteMusic,uploadSheetMedia,uploadWarehouseImage,mediaSignedUrl};
 })();

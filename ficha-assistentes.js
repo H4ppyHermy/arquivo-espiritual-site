@@ -100,8 +100,13 @@
   }
   const p=manual(s)?{groupDie:num(s.groups?.[engine.groupOf(skill)])||4,skillDie:num(s.skills?.[skill]??4)}:engine.previewSkill(s,skill,'geral',0,0,{});
   if(!p.skillDie)throw Error('Ineficiência em '+skill+': falha automática, sem rolagem.');
-  const dice=[];
-  for(const faces of [p.groupDie,p.skillDie])dice.push({faces,value:(await roll(1,faces))[0]});
+  let dice=null;
+  const engineFree=global.ARQUIVO_FREE_ROLL;
+  if(online()&&engineFree?.remote){
+   const r=await engineFree.remote(engineFree.parse('1d'+p.groupDie+' + 1d'+p.skillDie),[]);
+   if(r)dice=r.dice.map(d=>({faces:d.sides,value:d.value}));
+  }
+  if(!dice){dice=[];for(const faces of [p.groupDie,p.skillDie])dice.push({faces,value:(await roll(1,faces))[0]})}
   return {...evaluate(dice),text:dice.map(d=>'d'+d.faces+': '+d.value).join(' · '),verified:online()};
  }
 

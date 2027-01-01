@@ -88,6 +88,27 @@
   const result=calculate(plan.ast);
   return {total:result.total,detail:result.detail,dice};
  }
+ // Envia a fórmula inteira: o servidor rola todos os dados juntos, num só registro.
+ function toRpn(node,out=[]){
+  if(node.type==='number')out.push(node.value);
+  else if(node.type==='die')out.push({c:node.count,f:node.faces});
+  else if(node.type==='negative'){toRpn(node.child,out);out.push('neg')}
+  else{toRpn(node.left,out);toRpn(node.right,out);out.push(node.op)}
+  return out;
+ }
+ // Devolve null se o servidor ainda não tiver a função (SQL não rodado).
+ async function remote(plan,colors){
+  const sync=root.ARQUIVO_SYNC;if(!sync?.rollExpression)return null;
+  let row;
+  try{row=await sync.rollExpression(toRpn(plan.ast),plan.source,colors)}
+  catch(e){if(/could not find|schema cache|does not exist|PGRST202/i.test(e?.message||''))return null;throw e}
+  const values=(row?.dice||[]).map(d=>Number(d.value));
+  if(values.length!==plan.count)fail('A rolagem não retornou todos os dados.');
+  const dice=[];
+  for(const term of plan.terms){term.values=values.splice(0,term.count);dice.push(...term.values.map(value=>({sides:term.faces,value})))}
+  const result=calculate(plan.ast);
+  return {total:result.total,detail:result.detail,dice};
+ }
  function chips(){return shortcuts.map((item,i)=>'<span class="ae-free-shortcut"><button type="button" class="ae-free-chip" data-free-action="shortcut:'+i+'" title="Rolar '+escape(item.formula)+'">'+escape(item.name)+'</button><button type="button" class="ae-free-shortcut-edit" data-free-action="edit:'+i+'" aria-label="Editar atalho '+escape(item.name)+'" title="Editar atalho">✎</button></span>').join('')+
   (shortcuts.length<16?'<button type="button" class="ae-free-chip ae-free-add" data-free-action="new">+ ATALHO</button>':'');}
  function keypad(){
@@ -159,5 +180,5 @@
   root.document.addEventListener('input',e=>{if(e.target?.id==='freeExpression')preview()});
   root.document.addEventListener('keydown',e=>{if(e.target?.id==='freeExpression'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();root.document.querySelector('.ae-free-submit:not(:disabled)')?.click()}});
  }
- root.ARQUIVO_FREE_ROLL={parse,evaluate,markup,preview,shortcuts:()=>shortcuts.map(x=>({...x})),getDraft:()=>draft};
+ root.ARQUIVO_FREE_ROLL={parse,evaluate,remote,markup,preview,shortcuts:()=>shortcuts.map(x=>({...x})),getDraft:()=>draft};
 })(typeof window!=='undefined'?window:globalThis);
