@@ -4,7 +4,7 @@
 .mm-cols>*,.mm-cols>div>*{min-width:0}
 .mm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .mm-bar>input:not([type=checkbox]),.mm-bar>select{flex:1 1 140px;min-width:0}
-.mm-boss input,.mm-boss select,.mm-book input,.mm-book select,.mm-book textarea,.mm-form input,.mm-form select,.mm-form textarea,.mm-combat input,.mm-bar input,.mm-bar select,.mm-search input,.mm-cond input,.mm-cond textarea,.mm-pick+input,.mm-list select{background:var(--theme-bg);color:var(--text);border:1px solid var(--line);padding:9px 10px;font:inherit;border-radius:0}
+.mm-boss input,.mm-boss select,.mm-book input,.mm-book select,.mm-book textarea,.mm-form input,.mm-form select,.mm-form textarea,.mm-combat input,.mm-bar input:not([type=checkbox]),.mm-bar select,.mm-search input,.mm-cond input,.mm-cond textarea,.mm-pick+input,.mm-list select{background:var(--theme-bg);color:var(--text);border:1px solid var(--line);padding:9px 10px;font:inherit;border-radius:0}
 .mm-search input{width:100%}
 .mm-results{display:grid;gap:4px;margin-top:6px;max-height:50vh;overflow:auto}
 .mm-hit,.mm-party>button,.mm-list button[data-mestre^="open"],.mm-pages button,.mm-phases button,.mm-tests button{background:var(--theme-raised);color:var(--text);border:0;border-left:3px solid var(--line);padding:9px 12px;text-align:left;font:inherit;cursor:pointer;overflow-wrap:anywhere;min-width:0}
@@ -43,7 +43,7 @@
 .mm-li{padding-left:16px;position:relative;margin:4px 0}
 .mm-li::before{content:"";position:absolute;left:2px;top:.65em;width:6px;height:6px;background:var(--theme-accent)}
 .mm-check{display:flex;gap:9px;align-items:flex-start;margin:6px 0}
-.mm-check input:checked+span{text-decoration:line-through;opacity:.65}
+.mm-read .mm-check input:checked+span{text-decoration:line-through;opacity:.65}
 .mm-form,.mm-cond{display:grid;gap:10px;min-width:0}
 .mm-form label,.mm-cond{display:grid;gap:4px;min-width:0}
 .mm-form input,.mm-form select,.mm-form textarea,.mm-cond input,.mm-cond textarea{width:100%;min-width:0;box-sizing:border-box}
@@ -74,3 +74,11 @@
 .mm-tests>div{display:grid;gap:4px;align-content:start}
 .mm-tests button{display:flex;justify-content:space-between;gap:8px}
 @media(max-width:760px){.mm-book{grid-template-columns:minmax(0,1fr)}.mm-pages{max-height:220px}}
+.mm-beasts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px;align-items:start}
+.mm-beasts>.panel{margin:0;min-width:0;overflow-wrap:anywhere}
+.mm-beast h3{margin:0}
+.mm-beast header span{opacity:.75}
+.mm-beast ul{padding-left:18px}
+.mm-check small{display:block;opacity:.7}
+.mm-bar>.mm-check{flex:0 1 190px;min-width:0}
+.mm-check input{width:18px;height:18px;flex:none;margin:2px 0 0;padding:0}

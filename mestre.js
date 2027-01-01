@@ -33,7 +33,7 @@ async function loadDesk(){
   const remote=await SYNC().deskGet();
   for(const key of Object.keys(desk.data)){
    if(remote?.[key]&&!desk.dirty[key])desk.data[key]=remote[key];
-   else if(!remote?.[key]&&(desk.data[key].pages?.length||desk.data[key].list?.length))desk.dirty[key]=true;
+   else if(!remote?.[key]&&(desk.data[key].pages?.length||desk.data[key].creatures?.length||desk.data[key].list?.length))desk.dirty[key]=true;
   }
   setState('online');store();flush();rerender();
  }catch(e){desk.loaded=false;setState(missing(e)?'sql':'error')}
@@ -53,10 +53,11 @@ window.addEventListener('pagehide',()=>{store();flush()});
 const rerender=()=>{if(A().page==='admin'||A().page==='sheets')A().render()};
 
 /* ---------- Painel ---------- */
-const TABS=[['mesa','MESA'],['fichas','FICHAS'],['caderno','CADERNO'],['dados','DADOS'],['rolls','ROLAGENS'],['keys','CHAVES'],['music','MÚSICA'],['publish','CAMPANHA E BACKUP']];
+const TABS=[['mesa','MESA'],['fichas','FICHAS'],['bestiario','BESTIÁRIO'],['caderno','CADERNO'],['dados','DADOS'],['rolls','ROLAGENS'],['keys','CHAVES'],['music','MÚSICA'],['publish','CAMPANHA E BACKUP']];
 function section(id){
  loadDesk();
  if(id==='fichas')return fichasTab();
+ if(id==='bestiario')return bestiarioTab();
  if(id==='caderno')return cadernoTab();
  if(id==='dados'){setTimeout(loadForced,0);return dadosTab()}
  return mesaTab();
@@ -77,12 +78,13 @@ function search(q){
 const results=q=>{if(!q.trim())return '';const list=search(q);return list.length?list.map(({s,hit})=>`<button type="button" class="mm-hit" data-mestre="open:${esc(s.id)}"><strong>${esc(s.name)}</strong><span>${s.boss?'Boss':s.masterOnly?'Do mestre':'Jogador'}, nível ${esc(s.level)}${s.className?', '+esc(s.className):''}</span>${hit?`<small>${esc(hit)}</small>`:''}</button>`).join(''):'<p>Nada encontrado.</p>'};
 const searchBox=id=>`<div class="field mm-search"><label for="${id}">Abrir ficha por termo</label><input id="${id}" type="search" autocomplete="off" placeholder="Nome, classe, poder, item, anotação..." data-mestre-search><div class="mm-results"></div></div>`;
 
+function hordeLine(x){const alive=Math.max(0,Math.min(x.horde.size,Math.ceil((Number(x.hp)||0)/x.horde.per)));return `<span>${alive} de ${x.horde.size} de pé, ${Math.min(3,Math.ceil(alive/3))} ataque(s) por rodada. Área causa dano em dobro, até metade da Vida restante.</span>`}
 function combatHtml(){
  const c=desk.data.combate;
  const rows=c.list.map((x,i)=>{const s=x.sheetId&&find(x.sheetId);return `<li class="${i===c.turn?'turn':''}">
   <input class="mm-init" type="number" value="${esc(x.init)}" data-combat="init:${x.id}" aria-label="Iniciativa de ${esc(x.name)}">
   <div class="mm-who">${s?`<button type="button" data-mestre="open:${esc(s.id)}">${esc(x.name)}</button>`:`<strong>${esc(x.name)}</strong>`}
-  ${s?meter(s,'vida','Vida'):''}<input value="${esc(x.note||'')}" data-combat="note:${x.id}" placeholder="Condições, efeitos, contagem" aria-label="Nota de ${esc(x.name)}"></div>
+  ${s?meter(s,'vida','Vida'):''}${x.horde?hordeLine(x):''}${x.stats?`<div class="mm-bar">${b('Atacar','quick:atk:'+x.id,'small')}${b('Defender','quick:def:'+x.id,'small')}${b('Resistir','quick:res:'+x.id,'small')}</div>${x.last?`<b>${esc(x.last)}</b>`:''}`:''}<input value="${esc(x.note||'')}" data-combat="note:${x.id}" placeholder="Condições, efeitos, contagem" aria-label="Nota de ${esc(x.name)}"></div>
   ${s?'':`<label class="mm-hp">Vida<input type="number" value="${esc(x.hp??'')}" data-combat="hp:${x.id}"></label>`}
   ${b('Tirar','combatRemove:'+x.id,'small quiet')}</li>`}).join('');
  const opts=sheets().map(s=>[s.id,s.name+(s.boss?' (boss)':'')]);
@@ -176,7 +178,7 @@ async function roll(expr,hidden){
 }
 
 /* ---------- Ficha de boss ---------- */
-const THREATS={capanga:['Capanga',20,10,10,6,1],elite:['Elite',60,30,30,8,2],chefe:['Chefe',150,60,60,10,2],calamidade:['Calamidade',350,120,120,12,3]};
+const THREATS={inimigo:['Inimigo',14,10,6,6,1],capanga:['Capanga',20,10,10,6,1],elite:['Elite',60,30,30,8,2],chefe:['Chefe',150,60,60,10,2],calamidade:['Calamidade',350,120,120,12,3]};
 let draft=null;
 function bossBase(){
  const s=A().blankSheet();delete s.creation;
@@ -213,6 +215,11 @@ function drawBoss(){
  scroll.forEach(([el,top])=>el.scrollTop=top);
 }
 function editBoss(id){if(!isMaster())return;const s=id&&find(id);draft=s?clone(s):bossBase();drawBoss()}
+function beastInput(el){
+ const [k,i]=el.dataset.beast.split('.'),c=beast.editing,num=['vida','estabilidade','alma','corpo','mente','espirito'].includes(k);
+ if(i===undefined)c[k]=num?Math.max(0,Math.trunc(Number(el.value)||0)):el.value;
+ else c[k][i]=i==='1'?Number(el.value):el.value;
+}
 function bossInput(el){
  const path=el.dataset.boss,v=el.value,num=Math.max(0,Math.trunc(Number(v)||0)),p=path.split('.'),s=draft;
  if(path==='threat'){applyThreat(s,v);drawBoss()}
@@ -257,6 +264,115 @@ async function test(s,skill){
   text=skill+': '+(await roll('1d'+s.groups[g],true)).split('= ')[1]+(s.skills[skill]?' e '+(await roll('1d'+s.skills[skill],true)).split('= ')[1]:'')+' (sem servidor)';
  }
  if(out)out.textContent=text;toast('Teste de '+s.name,text);
+}
+
+/* ---------- Bestiário ---------- */
+// [id, nome, família, vida, estabilidade, alma, Corpo, Mente, Espírito, [ataque, dado], [defesa, dado], dano, poderes "nome | dados | efeito", conduta]
+const BEASTS=[
+ ['hollow','Hollow comum','Hollow',12,8,6,6,4,6,['Precisão',4],['Destreza',4],'1d4','Garras e presas | 1d6 | Ataque corpo a corpo.','Segue a alma mais fraca ou ferida.'],
+ ['shrieker','Shrieker','Hollow',16,12,8,6,6,6,['Precisão',6],['Destreza',6],'1d4','Sanguessugas explosivas | 2d4 | Grudam no alvo e explodem com o grito.\nVoo curto | | Afasta-se de quem luta corpo a corpo.','Provoca, foge e detona à distância.'],
+ ['voador','Hollow alado','Hollow',10,8,6,6,4,6,['Destreza',6],['Destreza',6],'1d4','Rasante | 1d6 | Ataca e volta a subir.','Só desce para atacar.'],
+ ['bruto','Hollow bruto','Hollow',24,10,8,8,4,6,['Vigor',6],['Fortitude',6],'1d6','Esmagar | 1d8 | Golpe lento e pesado.\nInvestida | 1d6 | Derruba quem estiver no caminho.','Avança em linha reta, sem recuar.'],
+ ['gillian','Gillian (Menos Grande)','Hollow',60,30,30,10,4,10,['Liberação',6],['Fortitude',8],'1d8','Cero | 3d6 | Disparo carregado, anunciado um turno antes.\nPisão | 2d6 | Atinge todos ao redor dos pés.','Lento, enorme e pouco esperto.'],
+ ['recruta','Shinigami recruta','Shinigami',11,10,4,6,6,6,['Precisão',4],['Destreza',4],'1d4','Asauchi | 1d6 | Corte simples.\nHadō 4, Byakurai | 1d6 | Raio fino à distância.','Obedece ordens e hesita sozinho.'],
+ ['oficial','Shinigami de patrulha','Shinigami',14,12,6,6,6,6,['Precisão',6],['Destreza',6],'1d6','Shikai simples | 1d8 | Liberação inicial discreta.\nShunpo | | Reposiciona-se sem provocar reação.','Luta em dupla e pede reforço.'],
+ ['assento','Oficial com assento','Shinigami',24,18,12,8,8,8,['Precisão',8],['Destreza',8],'1d6','Shikai | 2d6 | Golpe com a Zanpakutō liberada.\nBakudō 1, Sai | | Prende os braços do alvo.','Estuda o adversário antes de liberar.'],
+ ['kido','Especialista em Kidō','Shinigami',12,16,14,4,8,8,['Liberação',8],['Instinto',6],'1d4','Hadō 31, Shakkahō | 2d6 | Esfera de fogo.\nBakudō 4, Hainawa | | Corda que imobiliza.','Fica atrás da linha de frente.'],
+ ['furtivo','Agente furtivo','Shinigami',12,12,6,8,6,6,['Sigilo',8],['Destreza',8],'1d6','Golpe pelas costas | 2d6 | Só contra quem não o percebeu.','Some e espera a abertura.'],
+ ['numeros','Arrancar de baixo escalão','Arrancar',22,16,14,8,6,8,['Precisão',6],['Fortitude',6],'1d6','Bala | 1d6 | Disparo rápido.\nHierro | | Pele endurecida contra cortes fracos.','Arrogante, ataca de frente.'],
+ ['soldat','Soldado Quincy','Quincy',13,12,8,6,6,8,['Precisão',8],['Destreza',6],'1d6','Flecha espiritual | 1d8 | Ataque à distância.\nHirenkyaku | | Recua sobre partículas espirituais.','Mantém distância e atira em grupo.'],
+ ['fullbringer','Usuário de Fullbring','Humano',13,12,8,6,6,6,['Manipulação',6],['Instinto',6],'1d4','Objeto desperto | 1d8 | O item querido vira arma.','Defende o que é pessoal.'],
+ ['modsoul','Mod Soul rebelde','Outro',14,10,6,8,6,4,['Vigor',6],['Destreza',8],'1d4','Força aprimorada | 1d6 | Chute ou salto potente.','Provoca e foge quando apanha.']];
+// Passos nos dados, multiplicador de barras, ações a mais e dano fixo somado.
+const LEVELS={fraco:['Fraco',-1,.6,0,0],comum:['Comum',0,1,0,0],forte:['Forte',1,1.4,0,1],veterano:['Veterano',1,1.9,1,2],aberracao:['Aberração',2,2.8,1,4]};
+const TRAITS={blindado:['Blindado','Vida +50%'],veloz:['Veloz','Defesa +1 passo'],brutal:['Brutal','Dano +1d4'],espiritual:['Pressão espiritual','Alma e Espírito maiores'],lider:['Líder','Uma ação a mais']};
+const beast={level:'comum',traits:new Set(),qty:1,horde:1,family:'',editing:null};
+const fromRow=r=>({id:r[0],name:r[1],family:r[2],vida:r[3],estabilidade:r[4],alma:r[5],corpo:r[6],mente:r[7],espirito:r[8],atk:r[9],def:r[10],damage:r[11],powers:r[12],behaviour:r[13]});
+const customBeasts=()=>desk.data.caderno.creatures||=[];
+const allBeasts=()=>customBeasts().concat(BEASTS.map(fromRow));
+const step=(die,n)=>DICE[Math.max(0,Math.min(DICE.length-1,DICE.indexOf(Number(die))+n))];
+function tune(c){
+ const [label,st,mult,actions,flat]=LEVELS[beast.level],t=k=>beast.traits.has(k);
+ const scale=v=>Math.max(1,Math.round(v*mult));
+ const out={...c,level:label,vida:Math.round(scale(c.vida)*(t('blindado')?1.5:1)),estabilidade:scale(c.estabilidade),alma:Math.round(scale(c.alma)*(t('espiritual')?1.5:1)),
+  corpo:step(c.corpo,st),mente:step(c.mente,st),espirito:step(c.espirito,st+(t('espiritual')?1:0)),
+  atk:[c.atk[0],step(c.atk[1],st)],def:[c.def[0],step(c.def[1],st+(t('veloz')?1:0))],
+  damage:[c.damage,t('brutal')?'1d4':'',flat||''].filter(Boolean).join('+'),
+  actions:1+actions+(t('lider')?1:0),traits:[...beast.traits].map(k=>TRAITS[k][0])};
+ out.list=String(c.powers||'').split('\n').filter(x=>x.trim()).map(line=>{const [name,dice='',...rest]=line.split('|').map(x=>x.trim());return {name,dice:dice&&(flat?dice+'+'+flat:dice),description:rest.join(' | '),cost:0}});
+ return out;
+}
+const groupOf=skill=>({Corpo:'corpo',Mente:'mente',Espírito:'espirito'})[Object.keys(GROUPS).find(g=>GROUPS[g].includes(skill))||'Corpo'];
+function bestiarioTab(){
+ if(beast.editing)return beastForm();
+ const fams=[...new Set(allBeasts().map(c=>c.family))];
+ const cards=allBeasts().filter(c=>!beast.family||c.family===beast.family).map(c=>{const x=tune(c),own=customBeasts().some(y=>y.id===c.id);return `<article class="panel mm-beast"><header><h3>${esc(x.name)}</h3><span>${esc(x.family)}${own?', sua criatura':''}</span></header>
+  <p><b>Vida ${x.vida}</b>, Estabilidade ${x.estabilidade}, Alma ${x.alma}</p><p>Corpo d${x.corpo}, Mente d${x.mente}, Espírito d${x.espirito}<br>Ataque: ${esc(x.atk[0])} d${x.atk[1]}, dano RA+${esc(x.damage)}<br>Defesa: ${esc(x.def[0])} d${x.def[1]}. Ações: ${x.actions}</p>
+  <ul>${x.list.map(p=>`<li><b>${esc(p.name)}</b>${p.dice?' ('+esc(p.dice)+')':''}${p.description?': '+esc(p.description):''}</li>`).join('')}</ul><p class="subtitle">${esc(x.behaviour||'')}</p>
+  <div class="mm-bar">${b('Pôr no combate','beastFight:'+c.id,'small main')}${b('Como horda','beastHorde:'+c.id,'small')}${b('Criar ficha','beastSheet:'+c.id,'small')}${b(own?'Editar':'Copiar e editar','beastEdit:'+c.id,'small quiet')}${own?b('Apagar','beastDelete:'+c.id,'small quiet'):''}</div></article>`}).join('');
+ return `<section class="panel"><h2>BESTIÁRIO</h2><p>Escolha a dificuldade e os traços: as fichas abaixo se ajustam na hora.</p>
+ <div class="mm-bar mm-levels">${Object.entries(LEVELS).map(([k,v])=>b(v[0],'beastLevel:'+k,beast.level===k?'small main':'small')).join('')}</div>
+ <div class="mm-bar">${Object.entries(TRAITS).map(([k,v])=>`<label class="mm-check" title="${v[1]}"><input type="checkbox" data-trait="${k}" ${beast.traits.has(k)?'checked':''}><span>${v[0]} <small>${v[1]}</small></span></label>`).join('')}</div>
+ <div class="mm-grid mm-cond"><label>Família<select id="mmFamily">${options([['','Todas']].concat(fams.map(f=>[f,f])),beast.family)}</select></label><label>Quantos<input type="number" id="mmQty" min="1" max="30" value="${beast.qty}"></label><label>Nível da horda<input type="number" id="mmHorde" min="1" max="10" value="${beast.horde}"></label></div>
+ <div class="mm-bar">${b('Nova criatura','beastEdit:new')}${b('Ver combate','tab:mesa','quiet')}</div></section><div class="mm-beasts">${cards}</div>`;
+}
+function beastForm(){
+ const c=beast.editing;
+ const f=(l,k,t='text')=>`<label>${l}<input type="${t}" data-beast="${k}" value="${esc(c[k])}"></label>`;
+ const die=(l,k,v)=>`<label>${l}<select data-beast="${k}">${dieOptions(v)}</select></label>`;
+ const skill=(l,k)=>`<label>${l}<select data-beast="${k}.0">${options(Object.values(GROUPS).flat().map(n=>[n,n]),c[k][0])}</select></label>${die('Dado de '+l.toLowerCase(),k+'.1',c[k][1])}`;
+ return `<section class="panel mm-form"><h2>CRIATURA</h2><div class="mm-grid">${f('Nome','name')}${f('Família','family')}${f('Vida','vida','number')}${f('Estabilidade','estabilidade','number')}${f('Alma','alma','number')}${die('Corpo','corpo',c.corpo)}${die('Mente','mente',c.mente)}${die('Espírito','espirito',c.espirito)}${skill('Ataque','atk')}${skill('Defesa','def')}${f('Dano da arma','damage')}</div>
+ <label>Poderes, um por linha: nome | dados | efeito<textarea data-beast="powers" rows="5">${esc(c.powers)}</textarea></label><label>Como age<textarea data-beast="behaviour">${esc(c.behaviour)}</textarea></label>
+ <div class="mm-bar">${b('Salvar criatura','beastSave','main')}${b('Cancelar','beastCancel')}</div></section>`;
+}
+function toCombat(c,horde){
+ const x=tune(c),n=Math.max(1,Math.min(30,beast.qty));
+ const stats={g:x[groupOf(x.atk[0])],s:x.atk[1],dg:x[groupOf(x.def[0])],ds:x.def[1],res:x.corpo,dmg:x.damage};
+ const note=x.traits.join(', ');
+ const tag=beast.level==='comum'?'':' '+x.level.toLowerCase();
+ if(horde){const per=4+2*(beast.horde-1),size=Math.max(2,n);addFighter({name:`Horda de ${x.name}${tag} (${size})`,hp:per*size,note,stats,horde:{per,size}})}
+ else for(let i=1;i<=n;i++){const same=combat().list.filter(y=>y.beast===c.id).length;addFighter({beast:c.id,name:x.name+tag+(n>1||same?' '+(same+1):''),hp:x.vida,note,stats})}
+ touch('combate');toast('No combate',(horde?'Horda adicionada.':n+' de '+x.name+' adicionado(s).'));
+}
+const d=f=>1+crypto.getRandomValues(new Uint32Array(1))[0]%f;
+function pair(g,s){
+ const a=d(g),z=d(s),crit=a===z&&a>=6,fail=a===1&&z===1;
+ return {ra:fail?1:crit?a*2:Math.max(a,z),text:`${a} e ${z}${crit?', crítico':fail?', falha crítica':''}`};
+}
+function quick(x,kind){
+ const s=x.stats;
+ if(kind==='res')return `Resistência d${s.res}: ${d(s.res)}`;
+ if(kind==='def'){const r=pair(s.dg,s.ds);return `Defesa RA ${r.ra} (${r.text})`}
+ const r=pair(s.g,s.s);let total=r.ra;
+ for(const part of String(s.dmg).split('+')){const m=part.trim().match(/^(\d*)d(\d+)$/i);if(m)for(let i=0;i<Math.min(20,Number(m[1]||1));i++)total+=d(Number(m[2]));else total+=Number(part)||0}
+ return `Ataque RA ${r.ra} (${r.text}), dano-base ${total}`;
+}
+function beastSheet(c){
+ const x=tune(c),s=bossBase();
+ Object.assign(s,{name:x.name,race:String(x.family).slice(0,40),subtitle:x.level,abilities:x.list,className:''});
+ s.resources={vida:{current:x.vida,max:x.vida},estabilidade:{current:x.estabilidade,max:x.estabilidade},alma:{current:x.alma,max:x.alma}};
+ Object.assign(s.groups,{Corpo:x.corpo,Mente:x.mente,Espírito:x.espirito});
+ for(const k of Object.values(GROUPS).flat())s.skills[k]=4;
+ s.skills[x.atk[0]]=x.atk[1];s.skills[x.def[0]]=x.def[1];
+ Object.assign(s.boss,{threat:'inimigo',actions:x.actions,tactics:[x.behaviour,x.traits.length?'Traços: '+x.traits.join(', '):'','Dano da arma: '+x.damage].filter(Boolean).join('\n')});
+ draft=s;drawBoss();
+}
+function beastAct(name,arg){
+ const c=allBeasts().find(x=>x.id===arg);
+ if(name==='beastLevel')beast.level=arg;
+ else if(name==='beastFight')return toCombat(c,false);
+ else if(name==='beastHorde')return toCombat(c,true);
+ else if(name==='beastSheet')return beastSheet(c);
+ else if(name==='beastCancel')beast.editing=null;
+ else if(name==='beastEdit'){
+  const own=customBeasts().find(x=>x.id===arg);
+  beast.editing=own?clone(own):c?{...clone(c),id:uid(),name:c.name+' (minha)'}:{id:uid(),name:'',family:'Hollow',vida:12,estabilidade:10,alma:6,corpo:6,mente:6,espirito:6,atk:['Precisão',4],def:['Destreza',4],damage:'1d4',powers:'',behaviour:''};
+ }else if(name==='beastSave'){
+  const e=beast.editing;if(!e.name.trim())return toast('Falta o nome','Dê um nome à criatura.',true);
+  const list=customBeasts(),i=list.findIndex(x=>x.id===e.id);if(i<0)list.unshift(e);else list[i]=e;
+  beast.editing=null;touch('caderno');
+ }else if(name==='beastDelete')return A().confirmSite('Apagar criatura','Apagar "'+c.name+'" do bestiário?',()=>{desk.data.caderno.creatures=customBeasts().filter(x=>x.id!==arg);touch('caderno');A().render()});
+ A().render();
 }
 
 /* ---------- Importar e exportar ---------- */
@@ -339,7 +455,9 @@ async function act(action){
   else{const start=t.value.lastIndexOf('\n',a-1)+1;t.setRangeText(mark,start,start,'preserve')}
   t.focus();p.body=t.value;p.updated=Date.now();return touch('caderno');
  }
+ if(name.startsWith('beast'))return beastAct(name,arg);
  switch(name){
+  case'quick':{const x=c.list.find(y=>y.id===arg2);x.last=quick(x,arg);break}
   case'open':{A().closeModal();return A().viewSheet(action.slice(5))}
   case'close':return A().closeModal();
   case'tab':A().closeModal();A().setAdmin(arg);return;
@@ -366,7 +484,7 @@ async function act(action){
   case'notePin':p.pinned=!p.pinned;touch('caderno');break;
   case'noteDup':newPage({type:p.type,title:p.title+' (cópia)',body:p.body});break;
   case'noteDelete':return A().confirmSite('Apagar página','Apagar "'+(p.title||'Sem título')+'" do caderno?',()=>{const cad=desk.data.caderno;cad.pages=cad.pages.filter(x=>x.id!==p.id);cad.current='';touch('caderno');A().render()});
-  case'noteExport':return download(`caderno-${stamp()}.json`,JSON.stringify({formato:'arquivo-caderno',pages:desk.data.caderno.pages},null,1));
+  case'noteExport':return download(`caderno-${stamp()}.json`,JSON.stringify({formato:'arquivo-caderno',pages:desk.data.caderno.pages,creatures:customBeasts()},null,1));
   case'forceSet':{const id=$('#mmForceSheet').value;if(!id)return;if(!online()){return toast('Sem conexão','Entre com a chave de mestre no site online.',true)}
    try{await SYNC().forceSet(id,$('#mmForceMode').value);toast('Preparado','Vale para o próximo teste de '+find(id).name+'.')}catch(e){toast('Não foi possível preparar',missing(e)?'Rode ae_mesa_mestre.sql no Supabase.':e.message,true)}return loadForced()}
   case'forceCancel':try{await SYNC().forceCancel(Number(arg))}catch(e){toast('Falhou',e.message,true)}return loadForced();
@@ -386,13 +504,16 @@ async function act(action){
   case'test':try{await test(s,arg)}catch(e){toast('Não rolou',e.message,true)}return;
   default:return;
  }
- if(name.startsWith('combat'))touch('combate');
+ if(name.startsWith('combat')||name==='quick')touch('combate');
  A().render();
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-mestre]');if(el&&isMaster()){e.preventDefault();act(el.dataset.mestre)}});
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.matches('[data-mestre-search]'))t.parentElement.querySelector('.mm-results').innerHTML=results(t.value);
+ else if(t.dataset.beast&&beast.editing&&t.tagName!=='SELECT')beastInput(t);
+ else if(t.id==='mmQty')beast.qty=Number(t.value)||1;
+ else if(t.id==='mmHorde')beast.horde=Math.max(1,Number(t.value)||1);
  else if(t.dataset.boss&&draft&&t.tagName!=='SELECT')bossInput(t);
  else if(t.id==='mmNoteTitle'||t.id==='mmNoteBody'){const p=pageById(desk.data.caderno.current);p[t.id==='mmNoteTitle'?'title':'body']=t.value;p.updated=Date.now();touch('caderno');if(t.id==='mmNoteTitle')$('.mm-pages').innerHTML=noteList()}
  else if(t.id==='mmNoteSearch'){noteFilter=t.value;$('.mm-pages').innerHTML=noteList()}
@@ -401,7 +522,10 @@ document.addEventListener('change',async e=>{
  const t=e.target;
  if(t.id==='importFile'){const f=t.files[0],box=$('#importInput');if(f&&box)box.value=await f.text();return}
  if(!isMaster())return;
- if(t.dataset.boss&&draft&&t.tagName==='SELECT')bossInput(t);
+ if(t.dataset.trait){t.checked?beast.traits.add(t.dataset.trait):beast.traits.delete(t.dataset.trait);A().render()}
+ else if(t.id==='mmFamily'){beast.family=t.value;A().render()}
+ else if(t.dataset.beast&&beast.editing)beastInput(t);
+ else if(t.dataset.boss&&draft&&t.tagName==='SELECT')bossInput(t);
  else if(t.id==='mmImportFile'){for(const f of t.files)addIncoming(await f.text(),f.name);t.value=''}
  else if(t.id==='mmBossImage'&&t.files[0]){
   try{const img=await createImageBitmap(t.files[0]),k=Math.min(1,900/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);draft.image=cv.toDataURL('image/webp',.85);drawBoss()}
@@ -410,12 +534,13 @@ document.addEventListener('change',async e=>{
  else if(t.id==='mmNoteFile'){
   for(const f of t.files){const text=await f.text();
    try{const d=f.name.endsWith('.json')?JSON.parse(text):null;
+    for(const c of d?.creatures||[])if(c?.name&&Array.isArray(c.atk)&&Array.isArray(c.def)&&!customBeasts().some(x=>x.id===c.id)){customBeasts().push(c);touch('caderno')}
     if(d)for(const p of d.pages||[])newPage({type:p.type,title:String(p.title||''),body:String(p.body||''),pinned:!!p.pinned});
     else newPage({title:f.name.replace(/\.\w+$/,''),body:text});
    }catch(_){toast('Arquivo ilegível',f.name,true)}}
   A().render();
  }
- else if(t.dataset.combat){const [field,id]=t.dataset.combat.split(':'),x=combat().list.find(y=>y.id===id);x[field]=field==='note'?t.value:Number(t.value)||0;touch('combate')}
+ else if(t.dataset.combat){const [field,id]=t.dataset.combat.split(':'),x=combat().list.find(y=>y.id===id);x[field]=field==='note'?t.value:Number(t.value)||0;touch('combate');if(x.horde&&field==='hp')A().render()}
  else if(t.dataset.check){const [id,n]=t.dataset.check.split(':'),p=pageById(id);let i=0;p.body=p.body.replace(/^(\s*- \[)( |x)(\])/gim,(m,a,v,z)=>i++===Number(n)?a+(t.checked?'x':' ')+z:m);p.updated=Date.now();touch('caderno')}
  else if(t.hasAttribute('data-boss-cond')){const s=find(A().sheetOnPage);s.conditions=t.value.split(',').map(x=>x.trim()).filter(Boolean);A().save()}
 });
